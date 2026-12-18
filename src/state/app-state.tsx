@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
+import { clearSavedFiles } from '@/lib/backup-file';
 import { builtInSets } from '@/lib/sets';
 import { clearMark, tapMark, type CardRef, type PracticeMark } from '@/lib/practice';
 import {
@@ -7,6 +8,7 @@ import {
   createProfile,
   deleteProfile,
   loadProfiles,
+  readList,
   replaceProfile,
   selectProfile,
   updateProfile,
@@ -57,6 +59,8 @@ type AppState = {
   clearPractice: (card?: CardRef) => void;
   /** The last change to the sets or practice notes could not be stored on this device. It is still in memory. */
   saveFailed: boolean;
+  /** The current profile's stored data could not be read. It stays as it is: nothing is saved over it. */
+  readFailed: boolean;
   /** Try to store them again. */
   retrySave: () => Promise<void>;
 };
@@ -75,6 +79,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const [practice, setPractice] = useState<PracticeMark[]>([]);
   const practiceRef = useRef<PracticeMark[]>([]);
   const [saveFailed, setSaveFailed] = useState(false);
+  const [readFailed, setReadFailed] = useState(false);
+  const unreadable = useRef(false);
   /** What could not be stored. */
   const unsaved = useRef(new Set<'sets' | 'practice'>());
 
@@ -85,8 +91,11 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
 
   /** Load a profile's data, then swap everything at once. */
   const open = useCallback(async (id: string) => {
-    const [settings, sets, practice] = await Promise.all([loadSettings(id), loadSets(id), loadPractice(id)]);
+    const stored = await Promise.all([loadSettings(id), loadSets(id), loadPractice(id)]).catch(() => null);
+    const [settings, sets, practice] = stored ?? [DEFAULT_SETTINGS, [], []];
     profileId.current = id;
+    unreadable.current = !stored;
+    setReadFailed(!stored);
     settingsRef.current = settings;
     setSettings(settings);
     setsRef.current = sets;
@@ -122,7 +131,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     const next = patch(settingsRef.current);
     settingsRef.current = next;
     setSettings(next);
-    void saveSettings(profileId.current, next);
+    if (!unreadable.current) void saveSettings(profileId.current, next).catch(() => undefined);
   }, []);
 
   const isShuffled = useCallback((deckId: string) => settings.shuffle[deckId] === true, [settings]);
@@ -143,6 +152,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const getMySet = useCallback((id: string) => customSets.find((s) => s.id === id), [customSets]);
 
   const store = useCallback(async (kind: 'sets' | 'practice') => {
+    if (unreadable.current) return;
     const id = profileId.current;
     let saved = true;
     try {
@@ -224,19 +234,21 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         await showList(list);
       }),
       remove: inTurn(async (id) => {
+        clearSavedFiles();
         await showList(await deleteProfile(id));
         // There may be room now for a change that did not fit.
         await retrySave();
       }),
       read: inTurn(async (id): Promise<ProfileContent> => {
-        const found = (await loadProfiles()).profiles.find((p) => p.id === id);
+        const found = (await readList()).profiles.find((p) => p.id === id);
         if (!found) throw new Error('That profile is not on this device any more.');
         const { name, avatar } = found;
         // The open profile may hold a change that did not fit in the storage: the file should have it too.
-        if (id === profileId.current) return { name, avatar, settings: settingsRef.current, sets: setsRef.current, practice: practiceRef.current };
+        if (id === profileId.current && !unreadable.current) return { name, avatar, settings: settingsRef.current, sets: setsRef.current, practice: practiceRef.current };
         return { name, avatar, settings: await loadSettings(id), sets: await loadSets(id), practice: await loadPractice(id) };
       }),
       restore: inTurn(async (content, replaceId) => {
+        if (replaceId) clearSavedFiles();
         const list = replaceId ? await replaceProfile(replaceId, content) : await addRestoredProfile(content);
         if (replaceId === profileId.current) await open(replaceId);
         await showList(list);
@@ -262,9 +274,10 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       tapPractice,
       clearPractice,
       saveFailed,
+      readFailed,
       retrySave,
     }),
-    [ready, profiles, profile, profileActions, isShuffled, setShuffled, customSets, getBuiltIn, getMySet, upsertSet, deleteSet, practice, tapPractice, clearPractice, saveFailed, retrySave],
+    [ready, profiles, profile, profileActions, isShuffled, setShuffled, customSets, getBuiltIn, getMySet, upsertSet, deleteSet, practice, tapPractice, clearPractice, saveFailed, readFailed, retrySave],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

@@ -19,7 +19,6 @@ export const PROBLEMS = {
   foreign: 'That file is not a heyBuddy! progress file. Choose a file made with “Save progress”. Its name starts with “heybuddy”.',
   damaged: 'This progress file is damaged, so nothing was loaded. Use “Save progress” on the other device to make a new one.',
   newer: 'This file was made by a newer version of heyBuddy!. Update heyBuddy! on this device, then try again.',
-  several: 'This file has more than one learner in it, so nothing was loaded. Use “Save progress” next to one learner to make a file for just that learner.',
 };
 
 const picturesOf = (card: SetCard): Picture[] =>
@@ -78,7 +77,7 @@ export async function createBackup(
     format: FORMAT,
     version: BACKUP_VERSION,
     savedAt: savedAt.toISOString(),
-    profiles: [{ name, avatar, settings, sets: copySets(sets, embed), practice }],
+    profile: { name, avatar, settings, sets: copySets(sets, embed), practice },
   };
   return { text: JSON.stringify(file), missingPhotos };
 }
@@ -122,11 +121,10 @@ export function parseBackup(text: string): ParsedBackup {
   }
   if (!file || typeof file !== 'object' || file.format !== FORMAT) return fail(PROBLEMS.foreign);
   if (typeof file.version === 'number' && file.version > BACKUP_VERSION) return fail(PROBLEMS.newer);
-  if (file.version !== BACKUP_VERSION || !Array.isArray(file.profiles) || file.profiles.length === 0) return fail(PROBLEMS.damaged);
-  if (file.profiles.length > 1) return fail(PROBLEMS.several);
-  const p = file.profiles[0];
-  const sets = p && typeof p === 'object' ? readSets(p.sets) : null;
-  const practice = p && typeof p === 'object' ? readMarks(p.practice) : null;
+  const p = file.profile as Record<string, unknown> | null | undefined;
+  if (file.version !== BACKUP_VERSION || !p) return fail(PROBLEMS.damaged);
+  const sets = readSets(p.sets);
+  const practice = readMarks(p.practice);
   if (!sets || !practice || typeof p.name !== 'string') return fail(PROBLEMS.damaged);
   const profile = { name: cleanName(p.name), avatar: cleanAvatar(p.avatar), settings: sanitizeSettings(p.settings), sets, practice };
   return { ok: true, backup: { savedAt: typeof file.savedAt === 'string' ? file.savedAt : '', profile } };

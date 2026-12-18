@@ -24,11 +24,17 @@ import type { MySet } from '@/lib/types';
 class FakeStorage {
   items = new Map<string, string>();
   limit = Infinity;
+  /** Longer entries can be written but not read, as on Android. */
+  readLimit = Infinity;
   get length() {
     return this.items.size;
   }
   key = (i: number) => [...this.items.keys()][i] ?? null;
-  getItem = (k: string) => this.items.get(k) ?? null;
+  getItem = (k: string) => {
+    const value = this.items.get(k) ?? null;
+    if (value && value.length > this.readLimit) throw new Error('Row too big');
+    return value;
+  };
   removeItem = (k: string) => void this.items.delete(k);
   setItem = (k: string, v: string) => {
     const others = [...this.items].reduce((n, [key, value]) => (key === k ? n : n + key.length + value.length), 0);
@@ -204,12 +210,6 @@ test('a progress file brings a profile back exactly, photos included, as a new p
   assert.deepEqual(await loadSets(first), theirs);
 });
 
-test('a file with more than one learner is refused', async () => {
-  const file = JSON.parse((await createBackup(content(), noPhotos)).text);
-  file.profiles.push({ ...file.profiles[0], name: 'Ana' });
-  assert.deepEqual(parseBackup(JSON.stringify(file)), { ok: false, problem: PROBLEMS.several });
-});
-
 test('a progress file can replace a profile, and only that one', async () => {
   disk.setItem('heybuddy.sets.v1', JSON.stringify([createCustomSet('Old', 'animals')]));
   const first = (await loadProfiles()).currentId;
@@ -260,6 +260,45 @@ test('a restore that does not fit changes nothing', async () => {
   }
 });
 
+test('a restore that could not be read back fails and changes nothing', async () => {
+  const first = (await loadProfiles()).currentId;
+  await saveSets(first, [setWith('A', 'Ball')]);
+  const before = new Map(disk.items);
+  disk.readLimit = 2000;
+  const photo = `data:image/jpeg;base64,${'A'.repeat(3000)}`;
+  const big = setWith('Big', 'Ball');
+  assert.ok(big.cards[0].type === 'own');
+  big.cards[0].pictures[0].uri = photo;
+  const files = [
+    content({ sets: [big] }),
+    content({ settings: { shuffle: { ['x'.repeat(3000)]: true } } }),
+    content({ practice: [{ deck: 'asl', id: 'eat', times: Array(1000).fill(1000) }] }),
+  ];
+  for (const file of files) {
+    await assert.rejects(addRestoredProfile(file));
+    assert.deepEqual(new Map(disk.items), before);
+    await assert.rejects(replaceProfile(first, file));
+    assert.deepEqual(new Map(disk.items), before);
+  }
+  await assert.rejects(saveSets(first, [big]), 'an ordinary save is checked too');
+});
+
+test('stored data that can’t be read is an error, not an empty profile', async () => {
+  const { id } = (await createProfile('Sam', '🐻')).profiles[1];
+  const loads = [['sets.v2', loadSets], ['settings.v1', loadSettings], ['practice.v1', loadPractice]] as const;
+  for (const [key, load] of loads) {
+    disk.setItem(`heybuddy.${key}.${id}`, '[{"id":');
+    await assert.rejects(load(id), `${key} is damaged`);
+    disk.setItem(`heybuddy.${key}.${id}`, '[]');
+    await load(id);
+    disk.readLimit = 1;
+    await assert.rejects(load(id), `${key} can't be read`);
+    disk.readLimit = Infinity;
+  }
+  disk.setItem('heybuddy.sets.v1', '[{"id":');
+  await assert.rejects(loadSets(FIRST_PROFILE_ID), 'the oldest format too');
+});
+
 test('photos kept as separate files are put into the progress file, and unreadable ones are counted', async () => {
   const set = setWith('S', 'Ball');
   const card = set.cards[0];
@@ -293,15 +332,15 @@ test('foreign, damaged and newer files are refused with a plain message', async 
   assert.equal(problem(text.slice(0, -40)), PROBLEMS.damaged);
   assert.equal(edited((f) => (f.version = BACKUP_VERSION + 1)), PROBLEMS.newer);
   assert.equal(edited((f) => delete f.version), PROBLEMS.damaged);
-  assert.equal(edited((f) => (f.profiles = [])), PROBLEMS.damaged);
-  assert.equal(edited((f) => (f.profiles = [null])), PROBLEMS.damaged);
-  assert.equal(edited((f) => delete f.profiles[0].name), PROBLEMS.damaged);
-  assert.equal(edited((f) => delete f.profiles[0].sets), PROBLEMS.damaged);
-  assert.equal(edited((f) => delete f.profiles[0].sets[0].id), PROBLEMS.damaged);
-  assert.equal(edited((f) => (f.profiles[0].sets[0].cards[0].type = 'what')), PROBLEMS.damaged);
-  assert.equal(edited((f) => delete f.profiles[0].sets[0].cards[0].pictures[0].id), PROBLEMS.damaged);
-  assert.equal(edited((f) => delete f.profiles[0].practice), PROBLEMS.damaged);
-  assert.equal(edited((f) => (f.profiles[0].practice[0].times[0] = 'x')), PROBLEMS.damaged);
+  for (const bad of [undefined, null, 'Sam', [], {}]) assert.equal(edited((f) => (f.profile = bad)), PROBLEMS.damaged);
+  assert.equal(edited((f) => (f.profile = [f.profile])), PROBLEMS.damaged);
+  assert.equal(edited((f) => delete f.profile.name), PROBLEMS.damaged);
+  assert.equal(edited((f) => delete f.profile.sets), PROBLEMS.damaged);
+  assert.equal(edited((f) => delete f.profile.sets[0].id), PROBLEMS.damaged);
+  assert.equal(edited((f) => (f.profile.sets[0].cards[0].type = 'what')), PROBLEMS.damaged);
+  assert.equal(edited((f) => delete f.profile.sets[0].cards[0].pictures[0].id), PROBLEMS.damaged);
+  assert.equal(edited((f) => delete f.profile.practice), PROBLEMS.damaged);
+  assert.equal(edited((f) => (f.profile.practice[0].times[0] = 'x')), PROBLEMS.damaged);
   assert.equal(problem('\uFEFF' + text), 'accepted');
 });
 

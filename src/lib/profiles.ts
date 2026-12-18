@@ -64,6 +64,17 @@ export function cleanName(name: unknown, fallback = 'Learner'): string {
   return (typeof name === 'string' ? name.trim().slice(0, MAX_PROFILE_NAME).trim() : '') || fallback;
 }
 
+/** A name from a progress file, made distinct when another profile here has it: "Sam" becomes "Sam (2)", then "Sam (3)". */
+function distinctName(name: string, others: Profile[]): string {
+  const base = name.replace(/ \(\d+\)$/, '');
+  let distinct = name;
+  for (let n = 2; others.some((p) => p.name === distinct); n += 1) {
+    const ending = ` (${n})`;
+    distinct = base.slice(0, MAX_PROFILE_NAME - ending.length).trimEnd() + ending;
+  }
+  return distinct;
+}
+
 function newProfile(name: string, avatar: string, others: Profile[]): Profile {
   let n = 1;
   while (others.some((p) => p.name === `Learner ${n}`)) n += 1;
@@ -166,7 +177,10 @@ export async function addRestoredProfile(content: ProfileContent): Promise<Profi
     await saveSets(profile.id, content.sets);
     await saveSettings(profile.id, content.settings);
     await savePractice(profile.id, content.practice);
-    return await changeList((list) => ({ ...list, profiles: [...list.profiles, profile] }));
+    return await changeList((list) => ({
+      ...list,
+      profiles: [...list.profiles, { ...profile, name: distinctName(profile.name, list.profiles) }],
+    }));
   } catch (e) {
     await removeProfileData(profile.id);
     throw e;
@@ -175,13 +189,15 @@ export async function addRestoredProfile(content: ProfileContent): Promise<Profi
 
 /** Replaces a profile, name and picture included, with one from a progress file. If it doesn't fit, nothing changes. */
 export async function replaceProfile(id: string, content: ProfileContent): Promise<ProfileList> {
-  requireProfile(await readList(), id);
+  const now = await readList();
+  requireProfile(now, id);
+  const name = distinctName(cleanName(content.name), now.profiles.filter((p) => p.id !== id));
   const before = await readProfileData(id);
   try {
     await saveSets(id, content.sets);
     await saveSettings(id, content.settings);
     await savePractice(id, content.practice);
-    const list = await updateProfile(id, content.name, content.avatar);
+    const list = await updateProfile(id, name, content.avatar);
     await removeOldSets(id);
     return list;
   } catch (e) {

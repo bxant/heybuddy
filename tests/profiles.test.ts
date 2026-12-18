@@ -336,3 +336,25 @@ test('a blank nickname never repeats one already in use', async () => {
   const { profiles } = await createProfile('', '');
   assert.deepEqual(profiles.map((p) => p.name), ['Learner 1', 'Learner 3', 'Learner 2']);
 });
+
+test('a loaded profile never gets the name of another profile', async () => {
+  const names = (list: { profiles: { name: string }[] }) => list.profiles.map((p) => p.name);
+  const first = (await loadProfiles()).currentId;
+  const file = content({ name: 'Learner 1' });
+  assert.deepEqual(names(await addRestoredProfile(file)), ['Learner 1', 'Learner 1 (2)']);
+  const list = await addRestoredProfile(file);
+  assert.deepEqual(names(list), ['Learner 1', 'Learner 1 (2)', 'Learner 1 (3)']);
+  assert.deepEqual(names(await addRestoredProfile(content({ name: 'Learner 1 (2)' }))).at(-1), 'Learner 1 (4)');
+
+  assert.equal(names(await replaceProfile(list.profiles[1].id, content({ name: 'Learner 1' })))[1], 'Learner 1 (2)');
+  assert.equal(names(await replaceProfile(first, file))[0], 'Learner 1', 'a profile keeps its own name');
+  assert.equal((await loadProfiles()).profiles[1].name, 'Learner 1 (2)');
+
+  const long = content({ name: 'x'.repeat(MAX_PROFILE_NAME) });
+  await addRestoredProfile(long);
+  const shortened = names(await addRestoredProfile(long)).at(-1)!;
+  assert.equal(shortened, `${'x'.repeat(MAX_PROFILE_NAME - 4)} (2)`);
+
+  // A name an adult types is theirs to choose.
+  assert.equal(names(await createProfile('Learner 1', '🐻')).at(-1), 'Learner 1');
+});

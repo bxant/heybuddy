@@ -101,7 +101,5 @@ Please pay reviewers when you can. Reviews can be shared as an issue, without an
 
 - [ ] **Replace the app icon and splash screen** in `assets/images/` and `assets/expo.icon/`. They are Expo template
       placeholders that show Expo's logo. This needs an original, calm design with a license we can record.
-- [ ] **Add a Credits screen** to the app. The art licenses require credit, and the built app shows none. It must be done
-      before anyone hosts a public web version or publishes to an app store.
 - [ ] **Set up a project email**, then replace the `[PROJECT EMAIL: placeholder...]` text in
       [CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md) and [SECURITY.md](../SECURITY.md).

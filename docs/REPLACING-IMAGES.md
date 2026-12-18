@@ -19,14 +19,19 @@ a file and edit one line of the manifest. You don't touch any app code.
 3. **Edit that folder's `manifest.ts`**. Find the line with the card's id and change it to one of these:
 
    ```ts
-   water: { type: 'image', src: require('./water.jpg'), commercial: true },
-   'thank-you': { type: 'sequence', frames: [require('./thank-you-1.jpg'), require('./thank-you-2.jpg')], commercial: true },
+   water: { type: 'image', src: require('./water.jpg'), credit: contributed('Photo by Alex Example, CC BY 4.0'), commercial: true },
+   'thank-you': { type: 'sequence', frames: [require('./thank-you-1.jpg'), require('./thank-you-2.jpg')], credit: contributed('Photos by Alex Example, CC BY 4.0'), commercial: true },
    hungry: { type: 'emoji', emoji: '😋' },        // a bundled Twemoji picture (see below)
    biting: { type: 'placeholder' },               // shows "Photo coming soon" + the word
    ```
 
    Write each path as a plain `require('./file')` string. The app bundles the file at build time, so the path
    can't be built from variables.
+
+   **`credit`** says where the file came from. The app's Credits screen is built from it, so every file needs one.
+   Import the helper for its source from `@/data/credit-sources`: `contributed('Who made it, license')` for your own
+   or a contributor's file, `arasaac(3264, 'cushion')` for an ARASAAC pictogram, and so on. Don't put a web address
+   or `{}` in it. A new source with its own license needs a new section in `src/data/credit-sources.ts`.
 
    **`commercial`** says whether the file may be used in the open-art edition. Write `true` only if the license
    allows commercial use **and** every real person in the picture signed a release. Otherwise write `false`: the
@@ -35,8 +40,9 @@ a file and edit one line of the manifest. You don't touch any app code.
    placeholder entries don't need it.
 4. **Remove the old file** if nothing else uses it. Then update **CREDITS.md**: delete the old picture's line
    and add one for the new picture (who made it, source and license). If you took the photo yourself, write that.
-5. Run `npm test`. It checks that every card has exactly one manifest entry and that every file named in a
-   manifest exists. `npm run build:commercial` checks that no uncleared picture is in the open-art build.
+5. Run `npm test`. It checks that every card has exactly one manifest entry, that every file named in a
+   manifest exists, and that every picture and clip is credited the same way in the app and in CREDITS.md.
+   `npm run build:commercial` checks that no uncleared picture is in the open-art build.
 
 ## Recommended size and format
 
@@ -56,7 +62,7 @@ A clip is the best way to show a sign that moves. The ASL deck uses them
 ([HELP-WANTED.md](HELP-WANTED.md) lists the signs that still need one):
 
 ```ts
-water: { type: 'video', src: require('./water.mp4'), poster: require('./water.jpg'), commercial: false },
+water: { type: 'video', src: require('./water.mp4'), poster: require('./water.jpg'), credit: contributed('Signed by Alex Example, CC BY 4.0'), commercial: false },
 ```
 
 - **Clip:** H.264 MP4 (it plays in browsers and on iOS and Android), landscape **4:3**, about 640 x 480 px, 1-3 seconds,

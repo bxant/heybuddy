@@ -5,6 +5,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 
 import { ASL_ESSENTIALS, ASL_STARTER } from '@/data/asl';
+import { contributed } from '@/data/credit-sources';
 import { NOT_OKAY_BEHAVIORS, OKAY_BEHAVIORS } from '@/data/behavior';
 import { mediaFor, PLACEHOLDER, type MediaAsset } from '@/lib/card-media';
 import { PICTURE_DECK_IDS, PICTURE_DECKS, pictureBackText } from '@/lib/picture-decks';
@@ -134,10 +135,11 @@ test('personal has every picture; commercial has only the cleared ones', () => {
 
 test('a card whose picture (or any frame) the edition leaves out shows the placeholder', () => {
   const leftOut = null as unknown as MediaAsset;
-  assert.deepEqual(mediaFor({ a: { type: 'image', src: leftOut, commercial: false } }, 'a'), PLACEHOLDER);
-  assert.deepEqual(mediaFor({ a: { type: 'sequence', frames: [1, leftOut], commercial: false } }, 'a'), PLACEHOLDER);
-  assert.deepEqual(mediaFor({ a: { type: 'video', src: 1, poster: leftOut, commercial: false } }, 'a'), PLACEHOLDER);
-  const kept = { type: 'image', src: 1, commercial: true } as const;
+  const credit = contributed('Drawn by a test, CC BY 4.0');
+  assert.deepEqual(mediaFor({ a: { type: 'image', src: leftOut, credit, commercial: false } }, 'a'), PLACEHOLDER);
+  assert.deepEqual(mediaFor({ a: { type: 'sequence', frames: [1, leftOut], credit, commercial: false } }, 'a'), PLACEHOLDER);
+  assert.deepEqual(mediaFor({ a: { type: 'video', src: 1, poster: leftOut, credit, commercial: false } }, 'a'), PLACEHOLDER);
+  const kept = { type: 'image', src: 1, credit, commercial: true } as const;
   assert.deepEqual(mediaFor({ a: kept }, 'a'), kept);
 });
 
@@ -151,7 +153,8 @@ test('every ASL word has its own small, silent clip and poster, or is a known co
   assert.deepEqual(waiting, SIGNS_WITHOUT_CLIP);
   const withClip = PICTURE_DECKS.asl.cards.filter((c) => !waiting.includes(c.id));
   const clips = withClip.map(({ id }) => {
-    assert.ok(text.includes(`{ type: 'video', src: require('./${id}.mp4'), poster: require('./${id}.jpg'), commercial: false }`), id);
+    const entry = text.split('\n').find((l) => l.includes(`{ type: 'video', src: require('./${id}.mp4'), poster: require('./${id}.jpg'), `));
+    assert.ok(entry?.includes('commercial: false }'), id);
     const clip = fs.readFileSync(path.join(dir, `${id}.mp4`));
     assert.ok(clip.length < 300 * 1024, `${id}.mp4 is ${clip.length} bytes`);
     assert.ok(clip.includes('avc1'), `${id}.mp4 is H.264`);

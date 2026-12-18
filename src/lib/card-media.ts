@@ -5,6 +5,8 @@
  * card id. Swapping a picture is a file drop plus a manifest edit (see docs/REPLACING-IMAGES.md).
  */
 
+import type { FileCredit } from '@/data/credit-sources';
+
 /**
  * A bundled file: the value Metro's `require('./file.png')` returns. It is null when the current edition may
  * not ship the file (see edition.js); `mediaFor` hides those, so components never see them.
@@ -12,23 +14,24 @@
 export type MediaAsset = number;
 
 /**
- * Every entry that names a file says whether that file may be used in a commercial product. The bundler reads
- * this flag from the manifest (edition.js), so write it as a plain `true` or `false`.
+ * Every entry that names a file says where the file came from (`credit`, shown on the Credits screen) and whether
+ * it may be used in a commercial product (`commercial`). The bundler reads that flag from the manifest (edition.js),
+ * so write it as a plain `true` or `false`, and write the credit without `{}` or web addresses.
  */
-type Clearance = { commercial: boolean };
+type Provenance = { credit: FileCredit; commercial: boolean };
 
 export type CardMedia =
   /** One still picture (PNG, JPG or SVG). */
-  | ({ type: 'image'; src: MediaAsset } & Clearance)
+  | ({ type: 'image'; src: MediaAsset } & Provenance)
   /** 2-3 stills in order (e.g. where a sign starts and where it ends), shown left to right with arrows. */
-  | ({ type: 'sequence'; frames: MediaAsset[] } & Clearance)
+  | ({ type: 'sequence'; frames: MediaAsset[] } & Provenance)
   /** A bundled emoji picture (Twemoji), by its emoji character. */
   | { type: 'emoji'; emoji: string }
   /**
    * A short looping clip (H.264 mp4, 4:3), played silently by `ClipView`. The poster is a still of the sign,
    * shown instead of the clip when the system asks for reduced motion.
    */
-  | ({ type: 'video'; src: MediaAsset; poster: MediaAsset } & Clearance)
+  | ({ type: 'video'; src: MediaAsset; poster: MediaAsset } & Provenance)
   /** No acceptable licensed picture yet: the card says "Photo coming soon". */
   | { type: 'placeholder' };
 

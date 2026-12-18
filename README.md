@@ -10,8 +10,9 @@ caregivers, teachers and therapists who learn with them. It is free and open sou
   for making short phrases sign by sign
 - **Behavior cards** that pair a not-okay behavior with something okay to do instead
 - **Your own sets**, made from your own words and photos mixed with any built-in card
+- **A profile for each learner**, with its own sets, photos and settings, that you can move to another device in a file
 - **Calm by design**: no timers, scores, ads or sound
-- **Private**: no accounts and no analytics. Your sets and photos stay on your device
+- **Private**: no accounts and no analytics. Profiles, sets and photos stay on your device
 
 heyBuddy! was created by **Bryant Flores**. It runs in a web browser today, and the same code (Expo, React Native and
 TypeScript) can be built for iOS and Android.
@@ -182,15 +183,41 @@ a learner, so there is no lock)
   this device. If a change can't be saved, for example because the storage is full, a message says so.
 - Custom sets show up under **My sets** on the home screen.
 
+**Profiles** (the button with the learner's picture and nickname on the home screen)
+
+- Each learner on the device has a profile: a nickname and a picture chosen from the app's own (no photo of the learner is
+  needed). Add, switch, edit and delete profiles there. Deleting asks first.
+- Each profile has its own sets, cards, photos and shuffle settings. The app doesn't record scores or results, so there are
+  none in a profile.
+- Sets made before the app had profiles become the first profile, *Learner 1*, by themselves. They stay where they were
+  stored.
+
+## Profiles stay on the device
+
+There is no cloud and no account. A profile leaves the device only in a file that you make yourself:
+
+1. On the old device, open **Profiles** and choose **Save progress** next to the learner, or **Save everyone's progress**. A
+   browser downloads the file; a phone or tablet opens its share sheet.
+2. Move the file to the other device in any way you trust.
+3. There, open **Profiles**, choose **Load progress** and pick the file. Add the learner as a new profile, or replace one
+   that is already there (the app asks first).
+
+The file is a backup too. It is one `.json` file with the nickname, sets, cards, photos and settings inside. **It isn't
+encrypted**: anyone who has it can open it, so share it with care and delete copies you don't need. Changes made later are
+not in it, and devices don't stay in step with each other. The app checks a file before loading it, and changes nothing if
+the file is damaged or not a heyBuddy! file.
+
 ## Project layout
 
 ```
 src/app/            screens (Expo Router): home, deck/[id], numbers, math, cards/[deck] (behavior + ASL),
-                    talk (ASL phrases), credits, caregiver/ (sets list), caregiver/[id] (set editor)
+                    talk (ASL phrases), credits, profiles (learners, save and load progress), caregiver/ (sets list),
+                    caregiver/[id] (set editor)
 src/components/     card deck + flipper, built-in card faces (built-in-cards.tsx), set cards and editors, buttons, emoji/picture rendering, screen shell
 src/data/           built-in themes, colors, behavior + ASL card words, ASL letters, credit sources, generated emoji asset map
-src/lib/            pure logic (sets and the built-in card catalog, talk board phrases, numbers, math problems, credits, storage, photo picking)
-src/state/          app state (sets, shuffle setting)
+src/lib/            pure logic (sets and the built-in card catalog, talk board phrases, numbers, math problems, credits, storage,
+                    profiles, progress files, photo picking)
+src/state/          app state (current profile, sets, shuffle setting)
 assets/fonts/       Cabin Sketch (OFL), the chalk font
 assets/emoji/       bundled Twemoji SVGs (CC-BY 4.0)
 assets/cards/       behavior + ASL pictures and clips, one folder and media manifest per deck
@@ -213,5 +240,5 @@ node scripts/build-emoji.mjs <that-folder>/package
 ## Notes
 
 - Photos picked in the set editor are shrunk and stored inside the set as image data. Browsers limit local
-  storage to about 5 MB, which is plenty for a few dozen photos but not hundreds.
+  storage to about 5 MB, which is plenty for a few dozen photos but not hundreds. All profiles share that space.
 - Out of scope for this version: any backend or sync, and accounts.

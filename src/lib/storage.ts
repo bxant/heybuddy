@@ -8,41 +8,87 @@ const OLD_SETS_KEY = 'heybuddy.sets.v1';
 const SETS_KEY = 'heybuddy.sets.v2';
 const SETTINGS_KEY = 'heybuddy.settings.v1';
 
+/**
+ * The profile that owns everything saved before profiles existed. It goes on using the original keys, so nothing is
+ * copied or moved (a copy might not fit in a nearly full browser storage) and older versions of the app still read it.
+ */
+export const FIRST_PROFILE_ID = 'first';
+
+/** Where a profile keeps its data. Every other profile adds its id to the key. */
+const keyFor = (key: string, profileId: string) => (profileId === FIRST_PROFILE_ID ? key : `${key}.${profileId}`);
+const dataKeys = (profileId: string) => [
+  keyFor(SETS_KEY, profileId),
+  keyFor(SETTINGS_KEY, profileId),
+  ...(profileId === FIRST_PROFILE_ID ? [OLD_SETS_KEY] : []),
+];
+
 export type Settings = {
   /** Shuffle on/off per deck id (missing = off). */
   shuffle: Record<string, boolean>;
 };
 export const DEFAULT_SETTINGS: Settings = { shuffle: {} };
 
-export async function loadSets(): Promise<MySet[]> {
+export async function loadSets(profileId: string): Promise<MySet[]> {
   try {
-    const raw = await AsyncStorage.getItem(SETS_KEY);
+    const raw = await AsyncStorage.getItem(keyFor(SETS_KEY, profileId));
     if (raw) return loadMySets(JSON.parse(raw), null);
-    const old = await AsyncStorage.getItem(OLD_SETS_KEY);
+    const old = profileId === FIRST_PROFILE_ID ? await AsyncStorage.getItem(OLD_SETS_KEY) : null;
     return loadMySets(null, old ? JSON.parse(old) : []);
   } catch {
     return [];
   }
 }
 
-export async function saveSets(sets: MySet[]): Promise<void> {
-  await AsyncStorage.setItem(SETS_KEY, JSON.stringify(sets));
+export async function saveSets(profileId: string, sets: MySet[]): Promise<void> {
+  await AsyncStorage.setItem(keyFor(SETS_KEY, profileId), JSON.stringify(sets));
 }
 
-export async function loadSettings(): Promise<Settings> {
+/** Defensive parse of saved settings. */
+export function sanitizeSettings(raw: unknown): Settings {
+  const shuffle: Record<string, boolean> = {};
+  const saved = (raw as Partial<Settings> | null | undefined)?.shuffle;
+  if (saved && typeof saved === 'object') {
+    for (const [k, v] of Object.entries(saved)) if (v === true) shuffle[k] = true;
+  }
+  return { shuffle };
+}
+
+export async function loadSettings(profileId: string): Promise<Settings> {
   try {
-    const raw = await AsyncStorage.getItem(SETTINGS_KEY);
-    const parsed = raw ? (JSON.parse(raw) as Partial<Settings>) : {};
-    const shuffle: Record<string, boolean> = {};
-    if (parsed.shuffle && typeof parsed.shuffle === 'object') {
-      for (const [k, v] of Object.entries(parsed.shuffle)) if (v === true) shuffle[k] = true;
-    }
-    return { shuffle };
+    const raw = await AsyncStorage.getItem(keyFor(SETTINGS_KEY, profileId));
+    return sanitizeSettings(raw ? JSON.parse(raw) : null);
   } catch {
     return DEFAULT_SETTINGS;
   }
 }
 
-export async function saveSettings(settings: Settings): Promise<void> {
-  await AsyncStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+export async function saveSettings(profileId: string, settings: Settings): Promise<void> {
+  await AsyncStorage.setItem(keyFor(SETTINGS_KEY, profileId), JSON.stringify(settings));
+}
+
+/** Everything stored for a profile, exactly as stored, so a failed change can be undone. */
+export async function readProfileData(profileId: string): Promise<[string, string | null][]> {
+  return Promise.all(dataKeys(profileId).map(async (key): Promise<[string, string | null]> => [key, await AsyncStorage.getItem(key)]));
+}
+
+export async function writeProfileData(data: [string, string | null][]): Promise<void> {
+  // Removals first: they make room for what is written.
+  for (const [key, value] of data) if (value === null) await AsyncStorage.removeItem(key);
+  for (const [key, value] of data) if (value !== null) await AsyncStorage.setItem(key, value);
+}
+
+export async function removeProfileData(profileId: string): Promise<void> {
+  for (const key of dataKeys(profileId)) await AsyncStorage.removeItem(key);
+}
+
+/** Removes the first profile's untouched copy of sets in the oldest format, once the user has replaced that profile. */
+export async function removeOldSets(profileId: string): Promise<void> {
+  if (profileId === FIRST_PROFILE_ID) await AsyncStorage.removeItem(OLD_SETS_KEY);
+}
+
+/** The profiles that have sets stored, for rebuilding a damaged profile list. The first profile always counts. */
+export async function storedProfileIds(): Promise<string[]> {
+  const prefix = `${SETS_KEY}.`;
+  const keys = await AsyncStorage.getAllKeys();
+  return [FIRST_PROFILE_ID, ...keys.filter((k) => k.startsWith(prefix)).map((k) => k.slice(prefix.length))];
 }

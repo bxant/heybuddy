@@ -6,7 +6,7 @@ import type { MySet, Picture, SetCard } from '@/lib/types';
 
 /**
  * Progress files: "Save progress" turns one profile into a JSON file, and "Load progress" reads it on another device.
- * The file holds everything, photos included. It is the only way a profile leaves the device.
+ * The file holds everything, photos included. The app itself never sends a profile anywhere: this file is its only export.
  */
 const FORMAT = 'heybuddy-progress';
 /** Raise it when an older app could no longer read the file correctly, and keep reading the older versions here. */

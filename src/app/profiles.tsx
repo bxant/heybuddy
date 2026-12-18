@@ -181,8 +181,8 @@ export default function Profiles() {
           file.
         </Text>
         <Text style={styles.label}>
-          Profiles stay on this device. They leave it only in a file you save. Anyone who has the file can see what is in it, so share it with
-          care.
+          The app itself never sends a profile anywhere. The only export it makes is the file you save. Anyone who has the file can see what is
+          in it, so share it with care.
         </Text>
         {message('files')}
         {found ? (

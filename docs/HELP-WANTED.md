@@ -1,0 +1,107 @@
+# Help wanted: things only people can do
+
+heyBuddy! works today, but some of it can't be finished with code. This is the to-do list. Pick anything, then open an
+issue to say you're working on it. Please read [CONTRIBUTING.md](../CONTRIBUTING.md) first, and **never include learner
+information**.
+
+## 1. Signs that need a clip
+
+These cards show **Photo coming soon**. Each needs a short clip of a fluent signer who has signed a consent form.
+
+| Done | Word on the card | Intended sign | Notes | File names |
+| --- | --- | --- | --- | --- |
+| ☐ | **OK** | "OK" as in *all right* or *I'm fine with that*: fingerspelled O, then K | Show both letters clearly at a calm speed. Not the thumb-and-finger "OK" gesture. | `ok.mp4`, `ok.jpg` |
+| ☐ | **Don't understand** | "I don't understand": UNDERSTAND at the forehead, with a headshake | The headshake and facial expression carry the "don't", so keep the whole face in view. It must look clearly different from the **Understand** card. | `dont-understand.mp4`, `dont-understand.jpg` |
+
+The intended signs are starting points written by the project, not by a Deaf reviewer. If you would sign it differently,
+please say so: your judgment matters more than this table.
+
+### How to record one
+
+- Landscape **4:3**, 1 to 3 seconds, hands at rest at the start and end.
+- Plain background, even light, plain clothes. Whole face and both hands in view, from about the waist up.
+- No sound, captions, logos or flashing. Nobody else in the shot, and nothing that shows where you are.
+- File formats, sizes and the conversion command are in [REPLACING-IMAGES.md](REPLACING-IMAGES.md#clips).
+
+### When a clip is ready
+
+1. Add the clip and its still to `assets/cards/asl/`, and edit that folder's `manifest.ts`.
+2. Remove the sign from `SIGNS_WITHOUT_CLIP` in `tests/picture-decks.test.ts`, and run `npm test`.
+3. Add the clip to [CREDITS.md](../CREDITS.md), and tick or remove its row here.
+
+## 2. Open versions of the other 54 signs
+
+The other signs have clips, but we have no signed release for this app from those signers, and 53 of the clips are for
+non-commercial use only. The open-art edition leaves them all out. New clips of consenting signers, shared under an open
+license such as CC BY 4.0, would let everyone use them. A matching set by one or two signers would be ideal.
+
+- [ ] **First five:** hungry, sleepy, shower, restroom, water
+- [ ] **Greetings and manners:** hello, goodbye, I love you, name, nice, sorry
+- [ ] **Needs and requests:** more, help, stop, please, thank you, all done, yes, no, want, eat, drink, food, milk, play, wait, go, sit, stand, slow
+- [ ] **Feelings:** happy, sad, angry, tired, scared, good, bad, like, don't like
+- [ ] **People:** me, you, my, mom, dad, friend
+- [ ] **Questions:** what, where, who, why, how
+- [ ] **Thinking:** understand, don't know
+- [ ] **Colors:** red, yellow
+
+[CREDITS.md](../CREDITS.md) links the dictionary entry for the sign each Signbank clip shows.
+
+## Consent for recordings of people
+
+Every person who can be recognized in a new photo or video must sign a consent form (a "model release") **before** it is
+submitted. A Creative Commons license is not enough: it covers copyright, not the person. The form should say, in plain
+language, that the signer:
+
+- is an adult. If not, a parent or guardian signs, and the young person agrees too
+- agrees to their face and signing being published in heyBuddy!, a free, public, open-source app
+- understands that anyone can copy, change and reuse the clip under the license named on the form, **including in paid
+  products** if that license allows it
+- understands that public files are copied and may be used to train AI, so a clip can be removed from the project later,
+  but not from every copy
+- has chosen how to be credited: by name, by another name or not at all
+
+It should also name the clips, and have a date and signature. If the signer was paid, or owns no rights in the recording,
+the person who filmed it must agree to the license too.
+
+**Keep the signed form yourself, somewhere safe. Never upload it here.** In the pull request, write that you have it. Learners
+should never be recorded for the built-in decks. This is a practical checklist, not legal advice.
+
+## 3. Reviews by people who know
+
+- [ ] **A Deaf or fluent ASL signer** to check every clip against its English word, the two intended signs above and the
+      26 alphabet drawings. Is the sign right, clear and common? Which regional signs should we mention?
+      Please try the talk board too: it plays signs one by one, without ASL grammar or facial expression across the phrase.
+- [ ] **Autistic people** to review the whole app: wording, pictures, motion and colors. The *Not-okay behaviors* deck
+      needs this most. Is it respectful? Should it change, or go?
+- [ ] **Nonspeaking people, including AAC users,** to say what is useful, what is missing and what feels childish or wrong.
+      Reviewers can answer in any way that works for them, with support if they want it.
+- [ ] **People who use screen readers, switches or other access tools** to try the app on real devices.
+
+Please pay reviewers when you can. Reviews can be shared as an issue, without any learner information.
+
+## 4. One more picture
+
+- [ ] **Biting** (biting others), in the *Not-okay behaviors* deck, also shows **Photo coming soon**. It needs an openly
+      licensed *drawing* that clearly shows biting another person, with no mark on the skin, no blood and nothing that looks
+      like biting oneself. This one doesn't need a photo of a person.
+- [ ] Openly licensed drawings to replace the 15 non-commercial ARASAAC pictograms, listed in [CREDITS.md](../CREDITS.md).
+
+## 5. Jobs for the maintainer
+
+- [ ] **Email ASL Signbank** through [their site](https://aslsignbank.com). The license allows sharing the clips, but the
+      people in them deserve to be asked. A draft:
+
+  > Hello. heyBuddy! is a free, open-source flashcard app for nonspeaking, autistic and neurodivergent learners. It uses 53
+  > short clips from ASL Signbank under CC BY-NC-SA 4.0, with your citation and a link to each entry. We trimmed and cropped
+  > them, removed the sound and made a still from each one. The stills don't carry your logo.
+  >
+  > Are you and the signers comfortable with this use? The files will be in a public GitHub repository, where anyone can copy
+  > them and where they may be used to train AI. Is our credit right, and would you like the logo on the stills? We will
+  > remove any clip you or a signer would rather not have included.
+
+- [ ] **Replace the app icon and splash screen** in `assets/images/` and `assets/expo.icon/`. They are Expo template
+      placeholders that show Expo's logo. This needs an original, calm design with a license we can record.
+- [ ] **Add a Credits screen** to the app. The art licenses require credit, and the built app shows none. It must be done
+      before anyone hosts a public web version or publishes to an app store.
+- [ ] **Set up a project email**, then replace the `[PROJECT EMAIL: placeholder...]` text in
+      [CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md) and [SECURITY.md](../SECURITY.md).

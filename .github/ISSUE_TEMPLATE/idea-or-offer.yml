@@ -1,0 +1,23 @@
+name: Idea or offer to help
+description: Suggest an improvement, or offer a sign clip, artwork or a review
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Please don't include any learner information.** No names, ages, schools, diagnoses, goals, photos or videos of a
+        learner, and no screenshots of personal sets. Issues are public.
+
+        Offering a clip or a review? See `docs/HELP-WANTED.md` first. Don't attach recordings of people or consent forms here.
+  - type: textarea
+    id: idea
+    attributes:
+      label: What is your idea, or how would you like to help?
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: This issue contains no learner information and no screenshots of personal sets.
+          required: true

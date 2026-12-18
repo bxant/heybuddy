@@ -1,0 +1,206 @@
+# heyBuddy!
+
+A calm, picture-first flashcard app made for **nonspeaking, autistic and neurodivergent learners**, and for the families,
+caregivers, teachers and therapists who learn with them. It is free and open source.
+
+- **Letters, colors, numbers and math**, with big chalk letters and friendly pictures
+- **American Sign Language**: everyday signs shown in short clips, the ASL alphabet, and a talk board
+  for making short phrases sign by sign
+- **Behavior cards** that pair a not-okay behavior with something okay to do instead
+- **Your own sets**, made from your own words and photos mixed with any built-in card
+- **Calm by design**: no timers, scores, ads or sound
+- **Private**: no accounts and no analytics. Your sets and photos stay on your device
+
+heyBuddy! was created by **Bryant Flores**. It runs in a web browser today, and the same code (Expo, React Native and
+TypeScript) can be built for iOS and Android.
+
+> heyBuddy! is a learning aid, not a medical device or therapy. It makes no clinical claims and doesn't replace advice from
+> a qualified professional. Sign choices vary; check with a Deaf or fluent signer.
+
+## Help wanted
+
+Some cards still say **Photo coming soon**, because they need a clip of a signer who has agreed to be shown.
+**[docs/HELP-WANTED.md](docs/HELP-WANTED.md)** lists those signs and everything else that needs people, such as reviews by
+Deaf, autistic and nonspeaking people. To take part, read [CONTRIBUTING.md](CONTRIBUTING.md) and the
+[Code of Conduct](CODE_OF_CONDUCT.md). Please never post a learner's information.
+
+## Run it
+
+You need [Node.js](https://nodejs.org) **24**.
+
+```bash
+npm ci
+npm run web
+```
+
+Expo prints a local address (normally http://localhost:8081). Open it in a browser.
+
+Before sending a change, run `npm test` (type check and logic tests).
+
+### Keep a copy on your computer
+
+```bash
+npm ci                   # once
+npm run build:personal   # once, and again after you change the app
+npm run serve:personal   # then open http://localhost:8090
+```
+
+This copy runs from `dist/personal/` without the Expo dev server and without internet. Only this computer can
+open it.
+
+**Always open it at `http://localhost:8090`.** The browser saves your own sets separately for each address, so
+sets made at another address, such as the dev server's `localhost:8081`, don't show up here.
+
+## Editions
+
+Most people want the **full edition**, which is the default. The other one is for anyone who can't use non-commercial art.
+
+| Edition | What's in it | Name in commands | Address |
+| --- | --- | --- | --- |
+| **Full** (default) | Every deck, picture and clip | `personal` | http://localhost:8090 |
+| **Open-art** (optional) | The same app without art that isn't cleared for commercial use. Those cards, including every ASL word sign, show **Photo coming soon** | `commercial` | http://localhost:8091 |
+
+The names used in commands are older than the edition names. To build the open-art edition:
+
+```bash
+npm run build:commercial
+npm run serve:commercial
+HEYBUDDY_EDITION=commercial npm run web # or use the dev server
+```
+
+`HEYBUDDY_EDITION` is the only edition setting, and only `edition.js` reads it. Phone builds use it too. Each file in a
+card manifest has a `commercial: true` or `false` flag, and the open-art build skips files that aren't marked `true`. The
+build commands then check the finished build and fail if a picture is in the wrong edition. To clear a card, replace its
+picture (see [docs/REPLACING-IMAGES.md](docs/REPLACING-IMAGES.md)).
+
+## Licenses
+
+- **Code and original documentation:** [MIT](LICENSE), copyright 2026 Bryant Flores.
+- **Pictures, clips and the font are not covered by the MIT license.** Each keeps its own license, and **some are for
+  non-commercial use only**: the ARASAAC behavior pictograms and most of the ASL clips (both CC BY-NC-SA 4.0).
+
+Read [ASSETS-LICENSE.md](ASSETS-LICENSE.md) for a summary by folder, and [CREDITS.md](CREDITS.md) for every source, before
+you reuse or sell anything.
+
+## Features
+
+**Learner view**
+
+- **Home screen**: the alphabet decks and Colors sit side by side under *Letters and colors*. Numbers and
+  Math sit under *Math*, followed by *Behavior* and *ASL* (signs, ABC and the talk board), and your own sets under *My sets*. Every section is a
+  plain chalk heading over the same row of tiles, with nothing boxing it.
+- **Alphabet decks**: a huge chalk-style letter, each in its own bright color, on a chalkboard. Tap to flip
+  to 1-3 pictures, each with its word underneath (each word appears once). Built-in themes: **Animals** and **Food**.
+  The font's capital J (a thin stroke with a tiny hook) and I (a bare bar that looks like l or 1) are
+  replaced by hand-drawn chalk-style versions (`src/components/chalk-letter.tsx`) so every letter reads
+  clearly at card size.
+- **Colors deck**: the front is only the color, filling the whole card, with no words. The back shows the answer, the color word big in chalk, with
+  real things of that color underneath.
+- **Numbers deck**: counting cards from 1 to 10. The front shows that many objects in rows of up to five,
+  with a different object on each card (apples, bananas, cherries, trucks...). The back shows the big chalk
+  numeral with the words underneath (3 / three cherries).
+- **Math flashcards**: the same tap-to-flip pattern. The front shows the problem as pictures, two groups
+  with a big + or − between them (🍎🍎 + 🍎). The back shows the total as pictures with the numbers
+  underneath: ( 2 + 1 = 3 ). Choose **Add**, **Take away** or **Both**, and **Easy** (the default) or
+  **Hard**. Easy adds two numbers from 1 to 4, or takes away from 5 or less, with the cards running from the
+  smallest numbers up. Hard has results up to 10. Each deck has 10 different problems. There are no answer
+  choices and no right/wrong feedback.
+- **Behavior decks**: **Okay behaviors** (green cards) and **Not-okay behaviors** (navy cards). The colors
+  are informational, not alarming: there is no red.
+  - Okay cards: the front is a picture, the back a short plain-language label (*Squeeze a pillow*). The coping
+    cards come first: squeeze a pillow, press hands together, ask for a break, take deep breaths. Everyday ones
+    follow (gentle hands, quiet voice, wait my turn, sit down, share...).
+  - Not-okay cards flip to the okay behavior to do instead. The navy front shows the not-okay behavior (hitting).
+    The back is a green card with its okay replacement (*Instead of hitting: Gentle hands*). Every not-okay card
+    has one: yelling → quiet voice, throwing things → ask for a break, and so on.
+  - No card shows or names self-injury, blood or an injury.
+- **ASL deck** (American Sign Language): one deck of 56 everyday signs: needs, greetings, feelings, people, questions.
+  The front shows a short clip of a signer. It repeats after a short rest. The back
+  shows the English word, sometimes with a small picture. With the system's *reduce motion* setting on, the front
+  shows a still of the sign and a play button that plays the clip once. Two signs (*OK* and *Don't understand*) are waiting for a clip and show
+  **Photo coming soon**. Real signers vary: a learner's teacher or
+  Deaf community may use a different sign for a word.
+- **ASL ABC deck**: the ASL alphabet, A to Z, separate from the word signs. The front shows a drawing of the
+  handshape. The back shows the big chalk letter from the ABC decks. J
+  and Z are signed with a movement, which the drawing shows.
+- **Talk board**: for making short phrases in ASL. Tap up to 5 signs (*Me*, *Want*, *Water*), then **Sign it**: each sign's
+  clip plays once, large, in order, with its word under it. **Undo** takes off the last sign, **Again** replays the phrase
+  and **Done** starts a new one. The board has every sign of the ASL deck, the ones for asking first (`src/lib/phrase.ts`).
+  A sign without a clip shows its "coming soon" card. It plays sign by sign, so it does not show how ASL grammar or facial
+  expression would change a sentence. Inspired by the picture-exchange approach to communication.
+- **Replaceable pictures**: every behavior and ASL picture comes from its deck's media manifest
+  (`assets/cards/<deck>/manifest.ts`). Swapping in your own photos means adding a file and editing one line of
+  the manifest. No code changes. A card can show a picture, 2-3 stills in order, an emoji or a short clip. See [docs/REPLACING-IMAGES.md](docs/REPLACING-IMAGES.md).
+- **No sound**: the app never speaks or plays sound, and clips are silent.
+- **Moving around**: big arrow buttons below the card go to the previous / next card.
+  On a computer keyboard (web): **←** previous card, **→** next card, **Space** flips the card (and back). A **← Back** button on every screen goes to the
+  previous screen.
+- **Look**: one borderless style everywhere (tokens in `src/constants/theme.ts`). Home tiles and every card
+  (letters, colors, numbers, math, behavior, ASL) are the same rounded board-green slab with a soft shadow and
+  no outline. A tile's deck color is carried only by its chalk title. Buttons are borderless rounded fills:
+  quiet ones in a lighter green, and a toggle that is on (Shuffle on, a math level or mode) lights up
+  in chalk, like the previous / next arrows.
+- **Shuffle**: every deck (letters, colors, numbers, math, behavior, ASL and your own sets) has a **🔀 Shuffle** toggle that
+  mixes up the card order. Turning it off goes back to the normal order. It is off by default and is
+  remembered for each deck.
+- **Calm by design**: no timers, no scores, no red X. Slow ~600 ms card flip. The flip becomes an instant swap
+  when the system's *reduce motion* setting is on. Nothing flashes.
+- **Accessible**: every control has an accessibility label, tap targets are at least 64 px, and colors are
+  high contrast.
+
+**Make & edit sets** (always one tap away on the home screen; a therapist or caregiver can use the app together with
+a learner, so there is no lock)
+
+- Create, rename and delete named sets. A new set starts empty, and one set can mix any kind of card:
+  - **Cards from the app's decks:** ABC (each theme), Colors, Numbers, Math (every problem with an answer from 0 to
+    10), Okay and Not-okay behaviors, ASL signs and ASL ABC. Choose a deck or search every deck, tap a card to
+    preview it (tap the preview to flip it), then add the chosen cards or the whole deck. These cards look, flip
+    and play exactly as in their own deck. The set stores only which card it is, so it can be removed but not
+    edited.
+  - **Your own cards:** a word or short phrase on the front, up to **3** pictures (from the built-in gallery or
+    a photo from the device), and an optional ASL sign on the back. Choose the sign from the app's ASL word signs:
+    search, watch it, then use it. It can mean something different from the word; the card then shows the sign's
+    meaning under it.
+- One list shows every card in the set with a small picture. Move cards up and down, edit your own cards, and
+  remove any card.
+- A built-in card the app no longer has is marked in the editor and skipped when playing. A card whose picture this
+  edition leaves out is marked too, and plays with its "coming soon" placeholder.
+- Sets made before sets could be mixed (letters, colors or words) still load and play as before, with every word,
+  picture, photo and sign. Their letter and color cards can still be edited. They are saved in the new form under a new storage key; the old copy is left untouched.
+- Changes save automatically to local storage (AsyncStorage, which uses `localStorage` on web). Sets stay on
+  this device. If a change can't be saved, for example because the storage is full, a message says so.
+- Custom sets show up under **My sets** on the home screen.
+
+## Project layout
+
+```
+src/app/            screens (Expo Router): home, deck/[id], numbers, math, cards/[deck] (behavior + ASL),
+                    talk (ASL phrases), caregiver/ (sets list), caregiver/[id] (set editor)
+src/components/     card deck + flipper, built-in card faces (built-in-cards.tsx), set cards and editors, buttons, emoji/picture rendering, screen shell
+src/data/           built-in themes, colors, behavior + ASL card words, ASL letters, generated emoji asset map
+src/lib/            pure logic (sets and the built-in card catalog, talk board phrases, numbers, math problems, storage, photo picking)
+src/state/          app state (sets, shuffle setting)
+assets/fonts/       Cabin Sketch (OFL), the chalk font
+assets/emoji/       bundled Twemoji SVGs (CC-BY 4.0)
+assets/cards/       behavior + ASL pictures and clips, one folder and media manifest per deck
+docs/               HELP-WANTED.md (what needs people), REPLACING-IMAGES.md (swapping in your own photos)
+scripts/            build-web.mjs + serve-web.mjs (standalone web copy), build-emoji.mjs (re-bundles emoji after
+                    theme edits)
+edition.js          full / open-art edition setting and picture clearance, used by metro.config.js
+tests/              logic tests
+```
+
+### Adding pictures to a built-in theme
+
+Edit `src/data/themes.ts`, then re-bundle the emoji artwork so the new pictures also work offline:
+
+```bash
+npm pack @twemoji/svg && tar xzf twemoji-svg-*.tgz   # in a scratch folder
+node scripts/build-emoji.mjs <that-folder>/package
+```
+
+## Notes
+
+- Photos picked in the set editor are shrunk and stored inside the set as image data. Browsers limit local
+  storage to about 5 MB, which is plenty for a few dozen photos but not hundreds.
+- Out of scope for this version: any backend or sync, and accounts.

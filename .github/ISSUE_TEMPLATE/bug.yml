@@ -1,0 +1,31 @@
+name: Something is wrong
+description: A bug, a wrong or unclear sign, an accessibility problem, or a card that doesn't feel right
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Please don't include any learner information.** No names, ages, schools, diagnoses, goals, photos or videos of a
+        learner, and no screenshots of personal sets. Issues are public. Use only built-in cards in screenshots.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we see it ourselves?
+      description: The deck and card, and the steps to get there.
+  - type: input
+    id: device
+    attributes:
+      label: Device and browser
+      placeholder: For example, iPad with Safari
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: This issue contains no learner information and no screenshots of personal sets.
+          required: true

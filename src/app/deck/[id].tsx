@@ -9,7 +9,10 @@ import { Screen } from '@/components/screen';
 import { setCardDeckCard } from '@/components/set-card';
 import { UI } from '@/constants/theme';
 import { DECK_MEDIA } from '@/data/card-media';
+import { THEME_BY_ID } from '@/data/themes';
+import { themeDeckId } from '@/lib/catalog';
 import { playableCards } from '@/lib/my-sets';
+import { refOf } from '@/lib/practice';
 import { useAppState } from '@/state/app-state';
 
 export default function DeckScreen() {
@@ -26,6 +29,7 @@ export default function DeckScreen() {
         deckId={builtIn.id}
         shuffleId={builtIn.id}
         getCard={(i, w, h) => setDeckCard(builtIn.cards[i], builtIn.kind === 'alphabet' ? 'alphabet' : 'colors', w, h)}
+        cardRef={(i) => ({ deck: themeDeckId(THEME_BY_ID[builtIn.themeId]), id: builtIn.cards[i].key })}
       />
     );
   }
@@ -56,6 +60,7 @@ export default function DeckScreen() {
       deckId={mine.id}
       shuffleId={mine.id}
       getCard={(i, w, h) => setCardDeckCard(cards[i], w, h)!}
+      cardRef={(i) => refOf(cards[i])}
     />
   );
 }

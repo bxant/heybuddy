@@ -24,7 +24,12 @@ export default function CaregiverHome() {
   return (
     <Screen
       title="Make & edit sets"
-      actions={<BackButton />}>
+      actions={
+        <>
+          <BackButton />
+          <BigButton variant="quiet" label="Needs practice" accessibilityLabel="Cards that need practice" onPress={() => router.push('/practice')} />
+        </>
+      }>
       <View style={styles.panel}>
         <Text style={styles.h2} accessibilityRole="header">
           New set

@@ -1,12 +1,14 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { loadMySets } from '@/lib/my-sets';
+import { sanitizeMarks, type PracticeMark } from '@/lib/practice';
 import type { MySet } from '@/lib/types';
 
 /** Sets made before sets could be mixed. Read once and converted; never written again, so it stays as a backup. */
 const OLD_SETS_KEY = 'heybuddy.sets.v1';
 const SETS_KEY = 'heybuddy.sets.v2';
 const SETTINGS_KEY = 'heybuddy.settings.v1';
+const PRACTICE_KEY = 'heybuddy.practice.v1';
 
 /**
  * The profile that owns everything saved before profiles existed. It goes on using the original keys, so nothing is
@@ -19,6 +21,7 @@ const keyFor = (key: string, profileId: string) => (profileId === FIRST_PROFILE_
 const dataKeys = (profileId: string) => [
   keyFor(SETS_KEY, profileId),
   keyFor(SETTINGS_KEY, profileId),
+  keyFor(PRACTICE_KEY, profileId),
   ...(profileId === FIRST_PROFILE_ID ? [OLD_SETS_KEY] : []),
 ];
 
@@ -66,6 +69,19 @@ export async function saveSettings(profileId: string, settings: Settings): Promi
   await AsyncStorage.setItem(keyFor(SETTINGS_KEY, profileId), JSON.stringify(settings));
 }
 
+export async function loadPractice(profileId: string): Promise<PracticeMark[]> {
+  try {
+    const raw = await AsyncStorage.getItem(keyFor(PRACTICE_KEY, profileId));
+    return sanitizeMarks(raw ? JSON.parse(raw) : null);
+  } catch {
+    return [];
+  }
+}
+
+export async function savePractice(profileId: string, marks: PracticeMark[]): Promise<void> {
+  await AsyncStorage.setItem(keyFor(PRACTICE_KEY, profileId), JSON.stringify(marks));
+}
+
 /** Everything stored for a profile, exactly as stored, so a failed change can be undone. */
 export async function readProfileData(profileId: string): Promise<[string, string | null][]> {
   return Promise.all(dataKeys(profileId).map(async (key): Promise<[string, string | null]> => [key, await AsyncStorage.getItem(key)]));
@@ -86,9 +102,11 @@ export async function removeOldSets(profileId: string): Promise<void> {
   if (profileId === FIRST_PROFILE_ID) await AsyncStorage.removeItem(OLD_SETS_KEY);
 }
 
-/** The profiles that have sets stored, for rebuilding a damaged profile list. The first profile always counts. */
+/** The profiles that have anything stored, for rebuilding a damaged profile list. The first profile always counts. */
 export async function storedProfileIds(): Promise<string[]> {
-  const prefix = `${SETS_KEY}.`;
-  const keys = await AsyncStorage.getAllKeys();
-  return [FIRST_PROFILE_ID, ...keys.filter((k) => k.startsWith(prefix)).map((k) => k.slice(prefix.length))];
+  const ids = new Set([FIRST_PROFILE_ID]);
+  for (const key of await AsyncStorage.getAllKeys()) {
+    for (const kind of [SETS_KEY, SETTINGS_KEY, PRACTICE_KEY]) if (key.startsWith(`${kind}.`)) ids.add(key.slice(kind.length + 1));
+  }
+  return [...ids];
 }

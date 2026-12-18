@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -79,7 +80,7 @@ export default function Profiles() {
         <Text style={styles.h2} accessibilityRole="header">
           Who is learning?
         </Text>
-        <Text style={styles.label}>Each profile has its own sets, cards, photos and settings.</Text>
+        <Text style={styles.label}>Each profile has its own sets, cards, photos, settings and practice notes.</Text>
         {message('list')}
         {profiles.map((p) => {
           const current = p.id === profile.id;
@@ -112,7 +113,7 @@ export default function Profiles() {
               {confirmDelete === p.id ? (
                 <>
                   <Text style={styles.text}>
-                    Delete {p.name}, with all of {p.name}’s sets, photos and settings? This can’t be undone. To keep a copy, choose
+                    Delete {p.name}, with all of {p.name}’s sets, photos, settings and practice notes? This can’t be undone. To keep a copy, choose
                     “Save progress” first.
                   </Text>
                   <View style={styles.row}>
@@ -136,7 +137,9 @@ export default function Profiles() {
                 </>
               ) : (
                 <View style={styles.row}>
-                  {current ? null : (
+                  {current ? (
+                    <BigButton variant="quiet" label="Needs practice" accessibilityLabel={`Cards ${p.name} needs to practice`} onPress={() => router.push('/practice')} />
+                  ) : (
                     <BigButton
                       label="Use"
                       accessibilityLabel={`Use ${p.name}`}
@@ -174,7 +177,7 @@ export default function Profiles() {
           Move to another device
         </Text>
         <Text style={styles.label}>
-          “Save progress” makes a file with a profile’s sets, cards, photos and settings. On the other device, choose “Load progress” and pick that
+          “Save progress” makes a file with a profile’s sets, cards, photos, settings and practice notes. On the other device, choose “Load progress” and pick that
           file.
         </Text>
         <Text style={styles.label}>

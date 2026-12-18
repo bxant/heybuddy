@@ -8,7 +8,7 @@ caregivers, teachers and therapists who learn with them. It is free and open sou
   for making short phrases sign by sign
 - **Behavior cards** that pair a not-okay behavior with something okay to do instead
 - **Your own sets**, made from your own words and photos mixed with any built-in card
-- **A profile for each learner**, with its own sets, photos and settings, that you can move to another device in a file
+- **A profile for each learner**, with its own sets, photos and practice notes, that you can move to another device in a file
 - **Calm by design**: no timers, scores, ads or sound
 - **Private**: no accounts and no analytics. Profiles, sets and photos stay on your device
 
@@ -176,10 +176,19 @@ a learner, so there is no lock)
 
 - Each learner on the device has a profile: a nickname and a picture chosen from the app's own (no photo of the learner is
   needed). Add, switch, edit and delete profiles there. Deleting asks first.
-- Each profile has its own sets, cards, photos and shuffle settings. The app doesn't record scores or results, so there are
-  none in a profile.
+- Each profile has its own sets, cards, photos, shuffle settings and practice notes (below). The app never scores a learner.
 - Sets made before the app had profiles become the first profile, *Learner 1*, by themselves. They stay where they were
   stored.
+
+**Needs practice** (for the teacher, therapist or caregiver)
+
+- Every card has a small, faint flag in its bottom corner. One tap notes, for the current profile, that this card is hard
+  right now. The flag fills in for a few seconds, and a second tap in that time undoes it. There is no sound, color or
+  message, so the learner doesn't see it as a mistake.
+- **Needs practice** (in *Make & edit sets*, and in *Profiles*) lists the noted cards by deck, the most noted first, with how
+  many times and when last. Clear one card or all of them.
+- **Practice all** or **Practice these** puts the cards in a set called *Practice* and starts it. The next time, the same set
+  gets the new cards.
 
 ## Profiles stay on the device
 
@@ -191,7 +200,8 @@ There is no cloud and no account. A profile leaves the device only in a file tha
 3. There, open **Profiles**, choose **Load progress** and pick the file. Add the learner as a new profile, or replace one
    that is already there (the app asks first).
 
-The file is a backup too. It is one `.json` file with the nickname, sets, cards, photos and settings inside. **It isn't
+The file is a backup too. It is one `.json` file with the nickname, sets, cards, photos, settings and practice
+notes inside. **It isn't
 encrypted**: anyone who has it can open it, so share it with care and delete copies you don't need. Changes made later are
 not in it, and devices don't stay in step with each other. The app checks a file before loading it, and changes nothing if
 the file is damaged or not a heyBuddy! file.
@@ -200,13 +210,14 @@ the file is damaged or not a heyBuddy! file.
 
 ```
 src/app/            screens (Expo Router): home, deck/[id], numbers, math, cards/[deck] (behavior + ASL),
-                    talk (ASL phrases), profiles (learners, save and load progress), caregiver/ (sets list),
+                    talk (ASL phrases), profiles (learners, save and load progress), practice (cards noted as
+                    needing practice), caregiver/ (sets list),
                     caregiver/[id] (set editor)
 src/components/     card deck + flipper, built-in card faces (built-in-cards.tsx), set cards and editors, buttons, emoji/picture rendering, screen shell
 src/data/           built-in themes, colors, behavior + ASL card words, ASL letters, generated emoji asset map
 src/lib/            pure logic (sets and the built-in card catalog, talk board phrases, numbers, math problems, storage, profiles,
-                    progress files, photo picking)
-src/state/          app state (current profile, sets, shuffle setting)
+                    practice notes, progress files, photo picking)
+src/state/          app state (current profile, sets, practice notes, shuffle setting)
 assets/fonts/       Cabin Sketch (OFL), the chalk font
 assets/emoji/       bundled Twemoji SVGs (CC-BY 4.0)
 assets/cards/       behavior + ASL pictures and clips, one folder and media manifest per deck

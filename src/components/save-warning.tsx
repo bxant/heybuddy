@@ -5,7 +5,7 @@ import { BigButton } from '@/components/big-button';
 import { UI } from '@/constants/theme';
 import { useAppState } from '@/state/app-state';
 
-/** Says plainly that the last change to a set is not stored, until a save works again. */
+/** Says plainly that the last change to a set or practice note is not stored, until a save works again. */
 export function SaveWarning() {
   const { saveFailed, retrySave } = useAppState();
   if (!saveFailed) return null;

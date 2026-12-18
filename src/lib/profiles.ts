@@ -1,11 +1,13 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import type { PracticeMark } from '@/lib/practice';
 import { newId } from '@/lib/sets';
 import {
   FIRST_PROFILE_ID,
   readProfileData,
   removeOldSets,
   removeProfileData,
+  savePractice,
   saveSets,
   saveSettings,
   storedProfileIds,
@@ -15,8 +17,8 @@ import {
 import type { MySet } from '@/lib/types';
 
 /**
- * Learner profiles: who uses this device. Each has its own sets, cards, photos and settings, stored under its own keys
- * (src/lib/storage.ts). Everything stays on the device.
+ * Learner profiles: who uses this device. Each has its own sets, cards, photos, settings and practice marks, stored under its
+ * own keys (src/lib/storage.ts). Everything stays on the device.
  */
 export type Profile = { id: string; name: string; avatar: string };
 
@@ -24,7 +26,7 @@ export type Profile = { id: string; name: string; avatar: string };
 export type ProfileList = { profiles: Profile[]; currentId: string };
 
 /** A profile with everything that belongs to it, as it travels in a progress file (src/lib/backup.ts). */
-export type ProfileContent = { name: string; avatar: string; settings: Settings; sets: MySet[] };
+export type ProfileContent = { name: string; avatar: string; settings: Settings; sets: MySet[]; practice: PracticeMark[] };
 
 const PROFILES_KEY = 'heybuddy.profiles.v1';
 
@@ -161,6 +163,7 @@ export async function addRestoredProfile(content: ProfileContent): Promise<Profi
   try {
     await saveSets(profile.id, content.sets);
     await saveSettings(profile.id, content.settings);
+    await savePractice(profile.id, content.practice);
     return await changeList((list) => ({ ...list, profiles: [...list.profiles, profile] }));
   } catch (e) {
     await removeProfileData(profile.id);
@@ -175,6 +178,7 @@ export async function replaceProfile(id: string, content: ProfileContent): Promi
   try {
     await saveSets(id, content.sets);
     await saveSettings(id, content.settings);
+    await savePractice(id, content.practice);
     const list = await updateProfile(id, content.name, content.avatar);
     await removeOldSets(id);
     return list;

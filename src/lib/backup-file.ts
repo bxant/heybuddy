@@ -4,12 +4,20 @@ import * as Sharing from 'expo-sharing';
 
 /** Progress files on phones and tablets. The web version is backup-file.web.ts. */
 
+const savedFiles = () => new Directory(Paths.cache, 'progress-files');
+
+/** Removes the progress files this app still holds after sharing them. */
+export function clearSavedFiles(): void {
+  const folder = savedFiles();
+  if (folder.exists) folder.delete();
+}
+
 /** Opens the share sheet with the file. False when this device has no share sheet. */
 export async function giveFile(name: string, text: string): Promise<boolean> {
   if (!(await Sharing.isAvailableAsync())) return false;
-  // The receiving app may read the file after the share sheet closes, so it is cleared on the next save instead.
-  const folder = new Directory(Paths.cache, 'progress-files');
-  if (folder.exists) folder.delete();
+  // The receiving app may read the file after the share sheet closes, so it is cleared on the next save or when a profile is deleted.
+  clearSavedFiles();
+  const folder = savedFiles();
   folder.create();
   const file = new File(folder, name);
   file.create();

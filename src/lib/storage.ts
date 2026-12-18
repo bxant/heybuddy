@@ -31,19 +31,22 @@ export type Settings = {
 };
 export const DEFAULT_SETTINGS: Settings = { shuffle: {} };
 
+/** Saves an entry and reads it back: Android can store an entry that is too large for it to read again. */
+async function write(key: string, value: string): Promise<void> {
+  await AsyncStorage.setItem(key, value);
+  if ((await AsyncStorage.getItem(key)) !== value) throw new Error('The saved data could not be read back.');
+}
+
+/** Like the other loads, rejects when the stored data can't be read, so it is never mistaken for an empty profile. */
 export async function loadSets(profileId: string): Promise<MySet[]> {
-  try {
-    const raw = await AsyncStorage.getItem(keyFor(SETS_KEY, profileId));
-    if (raw) return loadMySets(JSON.parse(raw), null);
-    const old = profileId === FIRST_PROFILE_ID ? await AsyncStorage.getItem(OLD_SETS_KEY) : null;
-    return loadMySets(null, old ? JSON.parse(old) : []);
-  } catch {
-    return [];
-  }
+  const raw = await AsyncStorage.getItem(keyFor(SETS_KEY, profileId));
+  if (raw) return loadMySets(JSON.parse(raw), null);
+  const old = profileId === FIRST_PROFILE_ID ? await AsyncStorage.getItem(OLD_SETS_KEY) : null;
+  return loadMySets(null, old ? JSON.parse(old) : []);
 }
 
 export async function saveSets(profileId: string, sets: MySet[]): Promise<void> {
-  await AsyncStorage.setItem(keyFor(SETS_KEY, profileId), JSON.stringify(sets));
+  await write(keyFor(SETS_KEY, profileId), JSON.stringify(sets));
 }
 
 /** Defensive parse of saved settings. */
@@ -57,29 +60,21 @@ export function sanitizeSettings(raw: unknown): Settings {
 }
 
 export async function loadSettings(profileId: string): Promise<Settings> {
-  try {
-    const raw = await AsyncStorage.getItem(keyFor(SETTINGS_KEY, profileId));
-    return sanitizeSettings(raw ? JSON.parse(raw) : null);
-  } catch {
-    return DEFAULT_SETTINGS;
-  }
+  const raw = await AsyncStorage.getItem(keyFor(SETTINGS_KEY, profileId));
+  return sanitizeSettings(raw ? JSON.parse(raw) : null);
 }
 
 export async function saveSettings(profileId: string, settings: Settings): Promise<void> {
-  await AsyncStorage.setItem(keyFor(SETTINGS_KEY, profileId), JSON.stringify(settings));
+  await write(keyFor(SETTINGS_KEY, profileId), JSON.stringify(settings));
 }
 
 export async function loadPractice(profileId: string): Promise<PracticeMark[]> {
-  try {
-    const raw = await AsyncStorage.getItem(keyFor(PRACTICE_KEY, profileId));
-    return sanitizeMarks(raw ? JSON.parse(raw) : null);
-  } catch {
-    return [];
-  }
+  const raw = await AsyncStorage.getItem(keyFor(PRACTICE_KEY, profileId));
+  return sanitizeMarks(raw ? JSON.parse(raw) : null);
 }
 
 export async function savePractice(profileId: string, marks: PracticeMark[]): Promise<void> {
-  await AsyncStorage.setItem(keyFor(PRACTICE_KEY, profileId), JSON.stringify(marks));
+  await write(keyFor(PRACTICE_KEY, profileId), JSON.stringify(marks));
 }
 
 /** Everything stored for a profile, exactly as stored, so a failed change can be undone. */

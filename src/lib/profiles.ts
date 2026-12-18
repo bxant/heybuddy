@@ -97,7 +97,7 @@ function sanitizeList(raw: unknown): ProfileList | null {
  * The saved list. Without one (the first launch with profiles, or a damaged list), everything already stored gets a
  * profile: the data saved before profiles existed is the first one.
  */
-async function readList(): Promise<ProfileList> {
+export async function readList(): Promise<ProfileList> {
   const raw = await AsyncStorage.getItem(PROFILES_KEY);
   if (raw) {
     try {

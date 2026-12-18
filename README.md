@@ -204,7 +204,7 @@ a learner, so there is no lock)
 
 ## Profiles stay on the device
 
-There is no cloud and no account. A profile leaves the device only in a file that you make yourself:
+There is no cloud and no account. To move a profile to another device, you make a file yourself:
 
 1. On the old device, open **Profiles** and choose **Save progress** next to the learner. A browser
    downloads the file; a phone or tablet opens its share sheet.
@@ -215,8 +215,10 @@ There is no cloud and no account. A profile leaves the device only in a file tha
 Each file holds exactly one learner, so it never carries another learner's data. If the other device already has a
 profile with the same nickname, the loaded one becomes *Sam (2)*.
 
-**Moving to a new phone works the same way.** The Android app turns off Android's automatic backup, so profiles are not
-copied to a Google account, and a new phone doesn't get them by itself. Use **Save progress** and **Load progress**.
+**Moving to a new phone works the same way.** Use **Save progress** and **Load progress**. The Android app turns off
+Android's cloud backup, so profiles are not copied to a Google account. Some Android phones can still copy app data
+straight to a new phone during setup. Fully excluding profiles from that phone-to-phone transfer is planned with the mobile
+app work.
 
 The file is a backup too. It is one `.json` file with the nickname, sets, cards, photos, settings and practice
 notes inside. **It isn't

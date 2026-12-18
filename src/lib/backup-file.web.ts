@@ -2,6 +2,9 @@ import * as DocumentPicker from 'expo-document-picker';
 
 /** Progress files in a browser: a download and a file chooser. Nothing is sent anywhere. */
 
+/** A download belongs to the browser and the user; the app holds no copy. */
+export function clearSavedFiles(): void {}
+
 export async function giveFile(name: string, text: string): Promise<boolean> {
   const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
   const link = document.createElement('a');

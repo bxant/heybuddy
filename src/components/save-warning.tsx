@@ -5,9 +5,19 @@ import { BigButton } from '@/components/big-button';
 import { UI } from '@/constants/theme';
 import { useAppState } from '@/state/app-state';
 
-/** Says plainly that the last change to a set or practice note is not stored, until a save works again. */
+/** Says plainly that changes are not stored: the last one, until a save works again, or any, when the profile could not be read. */
 export function SaveWarning() {
-  const { saveFailed, retrySave } = useAppState();
+  const { saveFailed, readFailed, retrySave } = useAppState();
+  if (readFailed) {
+    return (
+      <SafeAreaView edges={['bottom', 'left', 'right']} style={styles.bar} accessibilityRole="alert">
+        <Text style={styles.text}>
+          This profile’s sets and notes could not be read. What is stored was not changed, and nothing you change now will be
+          saved. Close the app and open it again, or use another profile.
+        </Text>
+      </SafeAreaView>
+    );
+  }
   if (!saveFailed) return null;
   return (
     <SafeAreaView edges={['bottom', 'left', 'right']} style={styles.bar} accessibilityRole="alert">

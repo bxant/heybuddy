@@ -65,7 +65,9 @@ export function cleanName(name: unknown, fallback = 'Learner'): string {
 }
 
 function newProfile(name: string, avatar: string, others: Profile[]): Profile {
-  return { id: newId('profile'), name: cleanName(name, `Learner ${others.length + 1}`), avatar: cleanAvatar(avatar) };
+  let n = 1;
+  while (others.some((p) => p.name === `Learner ${n}`)) n += 1;
+  return { id: newId('profile'), name: cleanName(name, `Learner ${n}`), avatar: cleanAvatar(avatar) };
 }
 
 function sanitizeList(raw: unknown): ProfileList | null {

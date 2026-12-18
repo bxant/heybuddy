@@ -4,13 +4,14 @@ import { test } from 'node:test';
 
 import { CATALOG, catalogCard, mathId } from '@/lib/catalog';
 import { makeDeck } from '@/lib/math';
-import { addFromDecks, createMySet, newOwnCard } from '@/lib/my-sets';
+import { addFromDecks, createMySet, newOwnCard, sanitizeMySets } from '@/lib/my-sets';
 import {
   clearMark,
   PRACTICE_SET_ID,
   practiceGroups,
   practiceSet,
   refOf,
+  resolveSet,
   sanitizeMarks,
   tapMark,
   undoLeft,
@@ -99,21 +100,35 @@ test('every card the decks deal can be noted and found again', () => {
   }
 });
 
-test('the practice set holds the noted cards, and practicing again updates it', () => {
-  const groups = practiceGroups(MARKS, [morning]);
-  const set = practiceSet(groups);
-  assert.equal(set.id, PRACTICE_SET_ID);
-  assert.equal(set.name, 'Practice');
-  assert.deepEqual(set.cards.map(refOf), [S, G, { deck: 'abc-animals', id: 'B' }, P, { deck: 'math', id: '2+1' }, refOf(own)]);
+test('the practice set points to the noted cards and plays the originals', () => {
+  const set = practiceSet(practiceGroups(MARKS, [morning]));
+  const refs = [S, G, { deck: 'abc-animals', id: 'B' }, P, { deck: 'math', id: '2+1' }, refOf(own)];
+  assert.deepEqual([set.id, set.name], [PRACTICE_SET_ID, 'Practice']);
+  assert.ok(set.cards.every((c) => c.type === 'deck'), 'nothing is copied');
+  assert.deepEqual(set.cards.map(refOf), refs);
   assert.equal(new Set(set.cards.map((c) => c.key)).size, set.cards.length);
-  assert.deepEqual(set.cards[5], own, 'a card of your own comes along with its pictures and sign');
-  assert.equal(morning.cards.length, 2, 'the original set is not changed');
+  assert.deepEqual(sanitizeMySets(JSON.parse(JSON.stringify([set]))), [set], 'it is the same after a reload');
 
-  // With the practice set first in the list, your own card still belongs to its original set.
-  assert.deepEqual(practiceGroups(MARKS, [set, morning]), groups);
-  // When the original is deleted, the copy keeps the note findable.
-  assert.deepEqual(practiceGroups(MARKS, [set]).map((g) => g.title), ['ABC · Animals', 'Math', 'Practice']);
+  const played = resolveSet(set, [set, morning]).cards;
+  assert.equal(played[5], own, 'a card of your own plays with its pictures and sign');
+  assert.deepEqual(played.map(refOf), refs, 'a note made while practicing counts for the same card');
+  assert.deepEqual(practiceGroups(MARKS, [set, morning]), practiceGroups(MARKS, [morning]));
+});
 
-  const again = practiceSet([groups[0]], { ...set, name: 'Sam’s practice' });
-  assert.deepEqual([again.id, again.name, again.cards.length], [PRACTICE_SET_ID, 'Sam’s practice', 4]);
+test('a card that no longer exists is skipped in the practice set', () => {
+  const set = practiceSet(practiceGroups(MARKS, [morning]));
+  assert.equal(resolveSet(set, [set]).cards.length, set.cards.length - 1);
+  assert.ok(!practiceGroups(MARKS, [set]).some((g) => g.cards.some((c) => c.ref.id === own.key)));
+});
+
+test('practicing again or deleting the practice set never removes the last copy of an own card', () => {
+  const ownCards = (sets: MySet[]) => sets.flatMap((s) => s.cards).filter((c) => c.type === 'own');
+  const groups = practiceGroups(MARKS, [morning]);
+  let sets = [practiceSet(groups), morning];
+  assert.deepEqual(ownCards(sets), [own], 'the only copy is in its own set');
+  for (const chosen of [[groups[0]], [], groups]) {
+    sets = sets.map((s) => (s.id === PRACTICE_SET_ID ? practiceSet(chosen) : s));
+    assert.deepEqual(ownCards(sets), [own]);
+  }
+  assert.deepEqual(ownCards(sets.filter((s) => s.id !== PRACTICE_SET_ID)), [own]);
 });

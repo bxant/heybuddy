@@ -6,6 +6,7 @@ import { Emoji } from '@/components/emoji';
 import { BigButton } from '@/components/big-button';
 import { Screen } from '@/components/screen';
 import { BEHAVIOR, CHALK_FONT, letterColor, SURFACE, UI } from '@/constants/theme';
+import { resolveSet } from '@/lib/practice';
 import { setIcon } from '@/lib/set-icon';
 import type { CardSet } from '@/lib/types';
 import { useAppState } from '@/state/app-state';
@@ -182,7 +183,7 @@ export default function Home() {
 
       {customSets.length > 0 ? (
         <Section title="My sets">
-          {customSets.map((s, i) => (
+          {customSets.map((set) => resolveSet(set, customSets)).map((s, i) => (
             <Tile
               width={tileW}
               key={s.id}

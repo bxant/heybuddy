@@ -89,7 +89,7 @@ export async function readProfileData(profileId: string): Promise<[string, strin
 
 export async function writeProfileData(data: [string, string | null][]): Promise<void> {
   // Removals first: they make room for what is written.
-  for (const [key, value] of data) if (value === null) await AsyncStorage.removeItem(key);
+  for (const [key] of data) await AsyncStorage.removeItem(key);
   for (const [key, value] of data) if (value !== null) await AsyncStorage.setItem(key, value);
 }
 

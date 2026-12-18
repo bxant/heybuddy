@@ -5,20 +5,21 @@ import { sanitizeSettings } from '@/lib/storage';
 import type { MySet, Picture, SetCard } from '@/lib/types';
 
 /**
- * Progress files: "Save progress" turns profiles into one JSON file, and "Load progress" reads it on another device.
+ * Progress files: "Save progress" turns one profile into a JSON file, and "Load progress" reads it on another device.
  * The file holds everything, photos included. It is the only way a profile leaves the device.
  */
 const FORMAT = 'heybuddy-progress';
 /** Raise it when an older app could no longer read the file correctly, and keep reading the older versions here. */
 export const BACKUP_VERSION = 1;
 
-export type Backup = { savedAt: string; profiles: ProfileContent[] };
+export type Backup = { savedAt: string; profile: ProfileContent };
 export type ParsedBackup = { ok: true; backup: Backup } | { ok: false; problem: string };
 
 export const PROBLEMS = {
   foreign: 'That file is not a heyBuddy! progress file. Choose a file made with “Save progress”. Its name starts with “heybuddy”.',
   damaged: 'This progress file is damaged, so nothing was loaded. Use “Save progress” on the other device to make a new one.',
   newer: 'This file was made by a newer version of heyBuddy!. Update heyBuddy! on this device, then try again.',
+  several: 'This file has more than one learner in it, so nothing was loaded. Use “Save progress” next to one learner to make a file for just that learner.',
 };
 
 const picturesOf = (card: SetCard): Picture[] =>
@@ -57,15 +58,13 @@ function copySets(sets: MySet[], photo: (uri: string) => string | null): MySet[]
  * or null when it can't be read; those are left out and counted in `missingPhotos`.
  */
 export async function createBackup(
-  profiles: ProfileContent[],
+  profile: ProfileContent,
   readPhoto: (uri: string) => Promise<string | null>,
   savedAt = new Date(),
 ): Promise<{ text: string; missingPhotos: number }> {
   const photos = new Map<string, string | null>();
-  for (const p of profiles) {
-    for (const { uri } of p.sets.flatMap((s) => s.cards).flatMap(picturesOf)) {
-      if (uri && !isEmbedded(uri) && !photos.has(uri)) photos.set(uri, await readPhoto(uri).catch(() => null));
-    }
+  for (const { uri } of profile.sets.flatMap((s) => s.cards).flatMap(picturesOf)) {
+    if (uri && !isEmbedded(uri) && !photos.has(uri)) photos.set(uri, await readPhoto(uri).catch(() => null));
   }
   let missingPhotos = 0;
   const embed = (uri: string) => {
@@ -74,11 +73,12 @@ export async function createBackup(
     missingPhotos += 1;
     return null;
   };
+  const { name, avatar, settings, sets, practice } = profile;
   const file = {
     format: FORMAT,
     version: BACKUP_VERSION,
     savedAt: savedAt.toISOString(),
-    profiles: profiles.map((p) => ({ name: p.name, avatar: p.avatar, settings: p.settings, sets: copySets(p.sets, embed), practice: p.practice })),
+    profiles: [{ name, avatar, settings, sets: copySets(sets, embed), practice }],
   };
   return { text: JSON.stringify(file), missingPhotos };
 }
@@ -123,19 +123,18 @@ export function parseBackup(text: string): ParsedBackup {
   if (!file || typeof file !== 'object' || file.format !== FORMAT) return fail(PROBLEMS.foreign);
   if (typeof file.version === 'number' && file.version > BACKUP_VERSION) return fail(PROBLEMS.newer);
   if (file.version !== BACKUP_VERSION || !Array.isArray(file.profiles) || file.profiles.length === 0) return fail(PROBLEMS.damaged);
-  const profiles: ProfileContent[] = [];
-  for (const p of file.profiles) {
-    const sets = p && typeof p === 'object' ? readSets(p.sets) : null;
-    const practice = p && typeof p === 'object' ? readMarks(p.practice) : null;
-    if (!sets || !practice || typeof p.name !== 'string') return fail(PROBLEMS.damaged);
-    profiles.push({ name: cleanName(p.name), avatar: cleanAvatar(p.avatar), settings: sanitizeSettings(p.settings), sets, practice });
-  }
-  return { ok: true, backup: { savedAt: typeof file.savedAt === 'string' ? file.savedAt : '', profiles } };
+  if (file.profiles.length > 1) return fail(PROBLEMS.several);
+  const p = file.profiles[0];
+  const sets = p && typeof p === 'object' ? readSets(p.sets) : null;
+  const practice = p && typeof p === 'object' ? readMarks(p.practice) : null;
+  if (!sets || !practice || typeof p.name !== 'string') return fail(PROBLEMS.damaged);
+  const profile = { name: cleanName(p.name), avatar: cleanAvatar(p.avatar), settings: sanitizeSettings(p.settings), sets, practice };
+  return { ok: true, backup: { savedAt: typeof file.savedAt === 'string' ? file.savedAt : '', profile } };
 }
 
 /** For example heybuddy-sam-2026-01-31.json. */
-export function backupFileName(profiles: { name: string }[], date = new Date()): string {
-  const who = profiles.length === 1 ? profiles[0].name.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '') : 'everyone';
+export function backupFileName(name: string, date = new Date()): string {
+  const who = name.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '');
   const two = (n: number) => String(n).padStart(2, '0');
   const day = `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`;
   return ['heybuddy', who, day].filter(Boolean).join('-') + '.json';

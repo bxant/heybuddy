@@ -9,7 +9,7 @@ import type { Profile, ProfileContent } from '@/lib/profiles';
 
 const plural = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`;
 
-/** The learners found in a progress file. Each can become a new profile, or replace one after a confirmation. */
+/** The learner found in a progress file. It can become a new profile, or replace one after a confirmation. */
 export function LoadProgress({ backup, profiles, onRestore, onClose }: {
   backup: Backup;
   /** The profiles on this device. */
@@ -18,19 +18,18 @@ export function LoadProgress({ backup, profiles, onRestore, onClose }: {
   onRestore: (content: ProfileContent, replaceId?: string) => Promise<boolean>;
   onClose: () => void;
 }) {
-  /** What happened to each learner of the file, by position. */
-  const [loaded, setLoaded] = useState<Record<number, string>>({});
-  const [replacing, setReplacing] = useState<{ index: number; target?: Profile } | null>(null);
+  /** What happened to the learner, once loaded. */
+  const [loaded, setLoaded] = useState<string | null>(null);
+  const [replacing, setReplacing] = useState<{ target?: Profile } | null>(null);
   const [busy, setBusy] = useState(false);
   const saved = new Date(backup.savedAt);
-  const waiting = backup.profiles.map((_, i) => i).filter((i) => !loaded[i]);
+  const p = backup.profile;
+  const cards = p.sets.reduce((n, s) => n + s.cards.length, 0);
+  const target = replacing?.target;
 
-  const restore = async (indexes: number[], target?: Profile) => {
+  const restore = async (into?: Profile) => {
     setBusy(true);
-    for (const i of indexes) {
-      if (!(await onRestore(backup.profiles[i], target?.id))) break;
-      setLoaded((l) => ({ ...l, [i]: target ? `✓ Loaded in place of ${target.name}` : '✓ Added as a new profile' }));
-    }
+    if (await onRestore(p, into?.id)) setLoaded(into ? `✓ Loaded in place of ${into.name}` : '✓ Added as a new profile');
     setReplacing(null);
     setBusy(false);
   };
@@ -40,78 +39,69 @@ export function LoadProgress({ backup, profiles, onRestore, onClose }: {
       <Text style={styles.label}>
         {Number.isNaN(saved.getTime()) ? 'In this file:' : `In this file, saved on ${saved.toLocaleDateString()}:`}
       </Text>
-      {backup.profiles.map((p, i) => {
-        const cards = p.sets.reduce((n, s) => n + s.cards.length, 0);
-        const target = replacing?.index === i ? replacing.target : undefined;
-        return (
-          <View key={i} style={styles.learner}>
-            <View style={styles.row}>
-              <Emoji char={p.avatar} size={44} />
-              <View style={styles.info}>
-                <Text style={styles.name}>{p.name}</Text>
-                <Text style={styles.label}>
-                  {plural(p.sets.length, 'set')}, {plural(cards, 'card')}
-                  {p.practice.length > 0 ? `, ${plural(p.practice.length, 'card')} noted for practice` : ''}
-                </Text>
-              </View>
-            </View>
-            {loaded[i] ? (
-              <Text style={styles.done} accessibilityLiveRegion="polite">
-                {loaded[i]}
-              </Text>
-            ) : replacing?.index !== i ? (
-              <View style={styles.row}>
-                <BigButton label="➕ Add as new" accessibilityLabel={`Add ${p.name} as a new profile`} disabled={busy} onPress={() => void restore([i])} />
-                <BigButton
-                  variant="quiet"
-                  label="Replace a profile"
-                  accessibilityLabel={`Replace a profile on this device with ${p.name}`}
-                  disabled={busy}
-                  onPress={() => setReplacing({ index: i })}
-                />
-              </View>
-            ) : target ? (
-              <>
-                <Text style={styles.text}>
-                  Replace {target.name} with {p.name} from the file? The sets, photos, settings and practice notes {target.name} has
-                  on this device will be deleted.
-                </Text>
-                <View style={styles.row}>
-                  <BigButton
-                    variant="danger"
-                    label={`Replace ${target.name}`}
-                    accessibilityLabel={`Confirm: replace ${target.name}`}
-                    disabled={busy}
-                    onPress={() => void restore([i], target)}
-                  />
-                  <BigButton variant="quiet" label={`Keep ${target.name}`} disabled={busy} onPress={() => setReplacing(null)} />
-                </View>
-              </>
-            ) : (
-              <>
-                <Text style={styles.text}>Which profile on this device should {p.name} replace?</Text>
-                <View style={styles.row}>
-                  {profiles.map((q) => (
-                    <BigButton
-                      key={q.id}
-                      variant="quiet"
-                      label={`${q.avatar} ${q.name}`}
-                      accessibilityLabel={`Replace ${q.name}`}
-                      onPress={() => setReplacing({ index: i, target: q })}
-                    />
-                  ))}
-                  <BigButton variant="quiet" label="Cancel" onPress={() => setReplacing(null)} />
-                </View>
-              </>
-            )}
+      <View style={styles.learner}>
+        <View style={styles.row}>
+          <Emoji char={p.avatar} size={44} />
+          <View style={styles.info}>
+            <Text style={styles.name}>{p.name}</Text>
+            <Text style={styles.label}>
+              {plural(p.sets.length, 'set')}, {plural(cards, 'card')}
+              {p.practice.length > 0 ? `, ${plural(p.practice.length, 'card')} noted for practice` : ''}
+            </Text>
           </View>
-        );
-      })}
+        </View>
+        {loaded ? (
+          <Text style={styles.done} accessibilityLiveRegion="polite">
+            {loaded}
+          </Text>
+        ) : !replacing ? (
+          <View style={styles.row}>
+            <BigButton label="➕ Add as new" accessibilityLabel={`Add ${p.name} as a new profile`} disabled={busy} onPress={() => void restore()} />
+            <BigButton
+              variant="quiet"
+              label="Replace a profile"
+              accessibilityLabel={`Replace a profile on this device with ${p.name}`}
+              disabled={busy}
+              onPress={() => setReplacing({})}
+            />
+          </View>
+        ) : target ? (
+          <>
+            <Text style={styles.text}>
+              Replace {target.name} with {p.name} from the file? The sets, photos, settings and practice notes {target.name} has
+              on this device will be deleted.
+            </Text>
+            <View style={styles.row}>
+              <BigButton
+                variant="danger"
+                label={`Replace ${target.name}`}
+                accessibilityLabel={`Confirm: replace ${target.name}`}
+                disabled={busy}
+                onPress={() => void restore(target)}
+              />
+              <BigButton variant="quiet" label={`Keep ${target.name}`} disabled={busy} onPress={() => setReplacing(null)} />
+            </View>
+          </>
+        ) : (
+          <>
+            <Text style={styles.text}>Which profile on this device should {p.name} replace?</Text>
+            <View style={styles.row}>
+              {profiles.map((q) => (
+                <BigButton
+                  key={q.id}
+                  variant="quiet"
+                  label={`${q.avatar} ${q.name}`}
+                  accessibilityLabel={`Replace ${q.name}`}
+                  onPress={() => setReplacing({ target: q })}
+                />
+              ))}
+              <BigButton variant="quiet" label="Cancel" onPress={() => setReplacing(null)} />
+            </View>
+          </>
+        )}
+      </View>
       <View style={styles.row}>
-        {waiting.length > 1 ? (
-          <BigButton label="➕ Add all as new" accessibilityLabel="Add all as new profiles" disabled={busy} onPress={() => void restore(waiting)} />
-        ) : null}
-        <BigButton variant="quiet" label={waiting.length > 0 ? 'Cancel' : 'Close'} disabled={busy} onPress={onClose} />
+        <BigButton variant="quiet" label={loaded ? 'Close' : 'Cancel'} disabled={busy} onPress={onClose} />
       </View>
     </View>
   );

@@ -11,6 +11,7 @@ import { Screen } from '@/components/screen';
 import { CardThumb, describeCard } from '@/components/set-card';
 import { CHALK_FONT, TAP, UI } from '@/constants/theme';
 import { addFromDecks, isBlank, moveCard, newOwnCard } from '@/lib/my-sets';
+import { PRACTICE_SET_ID } from '@/lib/practice';
 import type { MySet, SetCard } from '@/lib/types';
 import { useAppState } from '@/state/app-state';
 
@@ -24,7 +25,7 @@ export default function EditSet() {
   const [view, setView] = useState<View_>({ at: 'list' });
   const [confirmRemove, setConfirmRemove] = useState<string | null>(null);
 
-  if (!set) return <Redirect href="/caregiver" />;
+  if (!set || set.id === PRACTICE_SET_ID) return <Redirect href="/caregiver" />;
 
   const save = (next: MySet) => void upsertSet(next);
   const saveCards = (cards: SetCard[]) => save({ ...set, cards });

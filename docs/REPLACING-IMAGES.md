@@ -1,7 +1,7 @@
 # Replacing behavior and ASL pictures
 
 Every picture on a Behavior or ASL card comes from its deck's **media manifest**. To swap a picture, you add
-a file and edit one line of the manifest. You don't touch any app code.
+a file and edit one line of the manifest. Art from a new source also needs that source added to the app's credits (step 3).
 
 | Deck | Folder (files + `manifest.ts`) | Card ids and words |
 | --- | --- | --- |
@@ -19,14 +19,20 @@ a file and edit one line of the manifest. You don't touch any app code.
 3. **Edit that folder's `manifest.ts`**. Find the line with the card's id and change it to one of these:
 
    ```ts
-   water: { type: 'image', src: require('./water.jpg'), commercial: true },
-   'thank-you': { type: 'sequence', frames: [require('./thank-you-1.jpg'), require('./thank-you-2.jpg')], commercial: true },
+   water: { type: 'image', src: require('./water.jpg'), credit: signbank(1414, 'WATER'), commercial: false },
+   'thank-you': { type: 'sequence', frames: [require('./thank-you-1.jpg'), require('./thank-you-2.jpg')], credit: signbank(1198, 'THANK-YOU'), commercial: false },
    hungry: { type: 'emoji', emoji: '😋' },        // a bundled Twemoji picture (see below)
    biting: { type: 'placeholder' },               // shows "Photo coming soon" + the word
    ```
 
    Write each path as a plain `require('./file')` string. The app bundles the file at build time, so the path
    can't be built from variables.
+
+   **`credit`** says where the file came from. The app's Credits screen is built from it, so every file needs one.
+   Import the helper for its source from `@/data/credit-sources`: `arasaac(3264, 'cushion')` for an ARASAAC pictogram,
+   `signbank(1414, 'WATER')` for an ASL Signbank clip, and so on. If your file has another source, such as your own
+   photo, first add that source in `src/data/credit-sources.ts`: an id, a helper, and a section that names who made it
+   and its license, with a link to the license. Don't put a web address or `{}` in the manifest's `credit`.
 
    **`commercial`** says whether the file may be used in the open-art edition. Write `true` only if the license
    allows commercial use **and** every real person in the picture signed a release. Otherwise write `false`: the
@@ -35,8 +41,9 @@ a file and edit one line of the manifest. You don't touch any app code.
    placeholder entries don't need it.
 4. **Remove the old file** if nothing else uses it. Then update **CREDITS.md**: delete the old picture's line
    and add one for the new picture (who made it, source and license). If you took the photo yourself, write that.
-5. Run `npm test`. It checks that every card has exactly one manifest entry and that every file named in a
-   manifest exists. `npm run build:commercial` checks that no uncleared picture is in the open-art build.
+5. Run `npm test`. It checks that every card has exactly one manifest entry, that every file named in a
+   manifest exists, and that every picture and clip is credited the same way in the app and in CREDITS.md.
+   `npm run build:commercial` checks that no uncleared picture is in the open-art build.
 
 ## Recommended size and format
 
@@ -56,7 +63,7 @@ A clip is the best way to show a sign that moves. The ASL deck uses them
 ([HELP-WANTED.md](HELP-WANTED.md) lists the signs that still need one):
 
 ```ts
-water: { type: 'video', src: require('./water.mp4'), poster: require('./water.jpg'), commercial: false },
+water: { type: 'video', src: require('./water.mp4'), poster: require('./water.jpg'), credit: signbank(1414, 'WATER'), commercial: false },
 ```
 
 - **Clip:** H.264 MP4 (it plays in browsers and on iOS and Android), landscape **4:3**, about 640 x 480 px, 1-3 seconds,

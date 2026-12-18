@@ -2,13 +2,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { signbank } from '@/data/credit-sources';
 import { ASL_SIGNS } from '@/data/asl';
 import { isPlaceholder, type MediaManifest } from '@/lib/card-media';
 import { addSign, boardSigns, MAX_SIGNS, phraseText } from '@/lib/phrase';
 import type { Sign } from '@/lib/word-sets';
 
 const clips = (src: number): MediaManifest =>
-  Object.fromEntries(ASL_SIGNS.map((s) => [s.id, { type: 'video', src, poster: src, commercial: false }]));
+  Object.fromEntries(ASL_SIGNS.map((s) => [s.id, { type: 'video', src, poster: src, credit: signbank(1, 'TEST'), commercial: false }]));
 const signs = boardSigns(clips(1));
 const sign = (id: string) => signs.find((s) => s.id === id)!;
 const build = (...ids: string[]) => ids.reduce<Sign[]>((p, id) => addSign(p, sign(id)), []);

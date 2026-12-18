@@ -129,8 +129,10 @@ you reuse or sell anything.
   A sign without a clip shows its "coming soon" card. It plays sign by sign, so it does not show how ASL grammar or facial
   expression would change a sentence. Inspired by the picture-exchange approach to communication.
 - **Replaceable pictures**: every behavior and ASL picture comes from its deck's media manifest
-  (`assets/cards/<deck>/manifest.ts`). Swapping in your own photos means adding a file and editing one line of
-  the manifest. No code changes. A card can show a picture, 2-3 stills in order, an emoji or a short clip. See [docs/REPLACING-IMAGES.md](docs/REPLACING-IMAGES.md).
+  (`assets/cards/<deck>/manifest.ts`). Swapping in your own photos means adding a file, editing one line of
+  the manifest, and adding who made them to the app's credits. A card can show a picture, 2-3 stills in order, an emoji or a short clip. See [docs/REPLACING-IMAGES.md](docs/REPLACING-IMAGES.md).
+- **Credits**: a button on the home screen shows the credit and license of each art source and the font. It also links
+  every ARASAAC pictogram, ASL clip and alphabet drawing in this edition, read from the media manifests.
 - **No sound**: the app never speaks or plays sound, and clips are silent.
 - **Moving around**: big arrow buttons below the card go to the previous / next card.
   On a computer keyboard (web): **←** previous card, **→** next card, **Space** flips the card (and back). A **← Back** button on every screen goes to the
@@ -175,10 +177,10 @@ a learner, so there is no lock)
 
 ```
 src/app/            screens (Expo Router): home, deck/[id], numbers, math, cards/[deck] (behavior + ASL),
-                    talk (ASL phrases), caregiver/ (sets list), caregiver/[id] (set editor)
+                    talk (ASL phrases), credits, caregiver/ (sets list), caregiver/[id] (set editor)
 src/components/     card deck + flipper, built-in card faces (built-in-cards.tsx), set cards and editors, buttons, emoji/picture rendering, screen shell
-src/data/           built-in themes, colors, behavior + ASL card words, ASL letters, generated emoji asset map
-src/lib/            pure logic (sets and the built-in card catalog, talk board phrases, numbers, math problems, storage, photo picking)
+src/data/           built-in themes, colors, behavior + ASL card words, ASL letters, credit sources, generated emoji asset map
+src/lib/            pure logic (sets and the built-in card catalog, talk board phrases, numbers, math problems, credits, storage, photo picking)
 src/state/          app state (sets, shuffle setting)
 assets/fonts/       Cabin Sketch (OFL), the chalk font
 assets/emoji/       bundled Twemoji SVGs (CC-BY 4.0)

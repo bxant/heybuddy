@@ -25,7 +25,8 @@ please say so: your judgment matters more than this table.
 
 ### When a clip is ready
 
-1. Add the clip and its still to `assets/cards/asl/`, and edit that folder's `manifest.ts`.
+1. Add the clip and its still to `assets/cards/asl/`, and edit that folder's `manifest.ts`, with its
+   [credit](REPLACING-IMAGES.md#steps).
 2. Remove the sign from `SIGNS_WITHOUT_CLIP` in `tests/picture-decks.test.ts`, and run `npm test`.
 3. Add the clip to [CREDITS.md](../CREDITS.md), and tick or remove its row here.
 
@@ -101,7 +102,5 @@ Please pay reviewers when you can. Reviews can be shared as an issue, without an
 
 - [ ] **Replace the app icon and splash screen** in `assets/images/` and `assets/expo.icon/`. They are Expo template
       placeholders that show Expo's logo. This needs an original, calm design with a license we can record.
-- [ ] **Add a Credits screen** to the app. The art licenses require credit, and the built app shows none. It must be done
-      before anyone hosts a public web version or publishes to an app store.
 - [ ] **Set up a project email**, then replace the `[PROJECT EMAIL: placeholder...]` text in
       [CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md) and [SECURITY.md](../SECURITY.md).

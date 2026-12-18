@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { signbank } from '@/data/credit-sources';
 import { ASL_SIGNS } from '@/data/asl';
 import type { MediaManifest } from '@/lib/card-media';
 import { CATALOG, catalogCard, catalogDeck, mathProblems, missingPicture, searchCatalog } from '@/lib/catalog';
@@ -14,12 +15,12 @@ import { findSign, fitFontSize, searchSigns, signMeaning } from '@/lib/word-sets
 
 /** Every sign has a clip, as in the personal edition. */
 const ALL: MediaManifest = Object.fromEntries(
-  ASL_SIGNS.map((s, i) => [s.id, { type: 'video', src: i + 1, poster: i + 1, commercial: false }]),
+  ASL_SIGNS.map((s, i) => [s.id, { type: 'video', src: i + 1, poster: i + 1, credit: signbank(1, 'TEST'), commercial: false }]),
 );
 /** Every clip is left out, as in the commercial edition (see src/lib/left-out-picture.js). */
 const leftOut = null as unknown as number;
 const NONE: MediaManifest = Object.fromEntries(
-  ASL_SIGNS.map((s) => [s.id, { type: 'video', src: leftOut, poster: leftOut, commercial: false }]),
+  ASL_SIGNS.map((s) => [s.id, { type: 'video', src: leftOut, poster: leftOut, credit: signbank(1, 'TEST'), commercial: false }]),
 );
 const reload = (sets: unknown) => sanitizeMySets(JSON.parse(JSON.stringify(sets)));
 const titles = (cards: SetCard[]) => cards.map((c) => (c.type === 'own' ? c.word : c.type === 'deck' ? c.id : c.card.key));

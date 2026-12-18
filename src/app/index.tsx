@@ -67,12 +67,20 @@ export default function Home() {
     <Screen
       title="heyBuddy!"
       actions={
-        <BigButton
-          variant="quiet"
-          label="✏️ Make & edit sets"
-          accessibilityLabel="Make and edit card sets"
-          onPress={() => router.push('/caregiver')}
-        />
+        <>
+          <BigButton
+            variant="quiet"
+            label="✏️ Make & edit sets"
+            accessibilityLabel="Make and edit card sets"
+            onPress={() => router.push('/caregiver')}
+          />
+          <BigButton
+            variant="quiet"
+            label="Credits"
+            accessibilityLabel="Credits: who made the pictures, clips and app"
+            onPress={() => router.push('/credits')}
+          />
+        </>
       }>
       <Section title="Letters and colors">
         {alphabet.map((s, i) => (

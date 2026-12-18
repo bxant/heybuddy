@@ -1,7 +1,7 @@
 # Replacing behavior and ASL pictures
 
 Every picture on a Behavior or ASL card comes from its deck's **media manifest**. To swap a picture, you add
-a file and edit one line of the manifest. You don't touch any app code.
+a file and edit one line of the manifest. Art from a new source also needs that source added to the app's credits (step 3).
 
 | Deck | Folder (files + `manifest.ts`) | Card ids and words |
 | --- | --- | --- |

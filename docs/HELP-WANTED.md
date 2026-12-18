@@ -25,7 +25,8 @@ please say so: your judgment matters more than this table.
 
 ### When a clip is ready
 
-1. Add the clip and its still to `assets/cards/asl/`, and edit that folder's `manifest.ts`.
+1. Add the clip and its still to `assets/cards/asl/`, and edit that folder's `manifest.ts`, with its
+   [credit](REPLACING-IMAGES.md#steps).
 2. Remove the sign from `SIGNS_WITHOUT_CLIP` in `tests/picture-decks.test.ts`, and run `npm test`.
 3. Add the clip to [CREDITS.md](../CREDITS.md), and tick or remove its row here.
 

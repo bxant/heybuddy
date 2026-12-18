@@ -201,7 +201,11 @@ There is no cloud and no account. A profile leaves the device only in a file tha
 3. There, open **Profiles**, choose **Load progress** and pick the file. Add the learner as a new profile, or replace one
    that is already there (the app asks first).
 
-Each file holds exactly one learner, so it never carries another learner's data.
+Each file holds exactly one learner, so it never carries another learner's data. If the other device already has a
+profile with the same nickname, the loaded one becomes *Sam (2)*.
+
+**Moving to a new phone works the same way.** The Android app turns off Android's automatic backup, so profiles are not
+copied to a Google account, and a new phone doesn't get them by itself. Use **Save progress** and **Load progress**.
 
 The file is a backup too. It is one `.json` file with the nickname, sets, cards, photos, settings and practice
 notes inside. **It isn't

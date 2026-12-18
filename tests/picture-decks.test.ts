@@ -5,11 +5,12 @@ import path from 'node:path';
 import { test } from 'node:test';
 
 import { ASL_ESSENTIALS, ASL_STARTER } from '@/data/asl';
-import { contributed } from '@/data/credit-sources';
+import { commonsLetter } from '@/data/credit-sources';
 import { NOT_OKAY_BEHAVIORS, OKAY_BEHAVIORS } from '@/data/behavior';
 import { mediaFor, PLACEHOLDER, type MediaAsset } from '@/lib/card-media';
 import { PICTURE_DECK_IDS, PICTURE_DECKS, pictureBackText } from '@/lib/picture-decks';
 import { getEdition, isPictureAllowed, readClearance } from '../edition';
+import { loadManifests } from './manifests';
 
 // npm test runs from the project root.
 const ROOT = process.cwd();
@@ -34,11 +35,13 @@ test('the ASL alphabet deck has A to Z in order, each with its own real picture'
   const deck = PICTURE_DECKS['asl-alphabet'];
   assert.equal(deck.cards.map((c) => c.label).join(''), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ');
   const dir = path.join(ROOT, 'assets/cards/asl-alphabet');
-  const text = fs.readFileSync(path.join(dir, 'manifest.ts'), 'utf8');
+  const manifest = loadManifests('personal')['asl-alphabet'];
   const pictures = deck.cards.map((c) => {
-    const file = text.match(new RegExp(`^  ${c.id}: \\{ type: 'image', src: require\\('\\./(${c.id}\\.[a-z]+)'\\)`, 'm'))?.[1];
-    assert.ok(file, `${c.label} has a picture named after it`);
-    return fs.readFileSync(path.join(dir, file), 'utf8');
+    const media = manifest[c.id];
+    assert.ok(media?.type === 'image', `${c.label} has a picture`);
+    const file = String(media.src);
+    assert.equal(path.join(path.dirname(file), path.parse(file).name), path.join(dir, c.id), `${c.label} has a picture named after it`);
+    return fs.readFileSync(file, 'utf8');
   });
   assert.equal(new Set(pictures).size, 26, 'no two letters share a picture');
 });
@@ -89,17 +92,11 @@ test('a card missing from its manifest falls back to the placeholder', () => {
   assert.deepEqual(mediaFor({ a: { type: 'emoji', emoji: '🙏' } }, 'a'), { type: 'emoji', emoji: '🙏' });
 });
 
-// The manifests require() image files, which plain Node cannot load, so read them as text.
-test('each deck manifest has one entry per card, and every file it names exists', () => {
+// Loading a manifest fails when a file it names is missing.
+test('each deck manifest loads and has one entry per card', () => {
+  const manifests = loadManifests('personal');
   for (const id of PICTURE_DECK_IDS) {
-    const dir = path.join(ROOT, 'assets/cards', id);
-    const text = fs.readFileSync(path.join(dir, 'manifest.ts'), 'utf8');
-    const body = text.slice(text.indexOf('const manifest'));
-    const keys = [...body.matchAll(/^\s+'?([a-z][a-z-]*)'?: \{ type: '(image|sequence|emoji|video|placeholder)'/gm)].map((m) => m[1]);
-    assert.deepEqual([...keys].sort(), PICTURE_DECKS[id].cards.map((c) => c.id).sort(), `${id} manifest keys`);
-    for (const m of body.matchAll(/require\('\.\/([^']+)'\)/g)) {
-      assert.ok(fs.existsSync(path.join(dir, m[1])), `${id}: ${m[1]} is missing`);
-    }
+    assert.deepEqual(Object.keys(manifests[id]).sort(), PICTURE_DECKS[id].cards.map((c) => c.id).sort(), `${id} manifest keys`);
   }
 });
 
@@ -135,7 +132,7 @@ test('personal has every picture; commercial has only the cleared ones', () => {
 
 test('a card whose picture (or any frame) the edition leaves out shows the placeholder', () => {
   const leftOut = null as unknown as MediaAsset;
-  const credit = contributed('Drawn by a test, CC BY 4.0');
+  const credit = commonsLetter('A');
   assert.deepEqual(mediaFor({ a: { type: 'image', src: leftOut, credit, commercial: false } }, 'a'), PLACEHOLDER);
   assert.deepEqual(mediaFor({ a: { type: 'sequence', frames: [1, leftOut], credit, commercial: false } }, 'a'), PLACEHOLDER);
   assert.deepEqual(mediaFor({ a: { type: 'video', src: 1, poster: leftOut, credit, commercial: false } }, 'a'), PLACEHOLDER);
@@ -148,21 +145,24 @@ const SIGNS_WITHOUT_CLIP = ['ok', 'dont-understand'];
 
 test('every ASL word has its own small, silent clip and poster, or is a known coming-soon card', () => {
   const dir = path.join(ROOT, 'assets/cards/asl');
-  const text = fs.readFileSync(path.join(dir, 'manifest.ts'), 'utf8');
-  const waiting = [...text.matchAll(/^\s+'?([a-z-]+)'?: \{ type: 'placeholder' \}/gm)].map((m) => m[1]);
+  const manifest = loadManifests('personal').asl;
+  const waiting = Object.keys(manifest).filter((id) => manifest[id].type === 'placeholder');
   assert.deepEqual(waiting, SIGNS_WITHOUT_CLIP);
   const withClip = PICTURE_DECKS.asl.cards.filter((c) => !waiting.includes(c.id));
   const clips = withClip.map(({ id }) => {
-    const entry = text.split('\n').find((l) => l.includes(`{ type: 'video', src: require('./${id}.mp4'), poster: require('./${id}.jpg'), `));
-    assert.ok(entry?.includes('commercial: false }'), id);
-    const clip = fs.readFileSync(path.join(dir, `${id}.mp4`));
+    const media = manifest[id];
+    assert.ok(media?.type === 'video', id);
+    const src = path.join(dir, `${id}.mp4`);
+    const poster = path.join(dir, `${id}.jpg`);
+    assert.deepEqual([media.src, media.poster, media.commercial], [src, poster, false], id);
+    for (const f of [src, poster]) assert.ok(!isPictureAllowed(f, 'commercial'), f);
+    const clip = fs.readFileSync(src);
     assert.ok(clip.length < 300 * 1024, `${id}.mp4 is ${clip.length} bytes`);
     assert.ok(clip.includes('avc1'), `${id}.mp4 is H.264`);
     assert.ok(!clip.includes('mp4a') && !clip.includes('soun'), `${id}.mp4 has no sound track`);
     return clip.toString('base64');
   });
   assert.equal(new Set(clips).size, clips.length, 'no two words share a clip');
-  assert.deepEqual(readClearance(text).cleared, []);
   // Nothing unused is left in the folder.
   assert.equal(fs.readdirSync(dir).length, 2 * clips.length + 1);
 });

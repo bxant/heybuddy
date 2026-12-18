@@ -19,8 +19,8 @@ a file and edit one line of the manifest. You don't touch any app code.
 3. **Edit that folder's `manifest.ts`**. Find the line with the card's id and change it to one of these:
 
    ```ts
-   water: { type: 'image', src: require('./water.jpg'), credit: contributed('Photo by Alex Example, CC BY 4.0'), commercial: true },
-   'thank-you': { type: 'sequence', frames: [require('./thank-you-1.jpg'), require('./thank-you-2.jpg')], credit: contributed('Photos by Alex Example, CC BY 4.0'), commercial: true },
+   water: { type: 'image', src: require('./water.jpg'), credit: signbank(1414, 'WATER'), commercial: false },
+   'thank-you': { type: 'sequence', frames: [require('./thank-you-1.jpg'), require('./thank-you-2.jpg')], credit: signbank(1198, 'THANK-YOU'), commercial: false },
    hungry: { type: 'emoji', emoji: '😋' },        // a bundled Twemoji picture (see below)
    biting: { type: 'placeholder' },               // shows "Photo coming soon" + the word
    ```
@@ -29,9 +29,10 @@ a file and edit one line of the manifest. You don't touch any app code.
    can't be built from variables.
 
    **`credit`** says where the file came from. The app's Credits screen is built from it, so every file needs one.
-   Import the helper for its source from `@/data/credit-sources`: `contributed('Who made it, license')` for your own
-   or a contributor's file, `arasaac(3264, 'cushion')` for an ARASAAC pictogram, and so on. Don't put a web address
-   or `{}` in it. A new source with its own license needs a new section in `src/data/credit-sources.ts`.
+   Import the helper for its source from `@/data/credit-sources`: `arasaac(3264, 'cushion')` for an ARASAAC pictogram,
+   `signbank(1414, 'WATER')` for an ASL Signbank clip, and so on. If your file has another source, such as your own
+   photo, first add that source in `src/data/credit-sources.ts`: an id, a helper, and a section that names who made it
+   and its license, with a link to the license. Don't put a web address or `{}` in the manifest's `credit`.
 
    **`commercial`** says whether the file may be used in the open-art edition. Write `true` only if the license
    allows commercial use **and** every real person in the picture signed a release. Otherwise write `false`: the
@@ -62,7 +63,7 @@ A clip is the best way to show a sign that moves. The ASL deck uses them
 ([HELP-WANTED.md](HELP-WANTED.md) lists the signs that still need one):
 
 ```ts
-water: { type: 'video', src: require('./water.mp4'), poster: require('./water.jpg'), credit: contributed('Signed by Alex Example, CC BY 4.0'), commercial: false },
+water: { type: 'video', src: require('./water.mp4'), poster: require('./water.jpg'), credit: signbank(1414, 'WATER'), commercial: false },
 ```
 
 - **Clip:** H.264 MP4 (it plays in browsers and on iOS and Android), landscape **4:3**, about 640 x 480 px, 1-3 seconds,

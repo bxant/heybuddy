@@ -30,13 +30,9 @@ function Items({ section }: { section: CreditSection }) {
       />
       {open ? (
         <View style={styles.wrap}>
-          {items.map((i) =>
-            i.url ? (
-              <CreditLink key={i.key} label={i.card} detail={i.title} url={i.url} />
-            ) : (
-              <Text key={i.key} style={styles.text}>{`${i.card}: ${i.title}`}</Text>
-            ),
-          )}
+          {items.map((i) => (
+            <CreditLink key={i.key} label={i.card} detail={i.title} url={i.url} />
+          ))}
         </View>
       ) : null}
     </>
@@ -51,13 +47,13 @@ function Source({ section }: { section: CreditSection }) {
         {title}
       </Text>
       <Text style={styles.text}>{use}</Text>
-      {attribution ? <Text style={styles.credit}>{attribution}</Text> : null}
+      <Text style={styles.credit}>{attribution}</Text>
       {notes.map((n) => (
         <Text key={n.label} style={styles.text}>{`${n.label}: ${n.text}`}</Text>
       ))}
-      {license && !license.url ? <Text style={styles.text}>{`License: ${license.name}`}</Text> : null}
+      {license.url ? null : <Text style={styles.text}>{`License: ${license.name}`}</Text>}
       <View style={styles.wrap}>
-        {license?.url ? <CreditLink label={`License: ${license.name}`} url={license.url} showUrl /> : null}
+        {license.url ? <CreditLink label={`License: ${license.name}`} url={license.url} showUrl /> : null}
         {links.map((l) => (
           <CreditLink key={l.url} label={l.label} url={l.url} showUrl />
         ))}

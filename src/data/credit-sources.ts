@@ -13,14 +13,12 @@ export const CREDIT_SOURCE_IDS = [
   'signbank',
   'popsign',
   'alphabet',
-  'contributed',
   'font',
-  'icons',
 ] as const;
 export type CreditSourceId = (typeof CREDIT_SOURCE_IDS)[number];
 
 /** The credit of one bundled picture or clip. */
-export type FileCredit = { source: CreditSourceId; title: string; url?: string };
+export type FileCredit = { source: CreditSourceId; title: string; url: string };
 
 export type CreditLink = { label: string; url: string };
 
@@ -28,9 +26,9 @@ export type CreditSource = {
   title: string;
   /** What the app uses it for. */
   use: string;
-  license?: { name: string; url?: string };
+  license: { name: string; url?: string };
   /** The credit itself, word for word. */
-  attribution?: string;
+  attribution: string;
   notes: { label: string; text: string }[];
   links: CreditLink[];
   /** What the entries in the list are called. */
@@ -61,11 +59,6 @@ export function commonsLetter(letter: string): FileCredit {
     title: `Sign language ${letter}.svg`,
     url: `https://commons.wikimedia.org/wiki/File:Sign_language_${letter}.svg`,
   };
-}
-
-/** A picture or clip made for this app: who made it and its license, for example 'Photo by Alex Example, CC BY 4.0'. */
-export function contributed(credit: string): FileCredit {
-  return { source: 'contributed', title: credit };
 }
 
 const CC_BY = {
@@ -152,25 +145,11 @@ export const CREDIT_SOURCES: Record<CreditSourceId, CreditSource> = {
     ],
     noun: { one: 'drawing', many: 'drawings' },
   },
-  contributed: {
-    title: 'Made for heyBuddy!',
-    use: 'Pictures and clips made for this app. Each one names its maker and license.',
-    notes: [],
-    links: [],
-    noun: { one: 'file', many: 'files' },
-  },
   font: {
     title: 'Cabin Sketch font',
     use: 'The chalk letters and headings.',
     license: { name: 'SIL Open Font License 1.1', url: 'http://scripts.sil.org/OFL' },
     attribution: 'Copyright 2011 The Cabin Project Authors (impallari@gmail.com)',
-    notes: [],
-    links: [],
-  },
-  icons: {
-    title: 'App icon',
-    use: 'A placeholder from the Expo app template.',
-    license: { name: 'MIT (Expo)' },
     notes: [],
     links: [],
   },

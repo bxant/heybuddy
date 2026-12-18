@@ -65,10 +65,8 @@ export type PracticeGroup = { title: string; cards: PracticeCard[] };
  * Cards that no longer exist are left out.
  */
 export function practiceGroups(marks: PracticeMark[], sets: MySet[]): PracticeGroup[] {
-  // The practice set holds copies, so a card is looked up in its own set first.
-  const ordered = [...sets.filter((s) => s.id !== PRACTICE_SET_ID), ...sets.filter((s) => s.id === PRACTICE_SET_ID)];
   const inSets = new Map<string, { set: MySet; card: SetCard }>();
-  for (const set of ordered) {
+  for (const set of sets) {
     for (const card of set.cards) if (card.type !== 'deck' && !inSets.has(card.key)) inSets.set(card.key, { set, card });
   }
   const collect = (title: string, inGroup: (m: PracticeMark) => SetCard | undefined): PracticeGroup => ({
@@ -86,7 +84,7 @@ export function practiceGroups(marks: PracticeMark[], sets: MySet[]): PracticeGr
         m.deck === deck.id && catalogCard(m.deck, m.id) ? { key: `${m.deck}/${m.id}`, type: 'deck', deck: m.deck, id: m.id } : undefined,
       ),
     ),
-    ...ordered.map((set) =>
+    ...sets.map((set) =>
       collect(set.name, (m) => {
         const found = m.deck === OWN ? inSets.get(m.id) : undefined;
         return found?.set === set ? found.card : undefined;
@@ -95,15 +93,22 @@ export function practiceGroups(marks: PracticeMark[], sets: MySet[]): PracticeGr
   ].filter((g) => g.cards.length > 0);
 }
 
-/**
- * The practice set with these cards. Built-in cards are references. A card from a set is copied with its key, so a
- * mark made while practicing counts for the same card.
- */
-export function practiceSet(groups: PracticeGroup[], existing?: MySet): MySet {
+/** The practice set with these cards. Every card is a reference, so the set never holds the only copy of one. */
+export function practiceSet(groups: PracticeGroup[]): MySet {
   return {
     id: PRACTICE_SET_ID,
-    name: existing?.name ?? 'Practice',
-    cards: groups.flatMap((g) => g.cards).map((c) => c.card),
+    name: 'Practice',
+    cards: groups.flatMap((g) => g.cards).map(({ ref }) => ({ key: `${ref.deck}/${ref.id}`, type: 'deck', ...ref })),
     updatedAt: Date.now(),
   };
+}
+
+/** The set with each reference to a card of another set replaced by that card. Cards that no longer exist are left out. */
+export function resolveSet(set: MySet, sets: MySet[]): MySet {
+  const cards = set.cards.flatMap((c) => {
+    if (c.type !== 'deck' || c.deck !== OWN) return [c];
+    const original = sets.flatMap((s) => s.cards).find((o) => o.type !== 'deck' && o.key === c.id);
+    return original ? [original] : [];
+  });
+  return { ...set, cards };
 }

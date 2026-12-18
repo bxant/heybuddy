@@ -39,13 +39,13 @@ export default function Profiles() {
     }
   };
 
-  const saveProgress = (at: Notice['at'], ids: string[]) =>
+  const saveProgress = (at: Notice['at'], id: string) =>
     attempt(
       at,
       async () => {
-        const contents = await profileActions.read(ids);
-        const { text, missingPhotos } = await createBackup(contents, readPhoto);
-        if (!(await giveFile(backupFileName(contents), text))) throw new Error('No share sheet');
+        const content = await profileActions.read(id);
+        const { text, missingPhotos } = await createBackup(content, readPhoto);
+        if (!(await giveFile(backupFileName(content.name), text))) throw new Error('No share sheet');
         if (missingPhotos > 0) {
           const photos = missingPhotos === 1 ? '1 photo' : `${missingPhotos} photos`;
           setNotice({ at, text: `The file was made, but ${photos} could not be read and left out. Add them again to keep them.` });
@@ -131,7 +131,7 @@ export default function Profiles() {
                       variant="quiet"
                       label="Save progress"
                       accessibilityLabel={`Save progress of ${p.name}`}
-                      onPress={() => void saveProgress('list', [p.id])}
+                      onPress={() => void saveProgress('list', p.id)}
                     />
                   </View>
                 </>
@@ -152,7 +152,7 @@ export default function Profiles() {
                     variant="quiet"
                     label="Save progress"
                     accessibilityLabel={`Save progress of ${p.name}`}
-                    onPress={() => void saveProgress('list', [p.id])}
+                    onPress={() => void saveProgress('list', p.id)}
                   />
                   <BigButton variant="quiet" label="✏️ Edit" accessibilityLabel={`Edit ${p.name}`} onPress={() => setEditing(p.id)} />
                   <BigButton variant="quiet" label="🗑️ Delete" accessibilityLabel={`Delete ${p.name}`} onPress={() => setConfirmDelete(p.id)} />
@@ -198,18 +198,6 @@ export default function Profiles() {
         ) : (
           <View style={styles.row}>
             <BigButton label="Load progress" accessibilityHint="Choose a progress file" onPress={() => void loadProgress()} />
-            {profiles.length > 1 ? (
-              <BigButton
-                variant="quiet"
-                label="Save everyone’s progress"
-                onPress={() =>
-                  void saveProgress(
-                    'files',
-                    profiles.map((p) => p.id),
-                  )
-                }
-              />
-            ) : null}
           </View>
         )}
       </View>

@@ -199,17 +199,20 @@ a learner, so there is no lock)
 - **Needs practice** (in *Make & edit sets*, and in *Profiles*) lists the noted cards by deck, the most noted first, with how
   many times and when last. Clear one card or all of them.
 - **Practice all** or **Practice these** puts the cards in a set called *Practice* and starts it. The next time, the same set
-  gets the new cards.
+  gets the new cards. It only points to the cards, which stay in their own decks and sets, so it can't be edited, and
+  a card you delete from its set leaves *Practice* too.
 
 ## Profiles stay on the device
 
 There is no cloud and no account. A profile leaves the device only in a file that you make yourself:
 
-1. On the old device, open **Profiles** and choose **Save progress** next to the learner, or **Save everyone's progress**. A
-   browser downloads the file; a phone or tablet opens its share sheet.
+1. On the old device, open **Profiles** and choose **Save progress** next to the learner. A browser
+   downloads the file; a phone or tablet opens its share sheet.
 2. Move the file to the other device in any way you trust.
 3. There, open **Profiles**, choose **Load progress** and pick the file. Add the learner as a new profile, or replace one
    that is already there (the app asks first).
+
+Each file holds exactly one learner, so it never carries another learner's data.
 
 The file is a backup too. It is one `.json` file with the nickname, sets, cards, photos, settings and practice
 notes inside. **It isn't

@@ -27,8 +27,8 @@ type ProfileActions = {
   /** Show another learner's sets and settings. Rejects if the current learner's last change still isn't saved. */
   use: (id: string) => Promise<void>;
   remove: (id: string) => Promise<void>;
-  /** Everything in these profiles, for a progress file. */
-  read: (ids: string[]) => Promise<ProfileContent[]>;
+  /** Everything in one profile, for a progress file. */
+  read: (id: string) => Promise<ProfileContent>;
   /** Add a profile from a progress file, or put it in place of the profile `replaceId`. */
   restore: (content: ProfileContent, replaceId?: string) => Promise<void>;
 };
@@ -228,17 +228,13 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         // There may be room now for a change that did not fit.
         await retrySave();
       }),
-      read: inTurn(async (ids) => {
-        const { profiles } = await loadProfiles();
-        return Promise.all(
-          profiles
-            .filter((p) => ids.includes(p.id))
-            .map(async ({ id, name, avatar }): Promise<ProfileContent> => {
-              // The open profile may hold a change that did not fit in the storage: the file should have it too.
-              if (id === profileId.current) return { name, avatar, settings: settingsRef.current, sets: setsRef.current, practice: practiceRef.current };
-              return { name, avatar, settings: await loadSettings(id), sets: await loadSets(id), practice: await loadPractice(id) };
-            }),
-        );
+      read: inTurn(async (id): Promise<ProfileContent> => {
+        const found = (await loadProfiles()).profiles.find((p) => p.id === id);
+        if (!found) throw new Error('That profile is not on this device any more.');
+        const { name, avatar } = found;
+        // The open profile may hold a change that did not fit in the storage: the file should have it too.
+        if (id === profileId.current) return { name, avatar, settings: settingsRef.current, sets: setsRef.current, practice: practiceRef.current };
+        return { name, avatar, settings: await loadSettings(id), sets: await loadSets(id), practice: await loadPractice(id) };
       }),
       restore: inTurn(async (content, replaceId) => {
         const list = replaceId ? await replaceProfile(replaceId, content) : await addRestoredProfile(content);

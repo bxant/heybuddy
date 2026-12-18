@@ -12,13 +12,13 @@ import { useAppState } from '@/state/app-state';
 
 /** For the adult: the cards noted as needing practice for the current learner. */
 export default function NeedsPractice() {
-  const { profile, practice, clearPractice, customSets, getMySet, upsertSet } = useAppState();
+  const { profile, practice, clearPractice, customSets, upsertSet } = useAppState();
   /** The card (or 'all') whose clearing waits for a yes. */
   const [confirm, setConfirm] = useState<string | null>(null);
   const groups = practiceGroups(practice, customSets);
 
   const start = async (chosen: PracticeGroup[]) => {
-    await upsertSet(practiceSet(chosen, getMySet(PRACTICE_SET_ID)));
+    await upsertSet(practiceSet(chosen));
     router.push(`/deck/${PRACTICE_SET_ID}`);
   };
 

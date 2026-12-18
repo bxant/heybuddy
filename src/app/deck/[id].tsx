@@ -12,12 +12,12 @@ import { DECK_MEDIA } from '@/data/card-media';
 import { THEME_BY_ID } from '@/data/themes';
 import { themeDeckId } from '@/lib/catalog';
 import { playableCards } from '@/lib/my-sets';
-import { refOf } from '@/lib/practice';
+import { PRACTICE_SET_ID, refOf, resolveSet } from '@/lib/practice';
 import { useAppState } from '@/state/app-state';
 
 export default function DeckScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { getBuiltIn, getMySet } = useAppState();
+  const { getBuiltIn, getMySet, customSets } = useAppState();
   const builtIn = getBuiltIn(String(id));
   const mine = getMySet(String(id));
 
@@ -43,12 +43,14 @@ export default function DeckScreen() {
   }
 
   // Cards the app no longer has, and empty cards of your own, are skipped.
-  const cards = playableCards(mine.cards, DECK_MEDIA.asl);
+  const cards = playableCards(resolveSet(mine, customSets).cards, DECK_MEDIA.asl);
   if (cards.length === 0) {
     return (
       <Screen title={mine.name} actions={<BackButton />}>
         <Text style={styles.msg}>This set has no cards yet.</Text>
-        <BigButton label="✏️ Add cards" onPress={() => router.push(`/caregiver/${mine.id}`)} style={styles.button} />
+        {mine.id !== PRACTICE_SET_ID ? (
+          <BigButton label="✏️ Add cards" onPress={() => router.push(`/caregiver/${mine.id}`)} style={styles.button} />
+        ) : null}
       </Screen>
     );
   }

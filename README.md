@@ -129,8 +129,8 @@ you reuse or sell anything.
   A sign without a clip shows its "coming soon" card. It plays sign by sign, so it does not show how ASL grammar or facial
   expression would change a sentence. Inspired by the picture-exchange approach to communication.
 - **Replaceable pictures**: every behavior and ASL picture comes from its deck's media manifest
-  (`assets/cards/<deck>/manifest.ts`). Swapping in your own photos means adding a file and editing one line of
-  the manifest, including its credit. A card can show a picture, 2-3 stills in order, an emoji or a short clip. See [docs/REPLACING-IMAGES.md](docs/REPLACING-IMAGES.md).
+  (`assets/cards/<deck>/manifest.ts`). Swapping in your own photos means adding a file, editing one line of
+  the manifest, and adding who made them to the app's credits. A card can show a picture, 2-3 stills in order, an emoji or a short clip. See [docs/REPLACING-IMAGES.md](docs/REPLACING-IMAGES.md).
 - **Credits**: a button on the home screen shows the credit and license of each art source and the font. It also links
   every ARASAAC pictogram, ASL clip and alphabet drawing in this edition, read from the media manifests.
 - **No sound**: the app never speaks or plays sound, and clips are silent.

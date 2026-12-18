@@ -19,11 +19,11 @@ Copies and old versions can remain after a deletion, so please report it even if
 
 ## What heyBuddy! stores
 
-Sets, words and photos stay on the device, in the app's or browser's local storage. The app has no accounts, backend or
-analytics. The storage isn't encrypted by the app, so anyone who can use that device and browser profile can see every profile's sets.
+Profiles, sets, words, photos and practice notes stay on the device, in the app's or browser's local storage. The app has no accounts, backend or
+analytics. The storage isn't encrypted by the app, so anyone who can use that device and browser profile can see every profile.
 
 A profile leaves the device only in a file made with **Save progress**. That file isn't encrypted either: it holds the
-nickname, sets, words and photos, and anyone who has it can read them.
+nickname, sets, words, photos and practice notes, and anyone who has it can read them.
 
 ## Supported versions
 

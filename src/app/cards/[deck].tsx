@@ -26,6 +26,7 @@ export default function PictureDeckScreen() {
       deckId={deck.id}
       shuffleId={deck.id}
       getCard={(i, w, h) => pictureCard(deck, deck.cards[i], w, h)}
+      cardRef={(i) => ({ deck: deck.id, id: deck.cards[i].id })}
     />
   );
 }

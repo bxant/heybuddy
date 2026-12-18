@@ -51,6 +51,7 @@ export function LoadProgress({ backup, profiles, onRestore, onClose }: {
                 <Text style={styles.name}>{p.name}</Text>
                 <Text style={styles.label}>
                   {plural(p.sets.length, 'set')}, {plural(cards, 'card')}
+                  {p.practice.length > 0 ? `, ${plural(p.practice.length, 'card')} noted for practice` : ''}
                 </Text>
               </View>
             </View>
@@ -72,8 +73,8 @@ export function LoadProgress({ backup, profiles, onRestore, onClose }: {
             ) : target ? (
               <>
                 <Text style={styles.text}>
-                  Replace {target.name} with {p.name} from the file? The sets, photos and settings {target.name} has on this device
-                  will be deleted.
+                  Replace {target.name} with {p.name} from the file? The sets, photos, settings and practice notes {target.name} has
+                  on this device will be deleted.
                 </Text>
                 <View style={styles.row}>
                   <BigButton

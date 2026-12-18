@@ -12,6 +12,7 @@ export default function NumbersScreen() {
       deckId="numbers"
       shuffleId="numbers"
       getCard={(i, w, h) => numberCard(CARDS[i], w, h)}
+      cardRef={(i) => ({ deck: 'numbers', id: String(CARDS[i].n) })}
     />
   );
 }

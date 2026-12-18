@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 import { builtInSets } from '@/lib/sets';
+import { clearMark, tapMark, type CardRef, type PracticeMark } from '@/lib/practice';
 import {
   addRestoredProfile,
   createProfile,
@@ -13,7 +14,7 @@ import {
   type ProfileContent,
   type ProfileList,
 } from '@/lib/profiles';
-import { DEFAULT_SETTINGS, loadSets, loadSettings, saveSets, saveSettings } from '@/lib/storage';
+import { DEFAULT_SETTINGS, loadPractice, loadSets, loadSettings, savePractice, saveSets, saveSettings } from '@/lib/storage';
 import type { CardSet, MySet } from '@/lib/types';
 
 /**
@@ -48,9 +49,15 @@ type AppState = {
   getMySet: (id: string) => MySet | undefined;
   upsertSet: (set: MySet) => Promise<void>;
   deleteSet: (id: string) => Promise<void>;
-  /** The last change to the sets could not be stored on this device. It is still in memory. */
+  /** Cards noted as needing practice, for the current profile. */
+  practice: PracticeMark[];
+  /** Note a card as needing practice, or take back the note just made. */
+  tapPractice: (card: CardRef) => void;
+  /** Clear one card's notes, or all of them. */
+  clearPractice: (card?: CardRef) => void;
+  /** The last change to the sets or practice notes could not be stored on this device. It is still in memory. */
   saveFailed: boolean;
-  /** Try to store the sets again. */
+  /** Try to store them again. */
   retrySave: () => Promise<void>;
 };
 
@@ -65,12 +72,11 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const settingsRef = useRef(DEFAULT_SETTINGS);
   const [customSets, setCustomSets] = useState<MySet[]>([]);
   const setsRef = useRef<MySet[]>([]);
+  const [practice, setPractice] = useState<PracticeMark[]>([]);
+  const practiceRef = useRef<PracticeMark[]>([]);
   const [saveFailed, setSaveFailed] = useState(false);
-  const saveFailedRef = useRef(false);
-  const noteSaved = useCallback((saved: boolean) => {
-    saveFailedRef.current = !saved;
-    setSaveFailed(!saved);
-  }, []);
+  /** What could not be stored. */
+  const unsaved = useRef(new Set<'sets' | 'practice'>());
 
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [profile, setProfile] = useState(NO_PROFILE);
@@ -79,14 +85,17 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
 
   /** Load a profile's data, then swap everything at once. */
   const open = useCallback(async (id: string) => {
-    const [settings, sets] = await Promise.all([loadSettings(id), loadSets(id)]);
+    const [settings, sets, practice] = await Promise.all([loadSettings(id), loadSets(id), loadPractice(id)]);
     profileId.current = id;
     settingsRef.current = settings;
     setSettings(settings);
     setsRef.current = sets;
     setCustomSets(sets);
-    noteSaved(true);
-  }, [noteSaved]);
+    practiceRef.current = practice;
+    setPractice(practice);
+    unsaved.current.clear();
+    setSaveFailed(false);
+  }, []);
 
   /** Show the saved list. The open profile stays open unless it is gone, perhaps deleted in another tab. */
   const showList = useCallback(
@@ -133,23 +142,47 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const getBuiltIn = useCallback((id: string) => BUILT_IN.find((s) => s.id === id), []);
   const getMySet = useCallback((id: string) => customSets.find((s) => s.id === id), [customSets]);
 
-  const retrySave = useCallback(async () => {
+  const store = useCallback(async (kind: 'sets' | 'practice') => {
+    const id = profileId.current;
+    let saved = true;
     try {
-      await saveSets(profileId.current, setsRef.current);
-      noteSaved(true);
+      if (kind === 'sets') await saveSets(id, setsRef.current);
+      else await savePractice(id, practiceRef.current);
     } catch {
       // Usually the browser's storage limit. SaveWarning tells the user; the change stays usable until the app closes.
-      noteSaved(false);
+      saved = false;
     }
-  }, [noteSaved]);
+    if (id !== profileId.current) return; // another profile was opened meanwhile
+    if (saved) unsaved.current.delete(kind);
+    else unsaved.current.add(kind);
+    setSaveFailed(unsaved.current.size > 0);
+  }, []);
+
+  const retrySave = useCallback(async () => {
+    for (const kind of [...unsaved.current]) await store(kind);
+  }, [store]);
+
+  const commitPractice = useCallback(
+    (next: PracticeMark[]) => {
+      practiceRef.current = next;
+      setPractice(next);
+      void store('practice');
+    },
+    [store],
+  );
+  const tapPractice = useCallback((card: CardRef) => commitPractice(tapMark(practiceRef.current, card, Date.now())), [commitPractice]);
+  const clearPractice = useCallback(
+    (card?: CardRef) => commitPractice(card ? clearMark(practiceRef.current, card) : []),
+    [commitPractice],
+  );
 
   const commit = useCallback(
     async (next: MySet[]) => {
       setsRef.current = next;
       setCustomSets(next);
-      await retrySave();
+      await store('sets');
     },
-    [retrySave],
+    [store],
   );
 
   const upsertSet = useCallback(
@@ -184,7 +217,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       edit: inTurn(async (id, name, avatar) => showList(await updateProfile(id, name, avatar))),
       use: inTurn(async (id) => {
         if (id === profileId.current) return;
-        if (saveFailedRef.current) await saveSets(profileId.current, setsRef.current);
+        await retrySave();
+        if (unsaved.current.size > 0) throw new Error('The last change is not saved.');
         const list = await selectProfile(id);
         await open(id);
         await showList(list);
@@ -192,7 +226,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       remove: inTurn(async (id) => {
         await showList(await deleteProfile(id));
         // There may be room now for a change that did not fit.
-        if (saveFailedRef.current) await retrySave();
+        await retrySave();
       }),
       read: inTurn(async (ids) => {
         const { profiles } = await loadProfiles();
@@ -201,8 +235,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
             .filter((p) => ids.includes(p.id))
             .map(async ({ id, name, avatar }): Promise<ProfileContent> => {
               // The open profile may hold a change that did not fit in the storage: the file should have it too.
-              if (id === profileId.current) return { name, avatar, settings: settingsRef.current, sets: setsRef.current };
-              return { name, avatar, settings: await loadSettings(id), sets: await loadSets(id) };
+              if (id === profileId.current) return { name, avatar, settings: settingsRef.current, sets: setsRef.current, practice: practiceRef.current };
+              return { name, avatar, settings: await loadSettings(id), sets: await loadSets(id), practice: await loadPractice(id) };
             }),
         );
       }),
@@ -228,10 +262,13 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       getMySet,
       upsertSet,
       deleteSet,
+      practice,
+      tapPractice,
+      clearPractice,
       saveFailed,
       retrySave,
     }),
-    [ready, profiles, profile, profileActions, isShuffled, setShuffled, customSets, getBuiltIn, getMySet, upsertSet, deleteSet, saveFailed, retrySave],
+    [ready, profiles, profile, profileActions, isShuffled, setShuffled, customSets, getBuiltIn, getMySet, upsertSet, deleteSet, practice, tapPractice, clearPractice, saveFailed, retrySave],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

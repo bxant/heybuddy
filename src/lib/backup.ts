@@ -1,4 +1,5 @@
 import { sanitizeMySets } from '@/lib/my-sets';
+import { sanitizeMarks, type PracticeMark } from '@/lib/practice';
 import { cleanAvatar, cleanName, type ProfileContent } from '@/lib/profiles';
 import { sanitizeSettings } from '@/lib/storage';
 import type { MySet, Picture, SetCard } from '@/lib/types';
@@ -77,7 +78,7 @@ export async function createBackup(
     format: FORMAT,
     version: BACKUP_VERSION,
     savedAt: savedAt.toISOString(),
-    profiles: profiles.map((p) => ({ name: p.name, avatar: p.avatar, settings: p.settings, sets: copySets(p.sets, embed) })),
+    profiles: profiles.map((p) => ({ name: p.name, avatar: p.avatar, settings: p.settings, sets: copySets(p.sets, embed), practice: p.practice })),
   };
   return { text: JSON.stringify(file), missingPhotos };
 }
@@ -103,6 +104,12 @@ function readSets(raw: unknown): MySet[] | null {
   return broken ? null : copy;
 }
 
+/** The file's practice marks, or null if any is broken. */
+function readMarks(raw: unknown): PracticeMark[] | null {
+  const marks = sanitizeMarks(raw);
+  return Array.isArray(raw) && marks.length === raw.length && marks.every((m, i) => m.times.length === raw[i].times.length) ? marks : null;
+}
+
 /** Checks a file chosen in "Load progress". Nothing is stored here. */
 export function parseBackup(text: string): ParsedBackup {
   const fail = (problem: string): ParsedBackup => ({ ok: false, problem });
@@ -119,8 +126,9 @@ export function parseBackup(text: string): ParsedBackup {
   const profiles: ProfileContent[] = [];
   for (const p of file.profiles) {
     const sets = p && typeof p === 'object' ? readSets(p.sets) : null;
-    if (!sets || typeof p.name !== 'string') return fail(PROBLEMS.damaged);
-    profiles.push({ name: cleanName(p.name), avatar: cleanAvatar(p.avatar), settings: sanitizeSettings(p.settings), sets });
+    const practice = p && typeof p === 'object' ? readMarks(p.practice) : null;
+    if (!sets || !practice || typeof p.name !== 'string') return fail(PROBLEMS.damaged);
+    profiles.push({ name: cleanName(p.name), avatar: cleanAvatar(p.avatar), settings: sanitizeSettings(p.settings), sets, practice });
   }
   return { ok: true, backup: { savedAt: typeof file.savedAt === 'string' ? file.savedAt : '', profiles } };
 }

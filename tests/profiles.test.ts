@@ -18,7 +18,7 @@ import {
   type ProfileContent,
 } from '@/lib/profiles';
 import { createCustomSet } from '@/lib/sets';
-import { FIRST_PROFILE_ID, loadSets, loadSettings, saveSets, saveSettings } from '@/lib/storage';
+import { FIRST_PROFILE_ID, loadPractice, loadSets, loadSettings, savePractice, saveSets, saveSettings } from '@/lib/storage';
 import type { MySet } from '@/lib/types';
 
 /** The browser storage the web app uses, with its size limit. */
@@ -57,6 +57,7 @@ const content = (over: Partial<ProfileContent> = {}): ProfileContent => ({
   avatar: '🐻',
   settings: { shuffle: { asl: true } },
   sets: [setWith('Morning', 'Ball')],
+  practice: [{ deck: 'abc-animals', id: 'S', times: [1000, 90000] }],
   ...over,
 });
 
@@ -71,6 +72,7 @@ test('migration: everything saved before profiles becomes the first profile, und
   assert.equal(list.currentId, list.profiles[0].id);
   assert.deepEqual(await loadSets(list.currentId), sets);
   assert.deepEqual(await loadSettings(list.currentId), { shuffle: { asl: true, [sets[0].id]: true } });
+  assert.deepEqual(await loadPractice(list.currentId), [], 'no practice marks existed yet');
   for (const [k, v] of before) assert.equal(disk.getItem(k), v, `${k} is not touched`);
   assert.deepEqual(await loadProfiles(), list, 'the next launch finds the same profile');
 
@@ -141,6 +143,10 @@ test('each profile has its own sets and settings', async () => {
   const bSets = [setWith('B', 'Cat')];
   await saveSets(b, bSets);
   await saveSettings(b, { shuffle: { colors: true } });
+  await savePractice(first, [{ deck: 'asl', id: 'water', times: [1] }]);
+  assert.deepEqual(await loadPractice(b), []);
+  await savePractice(b, [{ deck: 'asl', id: 'eat', times: [2] }]);
+  assert.deepEqual(await loadPractice(first), [{ deck: 'asl', id: 'water', times: [1] }]);
   assert.deepEqual(await loadSets(first), a);
   assert.deepEqual(await loadSettings(first), { shuffle: { asl: true } });
 
@@ -153,6 +159,7 @@ test('deleting the only profile removes all its data and leaves a new empty one'
   disk.setItem('heybuddy.sets.v1', JSON.stringify([createCustomSet('Old', 'animals')]));
   disk.setItem('heybuddy.sets.v2', JSON.stringify([setWith('A', 'Ball')]));
   disk.setItem('heybuddy.settings.v1', '{"shuffle":{"asl":true}}');
+  disk.setItem('heybuddy.practice.v1', '[{"deck":"asl","id":"eat","times":[2]}]');
   await loadProfiles();
   const list = await deleteProfile(FIRST_PROFILE_ID);
   assert.equal(list.profiles.length, 1);
@@ -194,6 +201,7 @@ test('a progress file brings a profile back exactly, photos included, as a new p
   assert.deepEqual([added.name, added.avatar], ['Sam', '🐻']);
   assert.deepEqual(await loadSets(added.id), sam.sets);
   assert.deepEqual(await loadSettings(added.id), sam.settings);
+  assert.deepEqual(await loadPractice(added.id), sam.practice);
   assert.deepEqual(await loadSets(first), theirs);
 });
 
@@ -215,6 +223,7 @@ test('a progress file can replace a profile, and only that one', async () => {
   assert.deepEqual(list.profiles.map((p) => [p.id, p.name]), [[first, 'Sam'], [b, 'B']]);
   assert.deepEqual(await loadSets(first), sam.sets);
   assert.deepEqual(await loadSettings(first), sam.settings);
+  assert.deepEqual(await loadPractice(first), sam.practice);
   assert.equal(disk.getItem('heybuddy.sets.v1'), null);
   assert.deepEqual(await loadSets(b), bSets);
   await assert.rejects(replaceProfile('gone', sam));
@@ -283,6 +292,8 @@ test('foreign, damaged and newer files are refused with a plain message', async 
   assert.equal(edited((f) => delete f.profiles[0].sets[0].id), PROBLEMS.damaged);
   assert.equal(edited((f) => (f.profiles[0].sets[0].cards[0].type = 'what')), PROBLEMS.damaged);
   assert.equal(edited((f) => delete f.profiles[0].sets[0].cards[0].pictures[0].id), PROBLEMS.damaged);
+  assert.equal(edited((f) => delete f.profiles[0].practice), PROBLEMS.damaged);
+  assert.equal(edited((f) => (f.profiles[0].practice[0].times[0] = 'x')), PROBLEMS.damaged);
   assert.equal(problem('\uFEFF' + text), 'accepted');
 });
 

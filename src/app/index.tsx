@@ -56,7 +56,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 export default function Home() {
-  const { builtIn, customSets } = useAppState();
+  const { builtIn, customSets, profile } = useAppState();
   const { width: winW } = useWindowDimensions();
   // Two tiles per row on phones, fixed-size tiles on wider screens.
   const tileW = winW < 480 ? Math.floor((winW - 40 - 16) / 2) : 200;
@@ -67,12 +67,20 @@ export default function Home() {
     <Screen
       title="heyBuddy!"
       actions={
-        <BigButton
-          variant="quiet"
-          label="✏️ Make & edit sets"
-          accessibilityLabel="Make and edit card sets"
-          onPress={() => router.push('/caregiver')}
-        />
+        <>
+          <BigButton
+            variant="quiet"
+            label={`${profile.avatar} ${profile.name}`}
+            accessibilityLabel={`Profile: ${profile.name}. Change learner`}
+            onPress={() => router.push('/profiles')}
+          />
+          <BigButton
+            variant="quiet"
+            label="✏️ Make & edit sets"
+            accessibilityLabel="Make and edit card sets"
+            onPress={() => router.push('/caregiver')}
+          />
+        </>
       }>
       <Section title="Letters and colors">
         {alphabet.map((s, i) => (

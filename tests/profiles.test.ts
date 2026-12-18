@@ -1,0 +1,309 @@
+/// <reference types="node" />
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { beforeEach, test } from 'node:test';
+
+import { backupFileName, BACKUP_VERSION, createBackup, parseBackup, PROBLEMS } from '@/lib/backup';
+import { createMySet, newOwnCard } from '@/lib/my-sets';
+import {
+  addRestoredProfile,
+  AVATARS,
+  createProfile,
+  deleteProfile,
+  loadProfiles,
+  MAX_PROFILE_NAME,
+  replaceProfile,
+  selectProfile,
+  updateProfile,
+  type ProfileContent,
+} from '@/lib/profiles';
+import { createCustomSet } from '@/lib/sets';
+import { FIRST_PROFILE_ID, loadSets, loadSettings, saveSets, saveSettings } from '@/lib/storage';
+import type { MySet } from '@/lib/types';
+
+/** The browser storage the web app uses, with its size limit. */
+class FakeStorage {
+  items = new Map<string, string>();
+  limit = Infinity;
+  get length() {
+    return this.items.size;
+  }
+  key = (i: number) => [...this.items.keys()][i] ?? null;
+  getItem = (k: string) => this.items.get(k) ?? null;
+  removeItem = (k: string) => void this.items.delete(k);
+  setItem = (k: string, v: string) => {
+    const others = [...this.items].reduce((n, [key, value]) => (key === k ? n : n + key.length + value.length), 0);
+    if (others + k.length + v.length > this.limit) throw new Error('QuotaExceededError');
+    this.items.set(k, String(v));
+  };
+}
+let disk: FakeStorage;
+beforeEach(() => {
+  disk = new FakeStorage();
+  (globalThis as unknown as { window: unknown }).window = { localStorage: disk };
+});
+
+const PHOTO = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
+const setWith = (name: string, word: string): MySet => ({
+  ...createMySet(name),
+  cards: [
+    { ...newOwnCard(word), pictures: [{ id: 'p1', label: word, uri: PHOTO }, { id: 'p2', label: 'Star', emoji: '⭐' }], signId: 'eat' },
+    { key: 'd1', type: 'deck', deck: 'asl', id: 'water' },
+  ],
+});
+const noPhotos = async () => null;
+const content = (over: Partial<ProfileContent> = {}): ProfileContent => ({
+  name: 'Sam',
+  avatar: '🐻',
+  settings: { shuffle: { asl: true } },
+  sets: [setWith('Morning', 'Ball')],
+  ...over,
+});
+
+test('migration: everything saved before profiles becomes the first profile, under the same keys', async () => {
+  const sets = [setWith('Morning', 'Ball'), setWith('Snacks', 'Apple')];
+  disk.setItem('heybuddy.sets.v2', JSON.stringify(sets));
+  disk.setItem('heybuddy.settings.v1', JSON.stringify({ shuffle: { asl: true, [sets[0].id]: true } }));
+  const before = new Map(disk.items);
+
+  const list = await loadProfiles();
+  assert.equal(list.profiles.length, 1);
+  assert.equal(list.currentId, list.profiles[0].id);
+  assert.deepEqual(await loadSets(list.currentId), sets);
+  assert.deepEqual(await loadSettings(list.currentId), { shuffle: { asl: true, [sets[0].id]: true } });
+  for (const [k, v] of before) assert.equal(disk.getItem(k), v, `${k} is not touched`);
+  assert.deepEqual(await loadProfiles(), list, 'the next launch finds the same profile');
+
+  await saveSets(list.currentId, [sets[1]]);
+  assert.deepEqual(JSON.parse(disk.getItem('heybuddy.sets.v2')!), [sets[1]], 'and later changes go to the original key');
+});
+
+test('migration: sets in the oldest format load too, and their old copy stays', async () => {
+  const old = JSON.stringify([createCustomSet('Animals', 'animals')]);
+  disk.setItem('heybuddy.sets.v1', old);
+  const { currentId } = await loadProfiles();
+  const [set] = await loadSets(currentId);
+  assert.equal(set.name, 'Animals');
+  assert.equal(set.cards.length, 26);
+  await saveSets(currentId, [set]);
+  assert.equal(disk.getItem('heybuddy.sets.v1'), old);
+});
+
+test('migration: works when the storage is already full', async () => {
+  const sets = [setWith('Morning', 'Ball')];
+  disk.setItem('heybuddy.sets.v2', JSON.stringify(sets));
+  disk.limit = [...disk.items].reduce((n, [k, v]) => n + k.length + v.length, 0);
+  const list = await loadProfiles();
+  assert.deepEqual(await loadSets(list.currentId), sets);
+  assert.deepEqual(await loadProfiles(), list);
+});
+
+test('a new device starts with one empty profile', async () => {
+  const list = await loadProfiles();
+  assert.equal(list.profiles.length, 1);
+  assert.deepEqual(await loadSets(list.currentId), []);
+});
+
+test('profiles can be created, renamed, switched and deleted, and are remembered', async () => {
+  await loadProfiles();
+  let list = await createProfile('  Sam ', '🐻');
+  const sam = list.profiles[1];
+  assert.deepEqual([sam.name, sam.avatar], ['Sam', '🐻']);
+  assert.equal(list.currentId, FIRST_PROFILE_ID, 'making a profile does not switch to it');
+  list = await createProfile('   ', 'not a picture');
+  assert.deepEqual([list.profiles[2].name, list.profiles[2].avatar], ['Learner 3', AVATARS[0].emoji]);
+
+  list = await updateProfile(sam.id, 'x'.repeat(99), '🦊');
+  assert.deepEqual(list.profiles[1], { id: sam.id, name: 'x'.repeat(MAX_PROFILE_NAME), avatar: '🦊' });
+  assert.equal((await updateProfile(sam.id, ' ', '🦊')).profiles[1].name, 'x'.repeat(MAX_PROFILE_NAME), 'a blank name keeps the old one');
+
+  list = await selectProfile(sam.id);
+  assert.equal(list.currentId, sam.id);
+  assert.deepEqual(await loadProfiles(), list);
+
+  list = await deleteProfile(sam.id);
+  assert.equal(list.profiles.length, 2);
+  assert.equal(list.currentId, FIRST_PROFILE_ID, 'deleting the current profile moves to another');
+  assert.deepEqual(await loadProfiles(), list);
+  await assert.rejects(selectProfile(sam.id));
+  await assert.rejects(updateProfile(sam.id, 'Sam', '🐻'));
+});
+
+test('each profile has its own sets and settings', async () => {
+  const first = (await loadProfiles()).currentId;
+  const a = [setWith('A', 'Ball')];
+  await saveSets(first, a);
+  await saveSettings(first, { shuffle: { asl: true } });
+  const b = (await createProfile('B', '🐱')).profiles[1].id;
+  assert.deepEqual(await loadSets(b), [], 'a new profile starts empty');
+  assert.deepEqual(await loadSettings(b), { shuffle: {} });
+
+  const bSets = [setWith('B', 'Cat')];
+  await saveSets(b, bSets);
+  await saveSettings(b, { shuffle: { colors: true } });
+  assert.deepEqual(await loadSets(first), a);
+  assert.deepEqual(await loadSettings(first), { shuffle: { asl: true } });
+
+  await deleteProfile(b);
+  assert.deepEqual(await loadSets(first), a, 'deleting one leaves the other alone');
+  assert.ok(![...disk.items.keys()].some((k) => k.includes(b)), 'and removes everything it had');
+});
+
+test('deleting the only profile removes all its data and leaves a new empty one', async () => {
+  disk.setItem('heybuddy.sets.v1', JSON.stringify([createCustomSet('Old', 'animals')]));
+  disk.setItem('heybuddy.sets.v2', JSON.stringify([setWith('A', 'Ball')]));
+  disk.setItem('heybuddy.settings.v1', '{"shuffle":{"asl":true}}');
+  await loadProfiles();
+  const list = await deleteProfile(FIRST_PROFILE_ID);
+  assert.equal(list.profiles.length, 1);
+  assert.notEqual(list.currentId, FIRST_PROFILE_ID);
+  assert.deepEqual([...disk.items.keys()], ['heybuddy.profiles.v1']);
+  assert.deepEqual(await loadSets(list.currentId), []);
+});
+
+test('a damaged profile list is rebuilt without losing any learner’s sets', async () => {
+  const first = (await loadProfiles()).currentId;
+  await saveSets(first, [setWith('A', 'Ball')]);
+  const b = (await createProfile('B', '🐱')).profiles[1].id;
+  await saveSets(b, [setWith('B', 'Cat')]);
+  for (const bad of ['{"profiles":', '{"profiles":[]}', 'null', '{"profiles":[null,{"id":3}]}']) {
+    disk.setItem('heybuddy.profiles.v1', bad);
+    assert.deepEqual((await loadProfiles()).profiles.map((p) => p.id), [first, b]);
+  }
+});
+
+test('a progress file brings a profile back exactly, photos included, as a new profile', async () => {
+  const sam = content();
+  const legacy = createCustomSet('Colors', 'color-objects');
+  sam.sets.push({ id: legacy.id, name: legacy.name, updatedAt: 1, cards: legacy.cards.map((card) => ({ key: card.key, type: 'color', card })) });
+  const { text, missingPhotos } = await createBackup([sam], noPhotos);
+  assert.equal(missingPhotos, 0);
+  assert.ok(text.includes(PHOTO));
+  assert.equal(JSON.parse(text).version, BACKUP_VERSION);
+
+  const result = parseBackup(text);
+  assert.ok(result.ok);
+  assert.deepEqual(result.backup.profiles, [sam]);
+
+  // On the other device, which already has a learner.
+  const first = (await loadProfiles()).currentId;
+  const theirs = [setWith('Mine', 'Dog')];
+  await saveSets(first, theirs);
+  const list = await addRestoredProfile(result.backup.profiles[0]);
+  const added = list.profiles[1];
+  assert.deepEqual([added.name, added.avatar], ['Sam', '🐻']);
+  assert.deepEqual(await loadSets(added.id), sam.sets);
+  assert.deepEqual(await loadSettings(added.id), sam.settings);
+  assert.deepEqual(await loadSets(first), theirs);
+});
+
+test('one file can hold every profile', async () => {
+  const all = [content(), content({ name: 'Ana', avatar: '🐱', sets: [] })];
+  const result = parseBackup((await createBackup(all, noPhotos)).text);
+  assert.ok(result.ok);
+  assert.deepEqual(result.backup.profiles, all);
+});
+
+test('a progress file can replace a profile, and only that one', async () => {
+  disk.setItem('heybuddy.sets.v1', JSON.stringify([createCustomSet('Old', 'animals')]));
+  const first = (await loadProfiles()).currentId;
+  const b = (await createProfile('B', '🐱')).profiles[1].id;
+  await saveSets(b, [setWith('B', 'Cat')]);
+  const bSets = await loadSets(b);
+  const sam = content();
+  const list = await replaceProfile(first, sam);
+  assert.deepEqual(list.profiles.map((p) => [p.id, p.name]), [[first, 'Sam'], [b, 'B']]);
+  assert.deepEqual(await loadSets(first), sam.sets);
+  assert.deepEqual(await loadSettings(first), sam.settings);
+  assert.equal(disk.getItem('heybuddy.sets.v1'), null);
+  assert.deepEqual(await loadSets(b), bSets);
+  await assert.rejects(replaceProfile('gone', sam));
+});
+
+test('a restore that does not fit changes nothing', async () => {
+  const first = (await loadProfiles()).currentId;
+  await saveSets(first, [setWith('A', 'Ball')]);
+  await saveSettings(first, { shuffle: { asl: true } });
+  const before = new Map(disk.items);
+  const used = [...disk.items].reduce((n, [k, v]) => n + k.length + v.length, 0);
+  const big = content({ sets: [setWith('Big', 'Ball'), setWith('Big 2', 'Cat')] });
+  // Try every amount of free room, so that each write in turn is the one that fails.
+  let failed = 0;
+  for (let room = 0; room < 1500; room += 10) {
+    for (const restore of [() => addRestoredProfile(big), () => replaceProfile(first, big)]) {
+      disk.limit = used + room;
+      const ok = await restore().then(() => true, () => false);
+      if (!ok) {
+        failed += 1;
+        assert.deepEqual(new Map(disk.items), before, `with room for ${room}`);
+      }
+      disk.items = new Map(before);
+    }
+  }
+  assert.ok(failed > 0 && failed < 300);
+});
+
+test('photos kept as separate files are put into the progress file, and unreadable ones are counted', async () => {
+  const set = setWith('S', 'Ball');
+  const card = set.cards[0];
+  assert.ok(card.type === 'own');
+  card.pictures = [{ id: '1', label: 'A', uri: 'file:///a.jpg' }, { id: '2', label: 'B', uri: 'file:///gone.jpg' }, { id: '3', label: 'C', emoji: '⭐' }];
+  const read = async (uri: string) => {
+    if (uri.includes('gone')) throw new Error('no such file');
+    return PHOTO;
+  };
+  const { text, missingPhotos } = await createBackup([content({ sets: [set] })], read);
+  assert.equal(missingPhotos, 1);
+  assert.ok(!text.includes('file://'));
+  const result = parseBackup(text);
+  assert.ok(result.ok);
+  const back = result.backup.profiles[0].sets[0].cards[0];
+  assert.deepEqual(back.type === 'own' && back.pictures, [{ id: '1', label: 'A', uri: PHOTO }, { id: '3', label: 'C', emoji: '⭐' }]);
+});
+
+test('foreign, damaged and newer files are refused with a plain message', async () => {
+  const { text } = await createBackup([content()], noPhotos);
+  const problem = (t: string) => {
+    const r = parseBackup(t);
+    return r.ok ? 'accepted' : r.problem;
+  };
+  const edited = (change: (file: any) => void) => {
+    const file = JSON.parse(text);
+    change(file);
+    return problem(JSON.stringify(file));
+  };
+  for (const t of ['', 'hello', 'null', '[]', '3', '{"name":"other app"}', '\u0000\u0001PNG']) assert.equal(problem(t), PROBLEMS.foreign, t);
+  assert.equal(problem(text.slice(0, -40)), PROBLEMS.damaged);
+  assert.equal(edited((f) => (f.version = BACKUP_VERSION + 1)), PROBLEMS.newer);
+  assert.equal(edited((f) => delete f.version), PROBLEMS.damaged);
+  assert.equal(edited((f) => (f.profiles = [])), PROBLEMS.damaged);
+  assert.equal(edited((f) => (f.profiles = [null])), PROBLEMS.damaged);
+  assert.equal(edited((f) => delete f.profiles[0].name), PROBLEMS.damaged);
+  assert.equal(edited((f) => delete f.profiles[0].sets), PROBLEMS.damaged);
+  assert.equal(edited((f) => delete f.profiles[0].sets[0].id), PROBLEMS.damaged);
+  assert.equal(edited((f) => (f.profiles[0].sets[0].cards[0].type = 'what')), PROBLEMS.damaged);
+  assert.equal(edited((f) => delete f.profiles[0].sets[0].cards[0].pictures[0].id), PROBLEMS.damaged);
+  assert.equal(problem('\uFEFF' + text), 'accepted');
+});
+
+test('a file can’t make the app fetch a picture from the internet', async () => {
+  const { text } = await createBackup([content()], noPhotos);
+  for (const uri of ['https://example.com/a.jpg', '//example.com/a.jpg', 'file:///etc/passwd', 'data:image/svg+xml;base64,AAAA', 'data:text/html;base64,AAAA']) {
+    const result = parseBackup(text.replace(PHOTO, uri));
+    assert.ok(!result.ok && result.problem === PROBLEMS.damaged, uri);
+  }
+});
+
+test('progress files get a clear, safe name', () => {
+  const day = new Date(2026, 0, 5);
+  assert.equal(backupFileName([{ name: 'Sam' }], day), 'heybuddy-sam-2026-01-05.json');
+  assert.equal(backupFileName([{ name: '../José  B/' }], day), 'heybuddy-josé-b-2026-01-05.json');
+  assert.equal(backupFileName([{ name: '🐻' }], day), 'heybuddy-2026-01-05.json');
+  assert.equal(backupFileName([{ name: 'A' }, { name: 'B' }], day), 'heybuddy-everyone-2026-01-05.json');
+});
+
+test('every profile picture is bundled', () => {
+  // Read as text: its pictures can only be imported by the bundler.
+  const bundled = fs.readFileSync(new URL('../src/data/emoji-assets.ts', import.meta.url), 'utf8');
+  for (const a of AVATARS) assert.ok(bundled.includes(`"${a.emoji}":`), a.label);
+});

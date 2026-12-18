@@ -31,17 +31,36 @@ export type Settings = {
 };
 export const DEFAULT_SETTINGS: Settings = { shuffle: {} };
 
-/** Saves an entry and reads it back: Android can store an entry that is too large for it to read again. */
-async function write(key: string, value: string): Promise<void> {
-  await AsyncStorage.setItem(key, value);
-  if ((await AsyncStorage.getItem(key)) !== value) throw new Error('The saved data could not be read back.');
+let last: Promise<unknown> = Promise.resolve();
+/** Runs one use of the stored data at a time, in the order asked for, so none sees another half done. */
+function inTurn<T>(action: () => Promise<T>): Promise<T> {
+  const result = last.then(action);
+  last = result.catch(() => undefined);
+  return result;
 }
+
+const read = (key: string) => inTurn(() => AsyncStorage.getItem(key));
+
+/**
+ * Saves an entry and reads it back: Android can store an entry that is too large for it to read again. If that
+ * happens, the entry keeps its previous value.
+ */
+const write = (key: string, value: string) =>
+  inTurn(async () => {
+    const previous = await AsyncStorage.getItem(key);
+    await AsyncStorage.setItem(key, value);
+    const stored = await AsyncStorage.getItem(key).catch(() => null);
+    if (stored === value) return;
+    if (previous === null) await AsyncStorage.removeItem(key);
+    else await AsyncStorage.setItem(key, previous);
+    throw new Error('The saved data could not be read back.');
+  });
 
 /** Like the other loads, rejects when the stored data can't be read, so it is never mistaken for an empty profile. */
 export async function loadSets(profileId: string): Promise<MySet[]> {
-  const raw = await AsyncStorage.getItem(keyFor(SETS_KEY, profileId));
+  const raw = await read(keyFor(SETS_KEY, profileId));
   if (raw) return loadMySets(JSON.parse(raw), null);
-  const old = profileId === FIRST_PROFILE_ID ? await AsyncStorage.getItem(OLD_SETS_KEY) : null;
+  const old = profileId === FIRST_PROFILE_ID ? await read(OLD_SETS_KEY) : null;
   return loadMySets(null, old ? JSON.parse(old) : []);
 }
 
@@ -60,7 +79,7 @@ export function sanitizeSettings(raw: unknown): Settings {
 }
 
 export async function loadSettings(profileId: string): Promise<Settings> {
-  const raw = await AsyncStorage.getItem(keyFor(SETTINGS_KEY, profileId));
+  const raw = await read(keyFor(SETTINGS_KEY, profileId));
   return sanitizeSettings(raw ? JSON.parse(raw) : null);
 }
 
@@ -69,7 +88,7 @@ export async function saveSettings(profileId: string, settings: Settings): Promi
 }
 
 export async function loadPractice(profileId: string): Promise<PracticeMark[]> {
-  const raw = await AsyncStorage.getItem(keyFor(PRACTICE_KEY, profileId));
+  const raw = await read(keyFor(PRACTICE_KEY, profileId));
   return sanitizeMarks(raw ? JSON.parse(raw) : null);
 }
 
@@ -79,22 +98,26 @@ export async function savePractice(profileId: string, marks: PracticeMark[]): Pr
 
 /** Everything stored for a profile, exactly as stored, so a failed change can be undone. */
 export async function readProfileData(profileId: string): Promise<[string, string | null][]> {
-  return Promise.all(dataKeys(profileId).map(async (key): Promise<[string, string | null]> => [key, await AsyncStorage.getItem(key)]));
+  return Promise.all(dataKeys(profileId).map(async (key): Promise<[string, string | null]> => [key, await read(key)]));
 }
 
 export async function writeProfileData(data: [string, string | null][]): Promise<void> {
-  // Removals first: they make room for what is written.
-  for (const [key] of data) await AsyncStorage.removeItem(key);
-  for (const [key, value] of data) if (value !== null) await AsyncStorage.setItem(key, value);
+  await inTurn(async () => {
+    // Removals first: they make room for what is written.
+    for (const [key] of data) await AsyncStorage.removeItem(key);
+    for (const [key, value] of data) if (value !== null) await AsyncStorage.setItem(key, value);
+  });
 }
 
 export async function removeProfileData(profileId: string): Promise<void> {
-  for (const key of dataKeys(profileId)) await AsyncStorage.removeItem(key);
+  await inTurn(async () => {
+    for (const key of dataKeys(profileId)) await AsyncStorage.removeItem(key);
+  });
 }
 
 /** Removes the first profile's untouched copy of sets in the oldest format, once the user has replaced that profile. */
 export async function removeOldSets(profileId: string): Promise<void> {
-  if (profileId === FIRST_PROFILE_ID) await AsyncStorage.removeItem(OLD_SETS_KEY);
+  if (profileId === FIRST_PROFILE_ID) await inTurn(() => AsyncStorage.removeItem(OLD_SETS_KEY));
 }
 
 /** The profiles that have anything stored, for rebuilding a damaged profile list. The first profile always counts. */

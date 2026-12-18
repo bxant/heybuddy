@@ -19,11 +19,16 @@ Copies and old versions can remain after a deletion, so please report it even if
 
 ## What heyBuddy! stores
 
-Profiles, sets, words, photos and practice notes stay on the device, in the app's or browser's local storage. The app has no accounts, backend or
+Profiles, sets, words, photos and practice notes are stored on the device, in the app's or browser's local storage. The app has no accounts, backend or
 analytics. The storage isn't encrypted by the app, so anyone who can use that device and browser profile can see every profile.
 
-A profile leaves the device only in a file made with **Save progress**. That file isn't encrypted either: it holds the
-nickname, sets, words, photos and practice notes, and anyone who has it can read them.
+The app itself never sends a profile anywhere. The only export it makes is the file you save with **Save progress**. That
+file isn't encrypted either: it holds the nickname, sets, words, photos and practice notes, and anyone who has it can read
+them.
+
+The Android app turns off Android's cloud backup, but some Android phones can still copy app data, profiles included,
+straight to a new phone during setup. Fully excluding profiles from that phone-to-phone transfer is planned with the mobile
+app work.
 
 ## Supported versions
 

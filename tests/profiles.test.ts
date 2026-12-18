@@ -1,6 +1,8 @@
 /// <reference types="node" />
 import assert from 'node:assert/strict';
-import { beforeEach, test } from 'node:test';
+import { beforeEach, test, type TestContext } from 'node:test';
+
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { backupFileName, BACKUP_VERSION, createBackup, parseBackup, PROBLEMS } from '@/lib/backup';
 import { createMySet, newOwnCard } from '@/lib/my-sets';
@@ -17,7 +19,7 @@ import {
   type ProfileContent,
 } from '@/lib/profiles';
 import { createCustomSet } from '@/lib/sets';
-import { FIRST_PROFILE_ID, loadPractice, loadSets, loadSettings, savePractice, saveSets, saveSettings } from '@/lib/storage';
+import { FIRST_PROFILE_ID, loadPractice, loadSets, loadSettings, removeProfileData, savePractice, saveSets, saveSettings } from '@/lib/storage';
 import type { MySet } from '@/lib/types';
 
 /** The browser storage the web app uses, with its size limit. */
@@ -47,6 +49,15 @@ beforeEach(() => {
   disk = new FakeStorage();
   (globalThis as unknown as { window: unknown }).window = { localStorage: disk };
 });
+
+/** Makes each storage call take a moment, as on a phone, so calls made together overlap. */
+function slowStorage(t: TestContext) {
+  const { getItem, setItem, removeItem } = AsyncStorage;
+  const pause = () => new Promise((done) => setImmediate(done));
+  t.mock.method(AsyncStorage, 'getItem', async (key: string) => (await pause(), getItem(key)));
+  t.mock.method(AsyncStorage, 'setItem', async (key: string, value: string) => (await pause(), setItem(key, value)));
+  t.mock.method(AsyncStorage, 'removeItem', async (key: string) => (await pause(), removeItem(key)));
+}
 
 const PHOTO = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
 const setWith = (name: string, word: string): MySet => ({
@@ -280,7 +291,46 @@ test('a restore that could not be read back fails and changes nothing', async ()
     await assert.rejects(replaceProfile(first, file));
     assert.deepEqual(new Map(disk.items), before);
   }
-  await assert.rejects(saveSets(first, [big]), 'an ordinary save is checked too');
+});
+
+test('a save that could not be read back keeps what was stored', async (t) => {
+  slowStorage(t);
+  disk.readLimit = 2000;
+  const sets = [setWith('A', 'Ball')];
+  const tooBig = 'x'.repeat(3000);
+  const marks = [{ deck: 'asl', id: 'eat', times: [1] }];
+  const saveAllTooBig = async () => {
+    await assert.rejects(saveSets('sam', [...sets, setWith(tooBig, 'Cat')]));
+    await assert.rejects(saveSettings('sam', { shuffle: { [tooBig]: true } }));
+    await assert.rejects(savePractice('sam', [{ deck: 'asl', id: tooBig, times: [1] }]));
+  };
+  await saveAllTooBig();
+  assert.equal(disk.items.size, 0, 'a first save leaves nothing behind');
+
+  await saveSets('sam', sets);
+  await saveSettings('sam', { shuffle: { asl: true } });
+  await savePractice('sam', marks);
+  await saveAllTooBig();
+  assert.deepEqual(await loadSets('sam'), sets);
+  assert.deepEqual(await loadSettings('sam'), { shuffle: { asl: true } });
+  assert.deepEqual(await loadPractice('sam'), marks);
+});
+
+test('saves made in quick succession all work, and the last one counts', async (t) => {
+  slowStorage(t);
+  const versions = ['B', 'Ba', 'Bal', 'Ball'].map((word) => [setWith('A', word)]);
+  await Promise.all(versions.map((sets) => saveSets('sam', sets)));
+  assert.deepEqual(await loadSets('sam'), versions[3]);
+
+  disk.readLimit = 2000;
+  const failed = assert.rejects(saveSets('sam', [setWith('x'.repeat(3000), 'Ball')]));
+  const saved = saveSets('sam', versions[0]);
+  await Promise.all([failed, saved]);
+  assert.deepEqual(await loadSets('sam'), versions[0], 'undoing a failed save does not undo a later one');
+
+  const pending = saveSets('sam', versions[1]);
+  await Promise.all([pending, removeProfileData('sam')]);
+  assert.equal(disk.items.size, 0, 'a save still running does not bring back deleted data');
 });
 
 test('stored data that can’t be read is an error, not an empty profile', async () => {

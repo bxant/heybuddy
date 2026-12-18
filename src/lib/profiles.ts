@@ -18,7 +18,7 @@ import type { MySet } from '@/lib/types';
 
 /**
  * Learner profiles: who uses this device. Each has its own sets, cards, photos, settings and practice marks, stored under its
- * own keys (src/lib/storage.ts). Everything stays on the device.
+ * own keys (src/lib/storage.ts). The app itself never sends a profile anywhere.
  */
 export type Profile = { id: string; name: string; avatar: string };
 

@@ -5,8 +5,7 @@ const DECK_ICONS: Record<string, string> = {
   colors: '🎨',
   numbers: '🍒',
   math: '🍎',
-  'okay-behaviors': '🙏',
-  'not-okay-behaviors': '✋',
+  'picture-board': '🙏',
   asl: '🤟',
   'asl-alphabet': '🔤',
 };
@@ -27,7 +26,8 @@ export function setIcon(set: MySet): string {
         const emoji = found.item.card.pictures[0]?.emoji;
         if (emoji) return emoji;
       }
-      if (DECK_ICONS[c.deck]) return DECK_ICONS[c.deck];
+      const icon = DECK_ICONS[found?.deck ?? c.deck];
+      if (icon) return icon;
     }
   }
   return '⭐';

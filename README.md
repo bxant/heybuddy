@@ -8,7 +8,7 @@ caregivers, teachers and therapists who learn with them. It is free and open sou
 - **Letters, colors, numbers and math**, with big chalk letters and friendly pictures
 - **American Sign Language**: everyday signs shown in short clips, the ASL alphabet, and a talk board
   for making short phrases sign by sign
-- **Behavior cards** that pair a not-okay behavior with something okay to do instead
+- **A picture board** for asking: put picture cards on a strip, then show it large to the other person
 - **Your own sets**, made from your own words and photos mixed with any built-in card
 - **A profile for each learner**, with its own sets, photos and practice notes, that you can move to another device in a file
 - **Calm by design**: no timers, scores, ads or sound
@@ -87,7 +87,7 @@ picture (see [docs/REPLACING-IMAGES.md](docs/REPLACING-IMAGES.md)).
 
 - **Code and original documentation:** [MIT](LICENSE), copyright 2026 Bryant Flores.
 - **Pictures, clips and the font are not covered by the MIT license.** Each keeps its own license, and **some are for
-  non-commercial use only**: the ARASAAC behavior pictograms and most of the ASL clips (both CC BY-NC-SA 4.0).
+  non-commercial use only**: the ARASAAC pictograms on the picture board and most of the ASL clips (both CC BY-NC-SA 4.0).
 
 Read [ASSETS-LICENSE.md](ASSETS-LICENSE.md) for a summary by folder, and [CREDITS.md](CREDITS.md) for every source, before
 you reuse or sell anything.
@@ -97,7 +97,7 @@ you reuse or sell anything.
 **Learner view**
 
 - **Home screen**: the alphabet decks and Colors sit side by side under *Letters and colors*. Numbers and
-  Math sit under *Math*, followed by *Behavior* and *ASL* (signs, ABC and the talk board), and your own sets under *My sets*. Every section is a
+  Math sit under *Math*, followed by *Picture board* and *ASL* (signs, ABC and the talk board), and your own sets under *My sets*. Every section is a
   plain chalk heading over the same row of tiles, with nothing boxing it.
 - **Alphabet decks**: a huge chalk-style letter, each in its own bright color, on a chalkboard. Tap to flip
   to 1-3 pictures, each with its word underneath (each word appears once). Built-in themes: **Animals** and **Food**.
@@ -115,15 +115,10 @@ you reuse or sell anything.
   **Hard**. Easy adds two numbers from 1 to 4, or takes away from 5 or less, with the cards running from the
   smallest numbers up. Hard has results up to 10. Each deck has 10 different problems. There are no answer
   choices and no right/wrong feedback.
-- **Behavior decks**: **Okay behaviors** (green cards) and **Not-okay behaviors** (navy cards). The colors
-  are informational, not alarming: there is no red.
-  - Okay cards: the front is a picture, the back a short plain-language label (*Squeeze a pillow*). The coping
-    cards come first: squeeze a pillow, press hands together, ask for a break, take deep breaths. Everyday ones
-    follow (gentle hands, quiet voice, wait my turn, sit down, share...).
-  - Not-okay cards flip to the okay behavior to do instead. The navy front shows the not-okay behavior (hitting).
-    The back is a green card with its okay replacement (*Instead of hitting: Gentle hands*). Every not-okay card
-    has one: yelling → quiet voice, throwing things → ask for a break, and so on.
-  - No card shows or names self-injury, blood or an injury.
+- **Picture board**: for asking with pictures. Tap up to 4 picture cards (*I want*, *Water*) to put them on the strip, then
+  **Give**: the strip fills the screen for the other person to see. **Done** goes back to the board with an empty strip, and
+  **Undo** takes off the last card. There is one of each card, the most needed first (`src/data/picture-board.ts`). No card shows
+  or names self-injury, blood or an injury. Inspired by the picture-exchange approach; heyBuddy! is not affiliated with PECS.
 - **ASL deck** (American Sign Language): one deck of 56 everyday signs: needs, greetings, feelings, people, questions.
   The front shows a short clip of a signer. It repeats after a short rest. The back
   shows the English word, sometimes with a small picture. With the system's *reduce motion* setting on, the front
@@ -148,8 +143,8 @@ you reuse or sell anything.
   clip plays once, large, in order, with its word under it. **Undo** takes off the last sign, **Again** replays the phrase
   and **Done** starts a new one. The board has every sign of the ASL deck, the ones for asking first (`src/lib/phrase.ts`).
   A sign without a clip shows its drawings or its "coming soon" card. It plays sign by sign, so it does not show how ASL grammar or facial
-  expression would change a sentence. Inspired by the picture-exchange approach to communication.
-- **Replaceable pictures**: every behavior and ASL picture comes from its deck's media manifest
+  expression would change a sentence.
+- **Replaceable pictures**: every picture board and ASL picture comes from its deck's media manifest
   (`assets/cards/<deck>/manifest.ts`). Swapping in your own photos means adding a file, editing one line of
   the manifest, and adding who made them to the app's credits. A card can show a picture, 2-3 stills in order, an emoji or a short clip. See [docs/REPLACING-IMAGES.md](docs/REPLACING-IMAGES.md).
 - **Credits**: a button on the home screen shows the credit and license of each art source and the font. It also links
@@ -159,11 +154,11 @@ you reuse or sell anything.
   On a computer keyboard (web): **←** previous card, **→** next card, **Space** flips the card (and back). A **← Back** button on every screen goes to the
   previous screen.
 - **Look**: one borderless style everywhere (tokens in `src/constants/theme.ts`). Home tiles and every card
-  (letters, colors, numbers, math, behavior, ASL) are the same rounded board-green slab with a soft shadow and
+  (letters, colors, numbers, math, ASL) are the same rounded board-green slab with a soft shadow and
   no outline. A tile's deck color is carried only by its chalk title. Buttons are borderless rounded fills:
   quiet ones in a lighter green, and a toggle that is on (Shuffle on, a math level or mode) lights up
   in chalk, like the previous / next arrows.
-- **Shuffle**: every deck (letters, colors, numbers, math, behavior, ASL and your own sets) has a **🔀 Shuffle** toggle that
+- **Shuffle**: every deck (letters, colors, numbers, math, ASL and your own sets) has a **🔀 Shuffle** toggle that
   mixes up the card order. Turning it off goes back to the normal order. It is off by default and is
   remembered for each deck. In the ASL deck it also changes how each hand is chosen (see *A hand of signs at a time*, above).
 - **Calm by design**: no timers, no scores, no red X. Slow ~600 ms card flip. The flip becomes an instant swap
@@ -176,7 +171,7 @@ a learner, so there is no lock)
 
 - Create, rename and delete named sets. A new set starts empty, and one set can mix any kind of card:
   - **Cards from the app's decks:** ABC (each theme), Colors, Numbers, Math (every problem with an answer from 0 to
-    10), Okay and Not-okay behaviors, ASL signs and ASL ABC. Choose a deck or search every deck, tap a card to
+    10), ASL signs and ASL ABC. Choose a deck or search every deck, tap a card to
     preview it (tap the preview to flip it), then add the chosen cards or the whole deck. These cards look, flip
     and play exactly as in their own deck. The set stores only which card it is, so it can be removed but not
     edited.
@@ -186,7 +181,9 @@ a learner, so there is no lock)
     meaning under it.
 - One list shows every card in the set with a small picture. Move cards up and down, edit your own cards, and
   remove any card.
-- A built-in card the app no longer has is marked in the editor and skipped when playing. A card whose picture this
+- A built-in card the app no longer has is marked in the editor and skipped when playing. That includes most cards of the
+  earlier behavior decks. Four of them (break, squeeze pillow, deep breaths, press hands) are now on the picture board and still
+  play in sets that have them. A card whose picture this
   edition leaves out is marked too, and plays with its "coming soon" placeholder.
 - Sets made before sets could be mixed (letters, colors or words) still load and play as before, with every word,
   picture, photo and sign. Their letter and color cards can still be edited. They are saved in the new form under a new storage key; the old copy is left untouched.
@@ -240,17 +237,17 @@ the file is damaged or not a heyBuddy! file.
 ## Project layout
 
 ```
-src/app/            screens (Expo Router): home, deck/[id], numbers, math, cards/[deck] (behavior + ASL),
+src/app/            screens (Expo Router): home, deck/[id], numbers, math, cards/[deck] (ASL), board (picture board),
                     talk (ASL phrases), credits, profiles (learners, save and load progress), practice (cards noted as
                     needing practice), caregiver/ (sets list), caregiver/[id] (set editor)
 src/components/     card deck + flipper, built-in card faces (built-in-cards.tsx), set cards and editors, buttons, emoji/picture rendering, screen shell
-src/data/           built-in themes, colors, behavior + ASL card words, ASL letters, credit sources, generated emoji asset map
-src/lib/            pure logic (sets and the built-in card catalog, talk board phrases, hands of cards, numbers, math problems, credits, storage,
+src/data/           built-in themes, colors, picture board + ASL card words, ASL letters, credit sources, generated emoji asset map
+src/lib/            pure logic (sets and the built-in card catalog, picture board strips, talk board phrases, hands of cards, numbers, math problems, credits, storage,
                     profiles, practice notes, progress files, photo picking)
 src/state/          app state (current profile, sets, practice notes, shuffle and hand settings)
 assets/fonts/       Cabin Sketch (OFL), the chalk font
 assets/emoji/       bundled Twemoji SVGs (CC-BY 4.0)
-assets/cards/       behavior + ASL pictures and clips, one folder and media manifest per deck
+assets/cards/       picture board + ASL pictures and clips, one folder and media manifest per deck
 docs/               HELP-WANTED.md (what needs people), REPLACING-IMAGES.md (swapping in your own photos)
 scripts/            build-web.mjs + serve-web.mjs (standalone web copy), build-emoji.mjs (re-bundles emoji after
                     theme edits)

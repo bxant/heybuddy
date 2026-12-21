@@ -78,20 +78,17 @@ should never be recorded for the built-in decks. This is a practical checklist, 
 - [ ] **A Deaf or fluent ASL signer** to check every clip against its English word, the two intended signs above and the
       26 alphabet drawings. Is the sign right, clear and common? Which regional signs should we mention?
       Please try the talk board too: it plays signs one by one, without ASL grammar or facial expression across the phrase.
-- [ ] **Autistic people** to review the whole app: wording, pictures, motion and colors. The *Not-okay behaviors* deck
-      needs this most. Is it respectful? Should it change, or go?
+- [ ] **Autistic people** to review the whole app: wording, pictures, motion and colors.
 - [ ] **Nonspeaking people, including AAC users,** to say what is useful, what is missing and what feels childish or wrong.
+      The picture board needs this most: are its cards the right ones, and in the right order?
       Reviewers can answer in any way that works for them, with support if they want it.
 - [ ] **People who use screen readers, switches or other access tools** to try the app on real devices.
 
 Please pay reviewers when you can. Reviews can be shared as an issue, without any learner information.
 
-## 4. One more picture
+## 4. Open pictures
 
-- [ ] **Biting** (biting others), in the *Not-okay behaviors* deck, also shows **Photo coming soon**. It needs an openly
-      licensed *drawing* that clearly shows biting another person, with no mark on the skin, no blood and nothing that looks
-      like biting oneself. This one doesn't need a photo of a person.
-- [ ] Openly licensed drawings to replace the 15 non-commercial ARASAAC pictograms, listed in [CREDITS.md](../CREDITS.md).
+- [ ] Openly licensed drawings to replace the 4 non-commercial ARASAAC pictograms, listed in [CREDITS.md](../CREDITS.md).
 
 ## 5. Jobs for the maintainer
 

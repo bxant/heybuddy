@@ -1,12 +1,12 @@
 import { ASL_SIGNS } from '@/data/asl';
 import { ASL_LETTERS } from '@/data/asl-alphabet';
-import { NOT_OKAY_BEHAVIORS, OKAY_BEHAVIORS, okayBehavior } from '@/data/behavior';
+import { BOARD_WORDS } from '@/data/picture-board';
 
-/** Built-in picture decks: a picture (or sign) on the front, its word on the back. */
-export const PICTURE_DECK_IDS = ['okay-behaviors', 'not-okay-behaviors', 'asl', 'asl-alphabet'] as const;
+/** Built-in cards whose pictures come from a media manifest: the picture board and the ASL decks. */
+export const PICTURE_DECK_IDS = ['picture-board', 'asl', 'asl-alphabet'] as const;
 export type PictureDeckId = (typeof PICTURE_DECK_IDS)[number];
 
-export type PictureDeckKind = 'okay' | 'not-okay' | 'asl' | 'asl-letter';
+export type PictureDeckKind = 'board' | 'asl' | 'asl-letter';
 
 export type PictureCard = {
   id: string;
@@ -14,8 +14,6 @@ export type PictureCard = {
   label: string;
   /** Optional small emoji picture under the label on the back. */
   emoji?: string;
-  /** Not-okay behaviors: the okay behavior to do instead, shown on the (green) back. */
-  instead?: { id: string; label: string };
 };
 
 export type PictureDeck = {
@@ -26,20 +24,11 @@ export type PictureDeck = {
 };
 
 export const PICTURE_DECKS: Record<PictureDeckId, PictureDeck> = {
-  'okay-behaviors': {
-    id: 'okay-behaviors',
-    title: 'Okay behaviors',
-    kind: 'okay',
-    cards: OKAY_BEHAVIORS.map((c) => ({ id: c.id, label: c.label })),
-  },
-  'not-okay-behaviors': {
-    id: 'not-okay-behaviors',
-    title: 'Not-okay behaviors',
-    kind: 'not-okay',
-    cards: NOT_OKAY_BEHAVIORS.map((c) => {
-      const instead = okayBehavior(c.insteadId);
-      return { id: c.id, label: c.label, instead: { id: instead.id, label: instead.label } };
-    }),
+  'picture-board': {
+    id: 'picture-board',
+    title: 'Picture board',
+    kind: 'board',
+    cards: BOARD_WORDS,
   },
   asl: {
     id: 'asl',
@@ -55,14 +44,7 @@ export const PICTURE_DECKS: Record<PictureDeckId, PictureDeck> = {
   },
 };
 
-export function isPictureDeckId(id: string): id is PictureDeckId {
-  return (PICTURE_DECK_IDS as readonly string[]).includes(id);
-}
-
-/**
- * What the back says, for screen readers: the label. A not-okay card flips to its okay replacement, so its back names both:
- * "Instead of hitting: gentle hands."
- */
-export function pictureBackText(card: PictureCard): string {
-  return card.instead ? `Instead of ${card.label.toLowerCase()}: ${card.instead.label.toLowerCase()}.` : card.label;
+/** The decks that open as flashcards, a sign on the front and its word on the back. The picture board has its own screen. */
+export function isFlashcardDeckId(id: string): id is PictureDeckId {
+  return id !== 'picture-board' && (PICTURE_DECK_IDS as readonly string[]).includes(id);
 }

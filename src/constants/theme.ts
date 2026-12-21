@@ -17,15 +17,6 @@ export const UI = {
   danger: '#B85C38',
 } as const;
 
-/**
- * Behavior card colors. Informational, not alarming: okay cards are green, not-okay cards are navy (never
- * red). `card` fills the card front; `chalk` is the readable tint for text and borders on the chalkboard.
- */
-export const BEHAVIOR = {
-  okay: { card: '#2E7D32', chalk: '#A5D6A7', ink: '#1B5E20' },
-  notOkay: { card: '#1C2C5B', chalk: '#9FB8F0', ink: '#1C2C5B' },
-} as const;
-
 /** Bright chalk colors, one per letter (cycled). All pass WCAG AA on UI.board. */
 export const LETTER_COLORS = [
   '#FF8A80', // coral

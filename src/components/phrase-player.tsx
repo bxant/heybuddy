@@ -79,7 +79,7 @@ export function PhrasePlayer({ phrase, onDone }: { phrase: Sign[]; onDone: () =>
   );
 }
 
-function ClipOnce({ src, poster, width, height, onEnd }: Size & { src: MediaAsset; poster: MediaAsset; onEnd: () => void }) {
+export function ClipOnce({ src, poster, width, height, onEnd }: Size & { src: MediaAsset; poster: MediaAsset; onEnd: () => void }) {
   const [failed, setFailed] = useState(false);
   const player = useVideoPlayer(src, (p) => {
     p.muted = true;

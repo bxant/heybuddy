@@ -1,6 +1,6 @@
 import { ASL_SIGNS } from '@/data/asl';
 import { ASL_LETTERS } from '@/data/asl-alphabet';
-import { REQUEST_CARDS } from '@/data/picture-cards';
+import { I_WANT, REQUEST_CARDS } from '@/data/picture-cards';
 
 /** Built-in picture decks: a picture (or sign) on the front, its word on the back. */
 export const PICTURE_DECK_IDS = ['picture-cards', 'asl', 'asl-alphabet'] as const;
@@ -23,6 +23,8 @@ export type PictureDeck = {
   title: string;
   kind: PictureDeckKind;
   cards: PictureCard[];
+  /** Cards whose pictures are in the deck's manifest but that are not in the deck. */
+  notInDeck?: PictureCard[];
 };
 
 export const PICTURE_DECKS: Record<PictureDeckId, PictureDeck> = {
@@ -31,6 +33,7 @@ export const PICTURE_DECKS: Record<PictureDeckId, PictureDeck> = {
     title: 'Picture cards',
     kind: 'request',
     cards: REQUEST_CARDS,
+    notInDeck: [I_WANT],
   },
   asl: {
     id: 'asl',

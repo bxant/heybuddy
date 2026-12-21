@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 import { clearSavedFiles } from '@/lib/backup-file';
+import { ASK_STEPS, type AskStep } from '@/lib/exchange';
 import { builtInSets } from '@/lib/sets';
 import { clearMark, tapMark, type CardRef, type PracticeMark } from '@/lib/practice';
 import {
@@ -44,6 +45,9 @@ type AppState = {
   /** Whether a deck plays in shuffled order (remembered per deck). */
   isShuffled: (deckId: string) => boolean;
   setShuffled: (deckId: string, on: boolean) => void;
+  /** The step the Ask screen is on (remembered). */
+  askStep: AskStep;
+  setAskStep: (step: AskStep) => void;
   builtIn: CardSet[];
   customSets: MySet[];
   /** A built-in letter or color set. */
@@ -147,6 +151,9 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     },
     [updateSettings],
   );
+
+  const askStep = settings.askStep ?? ASK_STEPS[0];
+  const setAskStep = useCallback((step: AskStep) => updateSettings((s) => ({ ...s, askStep: step })), [updateSettings]);
 
   const getBuiltIn = useCallback((id: string) => BUILT_IN.find((s) => s.id === id), []);
   const getMySet = useCallback((id: string) => customSets.find((s) => s.id === id), [customSets]);
@@ -264,6 +271,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       profileActions,
       isShuffled,
       setShuffled,
+      askStep,
+      setAskStep,
       builtIn: BUILT_IN,
       customSets,
       getBuiltIn,
@@ -277,7 +286,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       readFailed,
       retrySave,
     }),
-    [ready, profiles, profile, profileActions, isShuffled, setShuffled, customSets, getBuiltIn, getMySet, upsertSet, deleteSet, practice, tapPractice, clearPractice, saveFailed, readFailed, retrySave],
+    [ready, profiles, profile, profileActions, isShuffled, setShuffled, askStep, setAskStep, customSets, getBuiltIn, getMySet, upsertSet, deleteSet, practice, tapPractice, clearPractice, saveFailed, readFailed, retrySave],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

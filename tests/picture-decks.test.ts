@@ -61,7 +61,7 @@ test('a card missing from its manifest falls back to the placeholder', () => {
 test('each deck manifest loads and has one entry per card', () => {
   const manifests = loadManifests('personal');
   for (const id of PICTURE_DECK_IDS) {
-    assert.deepEqual(Object.keys(manifests[id]).sort(), PICTURE_DECKS[id].cards.map((c) => c.id).sort(), `${id} manifest keys`);
+    assert.deepEqual(Object.keys(manifests[id]).sort(), [...PICTURE_DECKS[id].cards, ...(PICTURE_DECKS[id].notInDeck ?? [])].map((c) => c.id).sort(), `${id} manifest keys`);
   }
 });
 

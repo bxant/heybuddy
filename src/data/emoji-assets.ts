@@ -110,6 +110,7 @@ export const EMOJI_ASSETS: Record<string, number> = {
   "🛑": require('@/assets/emoji/1f6d1.svg'),
   "🟡": require('@/assets/emoji/1f7e1.svg'),
   "🤟": require('@/assets/emoji/1f91f.svg'),
+  "🤲": require('@/assets/emoji/1f932.svg'),
   "🥑": require('@/assets/emoji/1f951.svg'),
   "🥒": require('@/assets/emoji/1f952.svg'),
   "🥕": require('@/assets/emoji/1f955.svg'),

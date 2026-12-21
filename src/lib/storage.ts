@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import { ASK_STEPS, type AskStep } from '@/lib/exchange';
 import { loadMySets } from '@/lib/my-sets';
 import { sanitizeMarks, type PracticeMark } from '@/lib/practice';
 import type { MySet } from '@/lib/types';
@@ -28,6 +29,8 @@ const dataKeys = (profileId: string) => [
 export type Settings = {
   /** Shuffle on/off per deck id (missing = off). */
   shuffle: Record<string, boolean>;
+  /** The step the Ask screen is on (missing = the first). */
+  askStep?: AskStep;
 };
 export const DEFAULT_SETTINGS: Settings = { shuffle: {} };
 
@@ -71,11 +74,11 @@ export async function saveSets(profileId: string, sets: MySet[]): Promise<void> 
 /** Defensive parse of saved settings. */
 export function sanitizeSettings(raw: unknown): Settings {
   const shuffle: Record<string, boolean> = {};
-  const saved = (raw as Partial<Settings> | null | undefined)?.shuffle;
+  const { shuffle: saved, askStep } = (raw as Partial<Settings> | null | undefined) ?? {};
   if (saved && typeof saved === 'object') {
     for (const [k, v] of Object.entries(saved)) if (v === true) shuffle[k] = true;
   }
-  return { shuffle };
+  return askStep && ASK_STEPS.includes(askStep) ? { shuffle, askStep } : { shuffle };
 }
 
 export async function loadSettings(profileId: string): Promise<Settings> {

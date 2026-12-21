@@ -5,7 +5,7 @@ a file and edit one line of the manifest. Art from a new source also needs that 
 
 | Deck | Folder (files + `manifest.ts`) | Card ids and words |
 | --- | --- | --- |
-| Picture cards | `assets/cards/picture-cards/` | `src/data/picture-cards.ts` (`REQUEST_CARDS`), with the sentence on the back |
+| Picture cards | `assets/cards/picture-cards/` | `src/data/picture-cards.ts` (`REQUEST_CARDS`), with the sentence on the back. The *Ask* screen uses the same cards, and `I_WANT` |
 | ASL | `assets/cards/asl/` | `src/data/asl.ts` (`ASL_STARTER`, the first five, then `ASL_ESSENTIALS`) |
 | ASL ABC | `assets/cards/asl-alphabet/` | `src/data/asl-alphabet.ts` (ids `a` to `z`) |
 

@@ -8,7 +8,7 @@ caregivers, teachers and therapists who learn with them. It is free and open sou
 - **Letters, colors, numbers and math**, with big chalk letters and friendly pictures
 - **American Sign Language**: everyday signs shown in short clips, the ASL alphabet, and a talk board
   for making short phrases sign by sign
-- **Picture cards** for asking: a picture, its word and a short sentence that explains it
+- **Picture cards** for asking: flashcards that explain each picture, and an *Ask* screen for giving one to someone
 - **Your own sets**, made from your own words and photos mixed with any built-in card
 - **A profile for each learner**, with its own sets, photos and practice notes, that you can move to another device in a file
 - **Calm by design**: no timers, scores, ads or sound
@@ -87,7 +87,7 @@ picture (see [docs/REPLACING-IMAGES.md](docs/REPLACING-IMAGES.md)).
 
 - **Code and original documentation:** [MIT](LICENSE), copyright 2026 Bryant Flores.
 - **Pictures, clips and the font are not covered by the MIT license.** Each keeps its own license, and **some are for
-  non-commercial use only**: the ARASAAC pictograms in the *Picture cards* deck and most of the ASL clips (both CC BY-NC-SA 4.0).
+  non-commercial use only**: the ARASAAC pictograms on the picture cards and most of the ASL clips (both CC BY-NC-SA 4.0).
 
 Read [ASSETS-LICENSE.md](ASSETS-LICENSE.md) for a summary by folder, and [CREDITS.md](CREDITS.md) for every source, before
 you reuse or sell anything.
@@ -97,7 +97,7 @@ you reuse or sell anything.
 **Learner view**
 
 - **Home screen**: the alphabet decks and Colors sit side by side under *Letters and colors*. Numbers and
-  Math sit under *Math*, followed by *Picture cards* and *ASL* (signs, ABC and the talk board), and your own sets under *My sets*. Every section is a
+  Math sit under *Math*, followed by *Picture cards* (the flashcards and *Ask*) and *ASL* (signs, ABC and the talk board), and your own sets under *My sets*. Every section is a
   plain chalk heading over the same row of tiles, with nothing boxing it.
 - **Alphabet decks**: a huge chalk-style letter, each in its own bright color, on a chalkboard. Tap to flip
   to 1-3 pictures, each with its word underneath (each word appears once). Built-in themes: **Animals** and **Food**.
@@ -117,8 +117,12 @@ you reuse or sell anything.
   choices and no right/wrong feedback.
 - **Picture cards**: a deck of things to ask for (*Bathroom*, *Help*, *Eat*, *Break*), the most needed first. Show the picture,
   tap to flip, read the word, and explain it with the short sentence under it (*I need to stop and rest.*). Edit the words and
-  sentences in `src/data/picture-cards.ts`. No card shows or names self-injury, blood or an injury. Inspired by the
-  picture-exchange approach; heyBuddy! is not affiliated with PECS.
+  sentences in `src/data/picture-cards.ts`. No card shows or names self-injury, blood or an injury.
+- **Ask**: the learner gives a picture to another person to ask for something, and that person gives them the item. It uses
+  the same pictures, in three steps an adult picks (the app remembers which): **One card** (the adult chooses a picture with
+  the arrows, the learner taps it to give it), **Choose** (tap the picture they want) and **Sentence** (put *I want* and a
+  picture on a strip, up to 4 cards, then **Give**). What is given fills the screen for the other person, and **Done** goes
+  back. Inspired by the picture-exchange approach; heyBuddy! is not affiliated with PECS.
 - **ASL deck** (American Sign Language): one deck of 56 everyday signs: needs, greetings, feelings, people, questions.
   The front shows a short clip of a signer. It repeats after a short rest. The back
   shows the English word, sometimes with a small picture. With the system's *reduce motion* setting on, the front
@@ -184,7 +188,7 @@ a learner, so there is no lock)
 
 - Each learner on the device has a profile: a nickname and a picture chosen from the app's own (no photo of the learner is
   needed). Add, switch, edit and delete profiles there. Deleting asks first.
-- Each profile has its own sets, cards, photos, shuffle settings and practice notes (below). The app never scores a learner.
+- Each profile has its own sets, cards, photos, shuffle settings, *Ask* step and practice notes (below). The app never scores a learner.
 - Sets made before the app had profiles become the first profile, *Learner 1*, by themselves. They stay where they were
   stored.
 
@@ -226,14 +230,14 @@ the file is damaged or not a heyBuddy! file.
 ## Project layout
 
 ```
-src/app/            screens (Expo Router): home, deck/[id], numbers, math, cards/[deck] (picture cards + ASL),
+src/app/            screens (Expo Router): home, deck/[id], numbers, math, cards/[deck] (picture cards + ASL), ask (picture exchange),
                     talk (ASL phrases), credits, profiles (learners, save and load progress), practice (cards noted as
                     needing practice), caregiver/ (sets list), caregiver/[id] (set editor)
 src/components/     card deck + flipper, built-in card faces (built-in-cards.tsx), set cards and editors, buttons, emoji/picture rendering, screen shell
 src/data/           built-in themes, colors, picture card + ASL card words, ASL letters, credit sources, generated emoji asset map
-src/lib/            pure logic (sets and the built-in card catalog, talk board phrases, numbers, math problems, credits, storage,
+src/lib/            pure logic (sets and the built-in card catalog, picture exchange, talk board phrases, numbers, math problems, credits, storage,
                     profiles, practice notes, progress files, photo picking)
-src/state/          app state (current profile, sets, practice notes, shuffle setting)
+src/state/          app state (current profile, sets, practice notes, shuffle and Ask settings)
 assets/fonts/       Cabin Sketch (OFL), the chalk font
 assets/emoji/       bundled Twemoji SVGs (CC-BY 4.0)
 assets/cards/       picture card + ASL pictures and clips, one folder and media manifest per deck

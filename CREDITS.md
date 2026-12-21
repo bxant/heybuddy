@@ -26,7 +26,7 @@ All artwork and fonts are bundled with the app, so it works offline.
 
 Emoji not found in the bundle fall back to the device's own emoji font.
 
-The Picture cards deck also uses these Twemoji pictures (CC-BY 4.0, as above). All of them are safe for commercial use:
+The picture cards also use these Twemoji pictures (CC-BY 4.0, as above). All of them are safe for commercial use:
 🛑 Stop, 🧸 Toy, 🙏 Press hands together.
 
 ## Picture cards: ARASAAC pictograms (NON-COMMERCIAL)
@@ -47,6 +47,7 @@ under Creative Commons License BY-NC-SA.*
 
 | File | Card | ARASAAC pictogram | License |
 | --- | --- | --- | --- |
+| `assets/cards/picture-cards/i-want.png` | I want | [36518 want](https://arasaac.org/pictograms/en/36518) | CC BY-NC-SA 4.0 (NC) |
 | `assets/cards/picture-cards/bathroom.png` | Bathroom | [2430 toilet](https://arasaac.org/pictograms/en/2430) | CC BY-NC-SA 4.0 (NC) |
 | `assets/cards/picture-cards/help.png` | Help | [7171 I need help](https://arasaac.org/pictograms/en/7171) | CC BY-NC-SA 4.0 (NC) |
 | `assets/cards/picture-cards/eat.png` | Eat | [6456 eat](https://arasaac.org/pictograms/en/6456) | CC BY-NC-SA 4.0 (NC) |

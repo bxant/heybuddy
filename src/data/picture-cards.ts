@@ -1,6 +1,6 @@
 /**
  * Picture cards: things a learner may want to ask for. The front is the picture; the back is the word, and a sentence
- * that explains it.
+ * that explains it. The Ask screen (src/app/ask.tsx) uses the same cards to ask with.
  *
  * Words, sentences and order live here; each card's picture comes from the media manifest
  * (assets/cards/picture-cards/manifest.ts). Cards never show or name self-injury, blood or an injury.
@@ -16,6 +16,9 @@ export type RequestCard = {
   /** One short, plain sentence under the word (about 3 to 8 words), as the learner would say it. */
   sentence: string;
 };
+
+/** Starts a sentence on the Ask screen. It is not a flashcard: on its own it asks for nothing. */
+export const I_WANT = { id: 'i-want', label: 'I want' };
 
 /** The most needed first. */
 export const REQUEST_CARDS: RequestCard[] = [

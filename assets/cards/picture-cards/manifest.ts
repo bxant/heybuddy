@@ -1,4 +1,4 @@
-// Media manifest for the "Picture cards" deck: one entry per card id (see src/data/picture-cards.ts).
+// Media manifest for the "Picture cards" deck and the Ask screen: one entry per card id (see src/data/picture-cards.ts).
 // To swap a picture: drop the file in this folder, point the entry at it, set `credit` and `commercial`, and update CREDITS.md.
 // Never use a picture that shows self-injury, blood or an injury. See docs/REPLACING-IMAGES.md.
 // commercial: false = left out of the open-art edition: ARASAAC pictograms are licensed for non-commercial use only.
@@ -6,6 +6,8 @@ import { arasaac } from '@/data/credit-sources';
 import type { MediaManifest } from '@/lib/card-media';
 
 const manifest: MediaManifest = {
+  // Only on the Ask screen, not in the deck.
+  'i-want': { type: 'image', src: require('./i-want.png'), credit: arasaac(36518, 'want'), commercial: false },
   bathroom: { type: 'image', src: require('./bathroom.png'), credit: arasaac(2430, 'toilet'), commercial: false },
   help: { type: 'image', src: require('./help.png'), credit: arasaac(7171, 'I need help'), commercial: false },
   eat: { type: 'image', src: require('./eat.png'), credit: arasaac(6456, 'eat'), commercial: false },

@@ -141,10 +141,19 @@ export default function Home() {
           width={tileW}
           icon="🙋"
           title="Pictures"
-          subtitle="Ask for something"
+          subtitle="Flashcards"
           color={letterColor(4)}
-          a11y="Picture cards: things to ask for"
+          a11y="Picture cards: flashcards of things to ask for"
           onPress={() => router.push('/cards/picture-cards')}
+        />
+        <Tile
+          width={tileW}
+          icon="🤲"
+          title="Ask"
+          subtitle="Give a picture"
+          color={letterColor(9)}
+          a11y="Ask: give a picture to ask for something"
+          onPress={() => router.push('/ask')}
         />
       </Section>
 

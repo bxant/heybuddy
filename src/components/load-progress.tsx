@@ -5,7 +5,7 @@ import { BigButton } from '@/components/big-button';
 import { Emoji } from '@/components/emoji';
 import { UI } from '@/constants/theme';
 import type { Backup } from '@/lib/backup';
-import { PRACTICE_SET_ID } from '@/lib/practice';
+import { PRACTICE_SET_ID, practiceGroups } from '@/lib/practice';
 import type { Profile, ProfileContent } from '@/lib/profiles';
 
 const plural = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`;
@@ -28,6 +28,7 @@ export function LoadProgress({ backup, profiles, onRestore, onClose }: {
   // The practice set only points to cards that are counted elsewhere.
   const sets = p.sets.filter((s) => s.id !== PRACTICE_SET_ID);
   const cards = sets.reduce((n, s) => n + s.cards.length, 0);
+  const noted = practiceGroups(p.practice, p.sets).reduce((n, g) => n + g.cards.length, 0);
   const target = replacing?.target;
 
   const restore = async (into?: Profile) => {
@@ -49,7 +50,7 @@ export function LoadProgress({ backup, profiles, onRestore, onClose }: {
             <Text style={styles.name}>{p.name}</Text>
             <Text style={styles.label}>
               {plural(sets.length, 'set')}, {plural(cards, 'card')}
-              {p.practice.length > 0 ? `, ${plural(p.practice.length, 'card')} noted for practice` : ''}
+              {noted > 0 ? `, ${plural(noted, 'card')} noted for practice` : ''}
             </Text>
           </View>
         </View>

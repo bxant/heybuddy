@@ -80,7 +80,7 @@ should never be recorded for the built-in decks. This is a practical checklist, 
       Please try the talk board too: it plays signs one by one, without ASL grammar or facial expression across the phrase.
 - [ ] **Autistic people** to review the whole app: wording, pictures, motion and colors.
 - [ ] **Nonspeaking people, including AAC users,** to say what is useful, what is missing and what feels childish or wrong.
-      The picture board needs this most: are its cards the right ones, and in the right order?
+      The *Picture cards* deck needs this most: are the cards, their order and their sentences right?
       Reviewers can answer in any way that works for them, with support if they want it.
 - [ ] **People who use screen readers, switches or other access tools** to try the app on real devices.
 
@@ -88,7 +88,7 @@ Please pay reviewers when you can. Reviews can be shared as an issue, without an
 
 ## 4. Open pictures
 
-- [ ] Openly licensed drawings to replace the 4 non-commercial ARASAAC pictograms, listed in [CREDITS.md](../CREDITS.md).
+- [ ] Openly licensed drawings to replace the 10 non-commercial ARASAAC pictograms, listed in [CREDITS.md](../CREDITS.md).
 
 ## 5. Jobs for the maintainer
 

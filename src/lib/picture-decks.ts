@@ -1,12 +1,12 @@
 import { ASL_SIGNS } from '@/data/asl';
 import { ASL_LETTERS } from '@/data/asl-alphabet';
-import { BOARD_WORDS } from '@/data/picture-board';
+import { REQUEST_CARDS } from '@/data/picture-cards';
 
-/** Built-in cards whose pictures come from a media manifest: the picture board and the ASL decks. */
-export const PICTURE_DECK_IDS = ['picture-board', 'asl', 'asl-alphabet'] as const;
+/** Built-in picture decks: a picture (or sign) on the front, its word on the back. */
+export const PICTURE_DECK_IDS = ['picture-cards', 'asl', 'asl-alphabet'] as const;
 export type PictureDeckId = (typeof PICTURE_DECK_IDS)[number];
 
-export type PictureDeckKind = 'board' | 'asl' | 'asl-letter';
+export type PictureDeckKind = 'request' | 'asl' | 'asl-letter';
 
 export type PictureCard = {
   id: string;
@@ -14,6 +14,8 @@ export type PictureCard = {
   label: string;
   /** Optional small emoji picture under the label on the back. */
   emoji?: string;
+  /** Optional short sentence under the word on the back. */
+  sentence?: string;
 };
 
 export type PictureDeck = {
@@ -24,11 +26,11 @@ export type PictureDeck = {
 };
 
 export const PICTURE_DECKS: Record<PictureDeckId, PictureDeck> = {
-  'picture-board': {
-    id: 'picture-board',
-    title: 'Picture board',
-    kind: 'board',
-    cards: BOARD_WORDS,
+  'picture-cards': {
+    id: 'picture-cards',
+    title: 'Picture cards',
+    kind: 'request',
+    cards: REQUEST_CARDS,
   },
   asl: {
     id: 'asl',
@@ -44,7 +46,11 @@ export const PICTURE_DECKS: Record<PictureDeckId, PictureDeck> = {
   },
 };
 
-/** The decks that open as flashcards, a sign on the front and its word on the back. The picture board has its own screen. */
-export function isFlashcardDeckId(id: string): id is PictureDeckId {
-  return id !== 'picture-board' && (PICTURE_DECK_IDS as readonly string[]).includes(id);
+export function isPictureDeckId(id: string): id is PictureDeckId {
+  return (PICTURE_DECK_IDS as readonly string[]).includes(id);
+}
+
+/** What the back says, for screen readers: the word, and the sentence that explains it when the card has one. */
+export function pictureBackText(card: PictureCard): string {
+  return card.sentence ? `${card.label}. ${card.sentence}` : `${card.label}.`;
 }

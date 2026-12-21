@@ -97,7 +97,7 @@ export const CREDIT_SOURCES: Record<CreditSourceId, CreditSource> = {
   },
   arasaac: {
     title: 'ARASAAC pictograms',
-    use: 'Pictures on the picture board. For non-commercial use only.',
+    use: 'Pictures in the Picture cards deck. For non-commercial use only.',
     license: CC_BY_NC_SA,
     attribution:
       'The pictographic symbols used are the property of the Government of Aragón and have been created by Sergio Palao for ARASAAC (https://arasaac.org), that distributes them under Creative Commons License BY-NC-SA.',

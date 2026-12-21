@@ -1,11 +1,11 @@
-# Replacing picture board and ASL pictures
+# Replacing picture card and ASL pictures
 
-Every picture on a picture board or ASL card comes from its deck's **media manifest**. To swap a picture, you add
+Every picture on a Picture cards or ASL card comes from its deck's **media manifest**. To swap a picture, you add
 a file and edit one line of the manifest. Art from a new source also needs that source added to the app's credits (step 3).
 
 | Deck | Folder (files + `manifest.ts`) | Card ids and words |
 | --- | --- | --- |
-| Picture board | `assets/cards/picture-board/` | `src/data/picture-board.ts` (`BOARD_WORDS`) |
+| Picture cards | `assets/cards/picture-cards/` | `src/data/picture-cards.ts` (`REQUEST_CARDS`), with the sentence on the back |
 | ASL | `assets/cards/asl/` | `src/data/asl.ts` (`ASL_STARTER`, the first five, then `ASL_ESSENTIALS`) |
 | ASL ABC | `assets/cards/asl-alphabet/` | `src/data/asl-alphabet.ts` (ids `a` to `z`) |
 
@@ -49,9 +49,9 @@ a file and edit one line of the manifest. Art from a new source also needs that 
 - **Photos (signs, real people):** JPG, portrait, about **3:4** (for example 600 x 800 px), under ~150 KB.
   Use a plain, calm, uncluttered background. Show the signer from about the waist up with the whole face and both
   hands in the frame. Use even light and no text on clothing.
-- **Pictures and drawings (picture board):** PNG or SVG, square, about **500 x 500 px**, on a white or
-  transparent background. Picture board cards are white.
-- **ASL letters:** PNG or SVG on a white or transparent background. They sit on a white rounded plate. J and Z must
+- **Pictures and drawings (Picture cards):** PNG or SVG, square, about **500 x 500 px**, on a white or
+  transparent background. They sit on a white rounded plate.
+- **ASL letters:** PNG or SVG on a white or transparent background. They sit on the same white plate. J and Z must
   show the movement.
 - **Sequences:** 2-3 stills of the same size, framed the same way, taken from the same spot.
 - **Never** use a picture that shows self-injury, blood or an injury.

@@ -136,15 +136,15 @@ export default function Home() {
         />
       </Section>
 
-      <Section title="Picture board">
+      <Section title="Picture cards">
         <Tile
           width={tileW}
-          icon="🤲"
+          icon="🙋"
           title="Pictures"
           subtitle="Ask for something"
           color={letterColor(4)}
-          a11y="Picture board: ask for something with picture cards"
-          onPress={() => router.push('/board')}
+          a11y="Picture cards: things to ask for"
+          onPress={() => router.push('/cards/picture-cards')}
         />
       </Section>
 

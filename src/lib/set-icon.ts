@@ -5,7 +5,7 @@ const DECK_ICONS: Record<string, string> = {
   colors: '🎨',
   numbers: '🍒',
   math: '🍎',
-  'picture-board': '🙏',
+  'picture-cards': '🙋',
   asl: '🤟',
   'asl-alphabet': '🔤',
 };

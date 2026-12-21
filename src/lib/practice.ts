@@ -1,4 +1,4 @@
-import { ALL_DECKS, catalogCard } from '@/lib/catalog';
+import { CATALOG, catalogCard, currentDeck } from '@/lib/catalog';
 import type { MySet, SetCard } from '@/lib/types';
 
 /**
@@ -22,7 +22,8 @@ export function refOf(card: SetCard): CardRef {
   return card.type === 'deck' ? { deck: card.deck, id: card.id } : { deck: OWN, id: card.key };
 }
 
-const same = (a: CardRef, b: CardRef) => a.deck === b.deck && a.id === b.id;
+/** A card saved under its deck's earlier name is the same card. */
+const same = (a: CardRef, b: CardRef) => currentDeck(a.deck) === currentDeck(b.deck) && a.id === b.id;
 const last = (mark: PracticeMark) => mark.times[mark.times.length - 1];
 
 /** How long the card's newest mark can still be taken back (0 = it can't, or there is none). */
@@ -37,7 +38,7 @@ export function tapMark(marks: PracticeMark[], { deck, id }: CardRef, now: numbe
   const mark = marks.find((m) => same(m, { deck, id }));
   if (!mark) return [...marks, { deck, id, times: [now] }];
   const times = undoLeft(marks, mark, now) > 0 ? mark.times.slice(0, -1) : [...mark.times, now];
-  return marks.flatMap((m) => (m !== mark ? [m] : times.length > 0 ? [{ deck, id, times }] : []));
+  return marks.flatMap((m) => (m !== mark ? [m] : times.length > 0 ? [{ ...m, times }] : []));
 }
 
 /** Removes one card's marks. */
@@ -79,7 +80,7 @@ export function practiceGroups(marks: PracticeMark[], sets: MySet[]): PracticeGr
       .sort((a, b) => b.count - a.count || b.last - a.last),
   });
   return [
-    ...ALL_DECKS.map((deck) =>
+    ...CATALOG.map((deck) =>
       collect(deck.title, (m) =>
         catalogCard(m.deck, m.id)?.deck === deck.id ? { key: `${m.deck}/${m.id}`, type: 'deck', deck: m.deck, id: m.id } : undefined,
       ),

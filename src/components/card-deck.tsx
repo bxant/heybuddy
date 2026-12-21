@@ -7,10 +7,12 @@ import { ClipPlayback } from '@/components/clip-view';
 import { Emoji } from '@/components/emoji';
 import { ArrowButton, PlayClipButton } from '@/components/deck-controls';
 import { Flipper } from '@/components/flipper';
+import { PracticeFlag } from '@/components/practice-flag';
 import { Screen } from '@/components/screen';
 import { CHALK_FONT, UI } from '@/constants/theme';
 import { useReduceMotion } from '@/hooks/use-reduce-motion';
 import { deckKeyAction, isEditableTarget, isSpace } from '@/lib/deck-keys';
+import type { CardRef } from '@/lib/practice';
 import { cardOrder } from '@/lib/shuffle';
 import { useAppState } from '@/state/app-state';
 
@@ -37,6 +39,8 @@ type Props = {
   /** Stable id the shuffle on/off choice is remembered under. */
   shuffleId: string;
   getCard: (index: number, width: number, height: number) => DeckCard;
+  /** Which card this is, for an adult's "needs practice" notes. */
+  cardRef: (index: number) => CardRef;
   /** Extra controls shown above the card (e.g. math mode). */
   toolbar?: ReactNode;
   /** Called by "Again" after the last card; defaults to restarting at card 1. */
@@ -44,7 +48,7 @@ type Props = {
 };
 
 /** Learner flashcard screen: one card at a time, tap to flip, big previous/next controls. */
-export function CardDeck({ title, count, deckId, shuffleId, getCard, toolbar, onAgain }: Props) {
+export function CardDeck({ title, count, deckId, shuffleId, getCard, cardRef, toolbar, onAgain }: Props) {
   const { isShuffled, setShuffled } = useAppState();
   const shuffled = isShuffled(shuffleId);
   // Bumped to deal a fresh random order (on shuffle-on and on Again).
@@ -65,7 +69,8 @@ export function CardDeck({ title, count, deckId, shuffleId, getCard, toolbar, on
   const available = (stageH ?? winH - 300 - (toolbar ? 90 : 0)) - (stageH ? NAV_SPACE : 0);
   const cardW = Math.min(winW - 40, 620);
   const cardH = Math.max(Math.min(available, cardW * 1.05, 620), 240);
-  const card = index < count ? getCard(order[index] ?? index, cardW, cardH) : undefined;
+  const position = order[index] ?? index;
+  const card = index < count ? getCard(position, cardW, cardH) : undefined;
 
   useEffect(() => {
     setIndex(0);
@@ -189,6 +194,7 @@ export function CardDeck({ title, count, deckId, shuffleId, getCard, toolbar, on
             {card.clipSide && reduceMotion && clipShowing ? (
               <PlayClipButton style={styles.playClip} onPress={() => setClipRequests((n) => n + 1)} />
             ) : null}
+            <PracticeFlag card={cardRef(position)} />
           </View>
           <View style={styles.row}>
             <ArrowButton direction="previous" disabled={index === 0} onPress={() => go(-1)} />

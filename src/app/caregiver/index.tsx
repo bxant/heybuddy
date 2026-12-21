@@ -7,6 +7,7 @@ import { BigButton } from '@/components/big-button';
 import { Screen } from '@/components/screen';
 import { CHALK_FONT, TAP, UI } from '@/constants/theme';
 import { createMySet } from '@/lib/my-sets';
+import { PRACTICE_SET_ID, resolveSet } from '@/lib/practice';
 import { useAppState } from '@/state/app-state';
 
 export default function CaregiverHome() {
@@ -24,7 +25,12 @@ export default function CaregiverHome() {
   return (
     <Screen
       title="Make & edit sets"
-      actions={<BackButton />}>
+      actions={
+        <>
+          <BackButton />
+          <BigButton variant="quiet" label="Needs practice" accessibilityLabel="Cards that need practice" onPress={() => router.push('/practice')} />
+        </>
+      }>
       <View style={styles.panel}>
         <Text style={styles.h2} accessibilityRole="header">
           New set
@@ -46,7 +52,7 @@ export default function CaregiverHome() {
           My sets
         </Text>
         {customSets.length === 0 ? <Text style={styles.label}>No sets yet. Create one above.</Text> : null}
-        {customSets.map((s) => (
+        {customSets.map((set) => resolveSet(set, customSets)).map((s) => (
           <View key={s.id} style={styles.setRow}>
             <View style={styles.setInfo}>
               <Text style={styles.setName}>{s.name}</Text>
@@ -54,11 +60,13 @@ export default function CaregiverHome() {
                 {s.cards.length} {s.cards.length === 1 ? 'card' : 'cards'}
               </Text>
             </View>
-            <BigButton
-              label="✏️ Edit"
-              accessibilityLabel={`Edit ${s.name}`}
-              onPress={() => router.push(`/caregiver/${s.id}`)}
-            />
+            {s.id !== PRACTICE_SET_ID ? (
+              <BigButton
+                label="✏️ Edit"
+                accessibilityLabel={`Edit ${s.name}`}
+                onPress={() => router.push(`/caregiver/${s.id}`)}
+              />
+            ) : null}
             {confirmDelete === s.id ? (
               <>
                 <BigButton

@@ -11,6 +11,7 @@ This applies to issues, pull requests, commits, test data and screenshots. **Nev
 - a learner's name, initials, age, school, location, diagnosis, goals or progress
 - photos, videos or voice recordings of a learner
 - screenshots of personal sets (your own word sets, with their words and photos)
+- files made with **Save progress**
 
 Describe the problem in general terms, and take screenshots using only the built-in cards. If you post something private
 by mistake, follow [SECURITY.md](SECURITY.md).

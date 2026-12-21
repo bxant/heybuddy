@@ -4,6 +4,7 @@ import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { BigButton } from '@/components/big-button';
 import { mathCard } from '@/components/built-in-cards';
 import { CardDeck } from '@/components/card-deck';
+import { mathId } from '@/lib/catalog';
 import { makeDeck, type MathLevel, type MathMode } from '@/lib/math';
 
 const MODES: { id: MathMode; label: string; short: string; a11y: string }[] = [
@@ -33,6 +34,7 @@ export default function MathScreen() {
       deckId={`math-${deck.id}`}
       shuffleId="math"
       getCard={(i, w, h) => mathCard(deck.cards[i], i, w, h)}
+      cardRef={(i) => ({ deck: 'math', id: mathId(deck.cards[i]) })}
       onAgain={() => newDeck(mode, level)}
       toolbar={
         <View style={styles.modes}>

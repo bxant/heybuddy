@@ -6,6 +6,7 @@ import { Emoji } from '@/components/emoji';
 import { BigButton } from '@/components/big-button';
 import { Screen } from '@/components/screen';
 import { BEHAVIOR, CHALK_FONT, letterColor, SURFACE, UI } from '@/constants/theme';
+import { resolveSet } from '@/lib/practice';
 import { setIcon } from '@/lib/set-icon';
 import type { CardSet } from '@/lib/types';
 import { useAppState } from '@/state/app-state';
@@ -56,7 +57,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 export default function Home() {
-  const { builtIn, customSets } = useAppState();
+  const { builtIn, customSets, profile } = useAppState();
   const { width: winW } = useWindowDimensions();
   // Two tiles per row on phones, fixed-size tiles on wider screens.
   const tileW = winW < 480 ? Math.floor((winW - 40 - 16) / 2) : 200;
@@ -68,6 +69,12 @@ export default function Home() {
       title="heyBuddy!"
       actions={
         <>
+          <BigButton
+            variant="quiet"
+            label={`${profile.avatar} ${profile.name}`}
+            accessibilityLabel={`Profile: ${profile.name}. Change learner`}
+            onPress={() => router.push('/profiles')}
+          />
           <BigButton
             variant="quiet"
             label="✏️ Make & edit sets"
@@ -182,7 +189,7 @@ export default function Home() {
 
       {customSets.length > 0 ? (
         <Section title="My sets">
-          {customSets.map((s, i) => (
+          {customSets.map((set) => resolveSet(set, customSets)).map((s, i) => (
             <Tile
               width={tileW}
               key={s.id}

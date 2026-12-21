@@ -21,7 +21,7 @@ export type CatalogCard = { deck: string; id: string; label: string; item: Catal
 
 export type CatalogDeck = { id: string; title: string; cards: CatalogCard[] };
 
-const themeDeckId = (t: Theme) => (t.kind === 'colors' ? 'colors' : `abc-${t.id}`);
+export const themeDeckId = (t: Theme) => (t.kind === 'colors' ? 'colors' : `abc-${t.id}`);
 
 /** Every problem the math deck can deal: adding to 10 or less, and taking away from 10 or less. */
 export function mathProblems(): MathProblem[] {
@@ -42,7 +42,7 @@ function mathProblem(op: 'add' | 'subtract', a: number, b: number): MathProblem 
   return { op, a, b, answer: op === 'add' ? a + b : a - b, object };
 }
 
-const mathId = (p: MathProblem) => `${p.a}${p.op === 'add' ? '+' : '-'}${p.b}`;
+export const mathId = (p: MathProblem) => `${p.a}${p.op === 'add' ? '+' : '-'}${p.b}`;
 const mathLabel = (p: MathProblem) => `${p.a} ${p.op === 'add' ? '+' : '−'} ${p.b}`;
 
 function build(): CatalogDeck[] {

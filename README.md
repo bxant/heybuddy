@@ -10,8 +10,9 @@ caregivers, teachers and therapists who learn with them. It is free and open sou
   for making short phrases sign by sign
 - **Behavior cards** that pair a not-okay behavior with something okay to do instead
 - **Your own sets**, made from your own words and photos mixed with any built-in card
+- **A profile for each learner**, with its own sets, photos and practice notes, that you can move to another device in a file
 - **Calm by design**: no timers, scores, ads or sound
-- **Private**: no accounts and no analytics. Your sets and photos stay on your device
+- **Private**: no accounts and no analytics. Profiles, sets and photos stay on your device
 
 heyBuddy! was created by **Bryant Flores**. It runs in a web browser today, and the same code (Expo, React Native and
 TypeScript) can be built for iOS and Android.
@@ -182,15 +183,60 @@ a learner, so there is no lock)
   this device. If a change can't be saved, for example because the storage is full, a message says so.
 - Custom sets show up under **My sets** on the home screen.
 
+**Profiles** (the button with the learner's picture and nickname on the home screen)
+
+- Each learner on the device has a profile: a nickname and a picture chosen from the app's own (no photo of the learner is
+  needed). Add, switch, edit and delete profiles there. Deleting asks first.
+- Each profile has its own sets, cards, photos, shuffle settings and practice notes (below). The app never scores a learner.
+- Sets made before the app had profiles become the first profile, *Learner 1*, by themselves. They stay where they were
+  stored.
+
+**Needs practice** (for the teacher, therapist or caregiver)
+
+- Every card has a small, faint flag in its bottom corner. One tap notes, for the current profile, that this card is hard
+  right now. The flag fills in for a few seconds, and a second tap in that time undoes it. There is no sound, color or
+  message, so the learner doesn't see it as a mistake.
+- **Needs practice** (in *Make & edit sets*, and in *Profiles*) lists the noted cards by deck, the most noted first, with how
+  many times and when last. Clear one card or all of them.
+- **Practice all** or **Practice these** puts the cards in a set called *Practice* and starts it. The next time, the same set
+  gets the new cards. It only points to the cards, which stay in their own decks and sets, so it can't be edited, and
+  a card you delete from its set leaves *Practice* too.
+
+## Profiles stay on the device
+
+There is no cloud and no account. To move a profile to another device, you make a file yourself:
+
+1. On the old device, open **Profiles** and choose **Save progress** next to the learner. A browser
+   downloads the file; a phone or tablet opens its share sheet.
+2. Move the file to the other device in any way you trust.
+3. There, open **Profiles**, choose **Load progress** and pick the file. Add the learner as a new profile, or replace one
+   that is already there (the app asks first).
+
+Each file holds exactly one learner, so it never carries another learner's data. If the other device already has a
+profile with the same nickname, the loaded one becomes *Sam (2)*.
+
+**Moving to a new phone works the same way.** Use **Save progress** and **Load progress**. The Android app turns off
+Android's cloud backup, so profiles are not copied to a Google account. Some Android phones can still copy app data
+straight to a new phone during setup. Fully excluding profiles from that phone-to-phone transfer is planned with the mobile
+app work.
+
+The file is a backup too. It is one `.json` file with the nickname, sets, cards, photos, settings and practice
+notes inside. **It isn't
+encrypted**: anyone who has it can open it, so share it with care and delete copies you don't need. Changes made later are
+not in it, and devices don't stay in step with each other. The app checks a file before loading it, and changes nothing if
+the file is damaged or not a heyBuddy! file.
+
 ## Project layout
 
 ```
 src/app/            screens (Expo Router): home, deck/[id], numbers, math, cards/[deck] (behavior + ASL),
-                    talk (ASL phrases), credits, caregiver/ (sets list), caregiver/[id] (set editor)
+                    talk (ASL phrases), credits, profiles (learners, save and load progress), practice (cards noted as
+                    needing practice), caregiver/ (sets list), caregiver/[id] (set editor)
 src/components/     card deck + flipper, built-in card faces (built-in-cards.tsx), set cards and editors, buttons, emoji/picture rendering, screen shell
 src/data/           built-in themes, colors, behavior + ASL card words, ASL letters, credit sources, generated emoji asset map
-src/lib/            pure logic (sets and the built-in card catalog, talk board phrases, numbers, math problems, credits, storage, photo picking)
-src/state/          app state (sets, shuffle setting)
+src/lib/            pure logic (sets and the built-in card catalog, talk board phrases, numbers, math problems, credits, storage,
+                    profiles, practice notes, progress files, photo picking)
+src/state/          app state (current profile, sets, practice notes, shuffle setting)
 assets/fonts/       Cabin Sketch (OFL), the chalk font
 assets/emoji/       bundled Twemoji SVGs (CC-BY 4.0)
 assets/cards/       behavior + ASL pictures and clips, one folder and media manifest per deck
@@ -213,5 +259,5 @@ node scripts/build-emoji.mjs <that-folder>/package
 ## Notes
 
 - Photos picked in the set editor are shrunk and stored inside the set as image data. Browsers limit local
-  storage to about 5 MB, which is plenty for a few dozen photos but not hundreds.
+  storage to about 5 MB, which is plenty for a few dozen photos but not hundreds. All profiles share that space.
 - Out of scope for this version: any backend or sync, and accounts.

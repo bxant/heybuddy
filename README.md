@@ -1,5 +1,7 @@
 # heyBuddy!
 
+**Try it:** https://bxant.github.io/heybuddy/ (the full edition, in your browser; nothing to install)
+
 A calm, picture-first flashcard app made for **nonspeaking, autistic and neurodivergent learners**, and for the families,
 caregivers, teachers and therapists who learn with them. It is free and open source.
 
@@ -50,6 +52,13 @@ open it.
 
 **Always open it at `http://localhost:8090`.** The browser saves your own sets separately for each address, so
 sets made at another address, such as the dev server's `localhost:8081`, don't show up here.
+
+### The hosted copy
+
+Every push to `main` runs `.github/workflows/pages.yml`: it tests the app, builds the full edition and publishes it
+to https://bxant.github.io/heybuddy/ on GitHub Pages. Sets made there are saved in that browser only, like any other
+address. To build that copy yourself, set `HEYBUDDY_BASE_URL=/heybuddy` (read by `app.config.js`) before
+`npm run build:personal`; leave it unset for everything else.
 
 ## Editions
 

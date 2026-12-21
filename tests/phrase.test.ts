@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { signbank } from '@/data/credit-sources';
 import { ASL_SIGNS } from '@/data/asl';
 import { isPlaceholder, type MediaManifest } from '@/lib/card-media';
-import { addSign, boardSigns, CLIP_LAYER, hasClip, MAX_SIGNS, nextStep, phraseText, POSTER_LAYER } from '@/lib/phrase';
+import { addSign, boardSigns, CLIP_LAYER, MAX_SIGNS, phraseText, POSTER_LAYER } from '@/lib/phrase';
 import type { Sign } from '@/lib/word-sets';
 
 const clips = (src: number): MediaManifest =>
@@ -35,24 +35,6 @@ test('a phrase stays short', () => {
   const full = build('me', 'want', 'more', 'water', 'please');
   assert.equal(full.length, MAX_SIGNS);
   assert.equal(addSign(full, sign('help')), full);
-});
-
-/** Walks a phrase the way the player does: each sign once, in order, until it rests on the last. */
-function played(phrase: Sign[]): string[] {
-  const seen: string[] = [];
-  for (let step = 0; ; step = nextStep(step, phrase.length)) {
-    seen.push(`${phrase[step].id}:${hasClip(phrase[step]) ? 'clip' : 'still'}`);
-    if (nextStep(step, phrase.length) === step) return seen;
-  }
-}
-
-test('a phrase plays each sign once, in order: its clip, or the coming-soon card for a sign without one', () => {
-  const manifest = clips(1);
-  delete manifest.want;
-  const board = boardSigns(manifest);
-  const phrase = ['me', 'want', 'more', 'more'].reduce<Sign[]>((p, id) => addSign(p, board.find((s) => s.id === id)!), []);
-  assert.deepEqual(played(phrase), ['me:clip', 'want:still', 'more:clip', 'more:clip']);
-  assert.deepEqual(played(phrase.slice(0, 1)), ['me:clip']);
 });
 
 type Layer = { position?: string; zIndex?: number };

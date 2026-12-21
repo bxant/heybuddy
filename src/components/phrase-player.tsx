@@ -10,7 +10,7 @@ import { Screen } from '@/components/screen';
 import { SignStill } from '@/components/sign-still';
 import { CHALK_FONT, SURFACE_RADIUS, UI } from '@/constants/theme';
 import type { MediaAsset } from '@/lib/card-media';
-import { CLIP_LAYER, hasClip, nextStep, phraseText, POSTER_LAYER } from '@/lib/phrase';
+import { CLIP_LAYER, phraseText, POSTER_LAYER } from '@/lib/phrase';
 import type { Sign } from '@/lib/word-sets';
 
 /** A still moment before each sign, so one sign does not run into the next. */
@@ -31,7 +31,7 @@ export function PhrasePlayer({ phrase, onDone }: { phrase: Sign[]; onDone: () =>
   const [round, setRound] = useState(0);
   const [area, setArea] = useState<Size | null>(null);
   const sign = phrase[step];
-  const next = () => setStep((s) => nextStep(s, phrase.length));
+  const next = () => setStep((s) => Math.min(s + 1, phrase.length - 1));
 
   const height = area ? Math.min(area.height - WORD_H, (area.width * 3) / 4, 540) : 0;
   const box = { width: (height * 4) / 3, height };
@@ -42,7 +42,7 @@ export function PhrasePlayer({ phrase, onDone }: { phrase: Sign[]; onDone: () =>
       <View style={styles.stage} onLayout={(e) => setArea(e.nativeEvent.layout)}>
         {height > 0 ? (
           <>
-            {hasClip(sign) ? (
+            {sign.media.type === 'video' ? (
               <ClipOnce key={`${round}-${step}`} src={sign.media.src} poster={sign.media.poster} {...box} onEnd={next} />
             ) : (
               <StillOnce key={`${round}-${step}`} sign={sign} {...box} onEnd={next} />

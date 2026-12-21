@@ -1,17 +1,7 @@
 /** Talk board: ASL signs tapped one after another make a short phrase, which plays sign by sign. */
 import { ASL_SIGNS } from '@/data/asl';
-import { mediaFor, type CardMedia, type MediaManifest } from '@/lib/card-media';
+import { mediaFor, type MediaManifest } from '@/lib/card-media';
 import type { Sign } from '@/lib/word-sets';
-
-/** The player plays a sign's clip; a sign without one shows its usual card ("coming soon") for a moment. */
-export function hasClip(sign: Sign): sign is Sign & { media: Extract<CardMedia, { type: 'video' }> } {
-  return sign.media.type === 'video';
-}
-
-/** The step after a sign ends. The player stops on the last sign. */
-export function nextStep(step: number, length: number): number {
-  return Math.min(step + 1, length - 1);
-}
 
 /**
  * The player's clip box: the clip in front of its still, which shows while the clip loads.

@@ -1,4 +1,4 @@
-import { CATALOG, catalogCard } from '@/lib/catalog';
+import { ALL_DECKS, catalogCard } from '@/lib/catalog';
 import type { MySet, SetCard } from '@/lib/types';
 
 /**
@@ -79,9 +79,9 @@ export function practiceGroups(marks: PracticeMark[], sets: MySet[]): PracticeGr
       .sort((a, b) => b.count - a.count || b.last - a.last),
   });
   return [
-    ...CATALOG.map((deck) =>
+    ...ALL_DECKS.map((deck) =>
       collect(deck.title, (m) =>
-        m.deck === deck.id && catalogCard(m.deck, m.id) ? { key: `${m.deck}/${m.id}`, type: 'deck', deck: m.deck, id: m.id } : undefined,
+        catalogCard(m.deck, m.id)?.deck === deck.id ? { key: `${m.deck}/${m.id}`, type: 'deck', deck: m.deck, id: m.id } : undefined,
       ),
     ),
     ...sets.map((set) =>

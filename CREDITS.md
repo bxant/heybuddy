@@ -16,7 +16,7 @@ All artwork and fonts are bundled with the app, so it works offline.
 
 ## Pictures
 
-**Twemoji** graphics are used for the theme cards, the math objects, home screen and button icons, and some behavior and ASL pictures.
+**Twemoji** graphics are used for the theme cards, the math objects, home screen and button icons, and some picture board and ASL pictures.
 
 - Files: `assets/emoji/*.svg` (only the ones the app uses; regenerate with `scripts/build-emoji.mjs`)
 - Copyright Twitter, Inc and other contributors
@@ -26,12 +26,12 @@ All artwork and fonts are bundled with the app, so it works offline.
 
 Emoji not found in the bundle fall back to the device's own emoji font.
 
-The Behavior decks also use these Twemoji pictures (CC-BY 4.0, as above). All of them are safe for commercial use:
-🙏 Press hands together, 🙋 Ask for a break, 😮‍💨 Take deep breaths, 🫶 Gentle hands, 🤫 Quiet voice, 👂 Listen.
+The picture board also uses these Twemoji pictures (CC-BY 4.0, as above). All of them are safe for commercial use:
+🚻 Bathroom, 🍽️ Eat, 🥤 Drink, 💧 Water, 🙋 Break, 🛑 Stop, ➕ More, 🧸 Toy, 😮‍💨 Deep breaths, 🙏 Press hands.
 
-## Behavior pictures: ARASAAC pictograms (NON-COMMERCIAL)
+## Picture board: ARASAAC pictograms (NON-COMMERCIAL)
 
-> **⚠ Non-commercial license.** The behavior pictograms below are licensed **CC BY-NC-SA 4.0**. They may be
+> **⚠ Non-commercial license.** The pictograms below are licensed **CC BY-NC-SA 4.0**. They may be
 > used in this app only while it is **free and non-commercial**. The open-art edition leaves every file in
 > this section out (`commercial: false` in the deck's manifest). To fill those cards, replace the files (see
 > [docs/REPLACING-IMAGES.md](docs/REPLACING-IMAGES.md)) or get permission from ARASAAC.
@@ -47,24 +47,10 @@ under Creative Commons License BY-NC-SA.*
 
 | File | Card | ARASAAC pictogram | License |
 | --- | --- | --- | --- |
-| `assets/cards/okay-behaviors/squeeze-pillow.png` | Squeeze a pillow | [3264 cushion](https://arasaac.org/pictograms/en/3264) | CC BY-NC-SA 4.0 (NC) |
-| `assets/cards/okay-behaviors/wait-turn.png` | Wait my turn | [8109 wait](https://arasaac.org/pictograms/en/8109) | CC BY-NC-SA 4.0 (NC) |
-| `assets/cards/okay-behaviors/sit-down.png` | Sit down | [25082 sit down](https://arasaac.org/pictograms/en/25082) | CC BY-NC-SA 4.0 (NC) |
-| `assets/cards/okay-behaviors/share.png` | Share | [15361 share](https://arasaac.org/pictograms/en/15361) | CC BY-NC-SA 4.0 (NC) |
-| `assets/cards/okay-behaviors/feet-on-floor.png` | Feet on the floor | [37227 feet](https://arasaac.org/pictograms/en/37227) | CC BY-NC-SA 4.0 (NC) |
-| `assets/cards/okay-behaviors/walking-feet.png` | Walking feet | [3251 walk](https://arasaac.org/pictograms/en/3251) | CC BY-NC-SA 4.0 (NC) |
-| `assets/cards/not-okay-behaviors/hitting.png` | Hitting | [24254 fight](https://arasaac.org/pictograms/en/24254) | CC BY-NC-SA 4.0 (NC) |
-| `assets/cards/not-okay-behaviors/kicking.png` | Kicking | [15463 hit / kick](https://arasaac.org/pictograms/en/15463) | CC BY-NC-SA 4.0 (NC) |
-| `assets/cards/not-okay-behaviors/pushing.png` | Pushing | [15375 push](https://arasaac.org/pictograms/en/15375) | CC BY-NC-SA 4.0 (NC) |
-| `assets/cards/not-okay-behaviors/throwing.png` | Throwing things | [6542 throw](https://arasaac.org/pictograms/en/6542) | CC BY-NC-SA 4.0 (NC) |
-| `assets/cards/not-okay-behaviors/yelling.png` | Yelling | [31125 shout](https://arasaac.org/pictograms/en/31125) | CC BY-NC-SA 4.0 (NC) |
-| `assets/cards/not-okay-behaviors/grabbing.png` | Grabbing | [15469 take from / snatch](https://arasaac.org/pictograms/en/15469) | CC BY-NC-SA 4.0 (NC) |
-| `assets/cards/not-okay-behaviors/spitting.png` | Spitting | [15447 spit](https://arasaac.org/pictograms/en/15447) | CC BY-NC-SA 4.0 (NC) |
-| `assets/cards/not-okay-behaviors/running-away.png` | Running away | [31015 flee](https://arasaac.org/pictograms/en/31015) | CC BY-NC-SA 4.0 (NC) |
-| `assets/cards/not-okay-behaviors/breaking-things.png` | Breaking things | [4735 break](https://arasaac.org/pictograms/en/4735) | CC BY-NC-SA 4.0 (NC) |
-
-**Biting others** has no picture yet. It shows "Photo coming soon": the open pictograms for biting either
-look like biting oneself or show a mark on the skin.
+| `assets/cards/picture-board/i-want.png` | I want | [36518 want](https://arasaac.org/pictograms/en/36518) | CC BY-NC-SA 4.0 (NC) |
+| `assets/cards/picture-board/help.png` | Help | [7171 I need help](https://arasaac.org/pictograms/en/7171) | CC BY-NC-SA 4.0 (NC) |
+| `assets/cards/picture-board/all-done.png` | All done | [28429 finish](https://arasaac.org/pictograms/en/28429) | CC BY-NC-SA 4.0 (NC) |
+| `assets/cards/picture-board/squeeze-pillow.png` | Squeeze pillow | [3264 cushion](https://arasaac.org/pictograms/en/3264) | CC BY-NC-SA 4.0 (NC) |
 
 ## ASL sign clips (full edition only)
 

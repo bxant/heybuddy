@@ -45,6 +45,10 @@ function mathProblem(op: 'add' | 'subtract', a: number, b: number): MathProblem 
 export const mathId = (p: MathProblem) => `${p.a}${p.op === 'add' ? '+' : '-'}${p.b}`;
 const mathLabel = (p: MathProblem) => `${p.a} ${p.op === 'add' ? '+' : '−'} ${p.b}`;
 
+const BOARD = 'picture-board';
+/** The deck that had the coping cards before the picture board. Its other cards are gone. */
+const OLD_OKAY_DECK = 'okay-behaviors';
+
 function build(): CatalogDeck[] {
   const themes = THEMES.filter((t) => t.kind === 'alphabet').concat(COLOR_OBJECTS);
   const picture = (id: PictureDeckId, title: string): CatalogDeck => {
@@ -81,23 +85,28 @@ function build(): CatalogDeck[] {
       title: 'Math',
       cards: mathProblems().map((problem) => ({ deck: 'math', id: mathId(problem), label: mathLabel(problem), item: { kind: 'math' as const, problem } })),
     },
-    picture('okay-behaviors', 'Okay behaviors'),
-    picture('not-okay-behaviors', 'Not-okay behaviors'),
     picture('asl', 'ASL signs'),
     picture('asl-alphabet', 'ASL ABC'),
+    picture(BOARD, 'Picture board'),
   ];
 }
 
-export const CATALOG: CatalogDeck[] = build();
-const BY_KEY = new Map(CATALOG.flatMap((d) => d.cards.map((c) => [`${c.deck}/${c.id}`, c] as const)));
+/** Every deck a saved set or note may point to. */
+export const ALL_DECKS: CatalogDeck[] = build();
+/** The decks a set can borrow from. The picture board is for giving a message, so it is not offered. */
+export const CATALOG: CatalogDeck[] = ALL_DECKS.filter((d) => d.id !== BOARD);
+const BY_KEY = new Map(ALL_DECKS.flatMap((d) => d.cards.map((c) => [`${c.deck}/${c.id}`, c] as const)));
 
-/** The built-in card a set points to, or undefined when the app no longer has it. */
+/**
+ * The built-in card a set points to, or undefined when the app no longer has it. A set saved with a coping card of the old
+ * Okay deck keeps that address, and gets the picture board's card.
+ */
 export function catalogCard(deck: string, id: string): CatalogCard | undefined {
-  return BY_KEY.get(`${deck}/${id}`);
+  return BY_KEY.get(`${deck === OLD_OKAY_DECK ? BOARD : deck}/${id}`);
 }
 
 export function catalogDeck(id: string): CatalogDeck | undefined {
-  return CATALOG.find((d) => d.id === id);
+  return ALL_DECKS.find((d) => d.id === id);
 }
 
 /** Cards whose words match the search, in one deck or in all of them. */

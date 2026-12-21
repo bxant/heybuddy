@@ -3,7 +3,6 @@
 export const EMOJI_ASSETS: Record<string, number> = {
   "☁️": require('@/assets/emoji/2601.svg'),
   "⛄": require('@/assets/emoji/26c4.svg'),
-  "✋": require('@/assets/emoji/270b.svg'),
   "✏️": require('@/assets/emoji/270f.svg'),
   "❓": require('@/assets/emoji/2753.svg'),
   "❤️": require('@/assets/emoji/2764.svg'),
@@ -82,7 +81,6 @@ export const EMOJI_ASSETS: Record<string, number> = {
   "🐺": require('@/assets/emoji/1f43a.svg'),
   "🐻": require('@/assets/emoji/1f43b.svg'),
   "🐼": require('@/assets/emoji/1f43c.svg'),
-  "👂": require('@/assets/emoji/1f442.svg'),
   "👋": require('@/assets/emoji/1f44b.svg'),
   "👨": require('@/assets/emoji/1f468.svg'),
   "👩": require('@/assets/emoji/1f469.svg'),
@@ -113,7 +111,7 @@ export const EMOJI_ASSETS: Record<string, number> = {
   "🛑": require('@/assets/emoji/1f6d1.svg'),
   "🟡": require('@/assets/emoji/1f7e1.svg'),
   "🤟": require('@/assets/emoji/1f91f.svg'),
-  "🤫": require('@/assets/emoji/1f92b.svg'),
+  "🤲": require('@/assets/emoji/1f932.svg'),
   "🥑": require('@/assets/emoji/1f951.svg'),
   "🥒": require('@/assets/emoji/1f952.svg'),
   "🥕": require('@/assets/emoji/1f955.svg'),
@@ -163,5 +161,4 @@ export const EMOJI_ASSETS: Record<string, number> = {
   "🫐": require('@/assets/emoji/1fad0.svg'),
   "🫒": require('@/assets/emoji/1fad2.svg'),
   "🫙": require('@/assets/emoji/1fad9.svg'),
-  "🫶": require('@/assets/emoji/1faf6.svg'),
 };

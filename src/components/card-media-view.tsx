@@ -108,7 +108,7 @@ const styles = StyleSheet.create({
   },
   row: { flexDirection: 'row', alignItems: 'center' },
   arrow: { width: ARROW_W, textAlign: 'center', color: UI.accent, fontSize: 40, fontWeight: '700' },
-  // A soft chalk wash instead of a dashed rim, so it reads on board, green and navy cards alike.
+  // A soft chalk wash instead of a dashed rim.
   placeholder: {
     backgroundColor: 'rgba(247, 244, 234, 0.08)',
     borderRadius: SURFACE_RADIUS,

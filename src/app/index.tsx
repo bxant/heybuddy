@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-na
 import { Emoji } from '@/components/emoji';
 import { BigButton } from '@/components/big-button';
 import { Screen } from '@/components/screen';
-import { BEHAVIOR, CHALK_FONT, letterColor, SURFACE, UI } from '@/constants/theme';
+import { CHALK_FONT, letterColor, SURFACE, UI } from '@/constants/theme';
 import { resolveSet } from '@/lib/practice';
 import { setIcon } from '@/lib/set-icon';
 import type { CardSet } from '@/lib/types';
@@ -136,24 +136,15 @@ export default function Home() {
         />
       </Section>
 
-      <Section title="Behavior">
+      <Section title="Picture board">
         <Tile
           width={tileW}
-          icon="🙏"
-          title="Okay"
-          subtitle="Green cards"
-          color={BEHAVIOR.okay.chalk}
-          a11y="Okay behaviors: green cards"
-          onPress={() => router.push('/cards/okay-behaviors')}
-        />
-        <Tile
-          width={tileW}
-          icon="✋"
-          title="Not okay"
-          subtitle="Navy cards"
-          color={BEHAVIOR.notOkay.chalk}
-          a11y="Not-okay behaviors: navy cards"
-          onPress={() => router.push('/cards/not-okay-behaviors')}
+          icon="🤲"
+          title="Pictures"
+          subtitle="Ask for something"
+          color={letterColor(4)}
+          a11y="Picture board: ask for something with picture cards"
+          onPress={() => router.push('/board')}
         />
       </Section>
 

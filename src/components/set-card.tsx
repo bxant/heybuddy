@@ -52,7 +52,7 @@ export function describeCard(card: SetCard): { title: string; from: string; prob
       if (!found) return { title: 'Missing card', from: catalogDeck(card.deck)?.title ?? 'Built-in deck', problem: 'This card is no longer in the app, so it is skipped', editable: false };
       return {
         title: found.label,
-        from: catalogDeck(card.deck)?.title ?? '',
+        from: catalogDeck(found.deck)?.title ?? '',
         problem: missingPicture(found, DECK_MEDIA) ? 'No picture in this version of the app' : undefined,
         editable: false,
       };

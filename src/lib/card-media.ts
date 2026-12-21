@@ -1,5 +1,5 @@
 /**
- * The media slot of a picture card (behavior and ASL decks).
+ * The media slot of a picture card (picture board and ASL decks).
  *
  * Every card's media comes from its deck's manifest, `assets/cards/<deck id>/manifest.ts`: one entry per
  * card id. Swapping a picture is a file drop plus a manifest edit (see docs/REPLACING-IMAGES.md).

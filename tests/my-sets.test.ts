@@ -27,7 +27,7 @@ const titles = (cards: SetCard[]) => cards.map((c) => (c.type === 'own' ? c.word
 
 test('every built-in deck can lend its cards, each with a unique address', () => {
   const ids = CATALOG.map((d) => d.id);
-  for (const id of ['abc-animals', 'abc-food', 'colors', 'numbers', 'math', 'okay-behaviors', 'not-okay-behaviors', 'asl', 'asl-alphabet']) {
+  for (const id of ['abc-animals', 'abc-food', 'colors', 'numbers', 'math', 'asl', 'asl-alphabet']) {
     assert.ok(ids.includes(id), id);
   }
   assert.equal(catalogDeck('abc-animals')!.cards.length, 26);
@@ -69,8 +69,8 @@ test('a set mixes cards from any deck with its own cards, stored as references',
   set = addFromDecks(set, [catalogCard('abc-animals', 'B')!, catalogCard('numbers', '3')!]);
   set = addFromDecks(set, catalogDeck('colors')!.cards);
   set = { ...set, cards: [...set.cards, { ...newOwnCard(' Ball '), signId: 'play' }] };
-  set = addFromDecks(set, [catalogCard('asl', 'water')!, catalogCard('math', '4-1')!, catalogCard('okay-behaviors', 'gentle-hands')!]);
-  set = addFromDecks(set, [catalogCard('not-okay-behaviors', 'hitting')!, catalogCard('asl-alphabet', 'c')!]);
+  set = addFromDecks(set, [catalogCard('asl', 'water')!, catalogCard('math', '4-1')!, catalogCard('asl', 'more')!]);
+  set = addFromDecks(set, [catalogCard('asl', 'help')!, catalogCard('asl-alphabet', 'c')!]);
   assert.equal(set.cards.length, 2 + 11 + 1 + 5);
   assert.equal(new Set(set.cards.map((c) => c.key)).size, set.cards.length);
   assert.deepEqual(set.cards[0], { key: set.cards[0].key, type: 'deck', deck: 'abc-animals', id: 'B' });

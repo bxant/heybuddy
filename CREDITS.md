@@ -16,7 +16,7 @@ All artwork and fonts are bundled with the app, so it works offline.
 
 ## Pictures
 
-**Twemoji** graphics are used for the theme cards, the math objects, home screen and button icons, and some picture board and ASL pictures.
+**Twemoji** graphics are used for the theme cards, the math objects, home screen and button icons, and some picture card and ASL pictures.
 
 - Files: `assets/emoji/*.svg` (only the ones the app uses; regenerate with `scripts/build-emoji.mjs`)
 - Copyright Twitter, Inc and other contributors
@@ -26,10 +26,10 @@ All artwork and fonts are bundled with the app, so it works offline.
 
 Emoji not found in the bundle fall back to the device's own emoji font.
 
-The picture board also uses these Twemoji pictures (CC-BY 4.0, as above). All of them are safe for commercial use:
-🚻 Bathroom, 🍽️ Eat, 🥤 Drink, 💧 Water, 🙋 Break, 🛑 Stop, ➕ More, 🧸 Toy, 😮‍💨 Deep breaths, 🙏 Press hands.
+The Picture cards deck also uses these Twemoji pictures (CC-BY 4.0, as above). All of them are safe for commercial use:
+🛑 Stop, 🧸 Toy, 🙏 Press hands together.
 
-## Picture board: ARASAAC pictograms (NON-COMMERCIAL)
+## Picture cards: ARASAAC pictograms (NON-COMMERCIAL)
 
 > **⚠ Non-commercial license.** The pictograms below are licensed **CC BY-NC-SA 4.0**. They may be
 > used in this app only while it is **free and non-commercial**. The open-art edition leaves every file in
@@ -47,10 +47,16 @@ under Creative Commons License BY-NC-SA.*
 
 | File | Card | ARASAAC pictogram | License |
 | --- | --- | --- | --- |
-| `assets/cards/picture-board/i-want.png` | I want | [36518 want](https://arasaac.org/pictograms/en/36518) | CC BY-NC-SA 4.0 (NC) |
-| `assets/cards/picture-board/help.png` | Help | [7171 I need help](https://arasaac.org/pictograms/en/7171) | CC BY-NC-SA 4.0 (NC) |
-| `assets/cards/picture-board/all-done.png` | All done | [28429 finish](https://arasaac.org/pictograms/en/28429) | CC BY-NC-SA 4.0 (NC) |
-| `assets/cards/picture-board/squeeze-pillow.png` | Squeeze pillow | [3264 cushion](https://arasaac.org/pictograms/en/3264) | CC BY-NC-SA 4.0 (NC) |
+| `assets/cards/picture-cards/bathroom.png` | Bathroom | [2430 toilet](https://arasaac.org/pictograms/en/2430) | CC BY-NC-SA 4.0 (NC) |
+| `assets/cards/picture-cards/help.png` | Help | [7171 I need help](https://arasaac.org/pictograms/en/7171) | CC BY-NC-SA 4.0 (NC) |
+| `assets/cards/picture-cards/eat.png` | Eat | [6456 eat](https://arasaac.org/pictograms/en/6456) | CC BY-NC-SA 4.0 (NC) |
+| `assets/cards/picture-cards/drink.png` | Drink | [6061 drink](https://arasaac.org/pictograms/en/6061) | CC BY-NC-SA 4.0 (NC) |
+| `assets/cards/picture-cards/water.png` | Water | [2248 water](https://arasaac.org/pictograms/en/2248) | CC BY-NC-SA 4.0 (NC) |
+| `assets/cards/picture-cards/ask-break.png` | Break | [24503 rest](https://arasaac.org/pictograms/en/24503) | CC BY-NC-SA 4.0 (NC) |
+| `assets/cards/picture-cards/all-done.png` | All done | [28429 finish](https://arasaac.org/pictograms/en/28429) | CC BY-NC-SA 4.0 (NC) |
+| `assets/cards/picture-cards/more.png` | More | [32753 I want more](https://arasaac.org/pictograms/en/32753) | CC BY-NC-SA 4.0 (NC) |
+| `assets/cards/picture-cards/squeeze-pillow.png` | Squeeze a pillow | [3264 cushion](https://arasaac.org/pictograms/en/3264) | CC BY-NC-SA 4.0 (NC) |
+| `assets/cards/picture-cards/deep-breaths.png` | Take deep breaths | [34377 breathe](https://arasaac.org/pictograms/en/34377) | CC BY-NC-SA 4.0 (NC) |
 
 ## ASL sign clips (full edition only)
 

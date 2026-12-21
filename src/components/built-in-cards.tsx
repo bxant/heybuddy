@@ -16,8 +16,9 @@ import { isPlaceholder, mediaFor } from '@/lib/card-media';
 import type { CatalogCard } from '@/lib/catalog';
 import { answerText, equationText, problemText, signOf, type MathProblem } from '@/lib/math';
 import { countPhrase, numberBackText, type NumberCard } from '@/lib/numbers';
-import type { PictureCard, PictureDeck } from '@/lib/picture-decks';
+import { pictureBackText, type PictureCard, type PictureDeck } from '@/lib/picture-decks';
 import { LETTERS } from '@/lib/sets';
+import { fitFontSize } from '@/lib/word-sets';
 
 /** A built-in card, as its own deck shows it. */
 export function catalogDeckCard(card: CatalogCard, width: number, height: number): DeckCard {
@@ -34,13 +35,13 @@ export function catalogDeckCard(card: CatalogCard, width: number, height: number
   }
 }
 
-/** Front and back of one picture board, ASL sign or ASL letter card. */
+/** Front and back of one request, ASL sign or ASL letter card. */
 export function pictureCard(deck: PictureDeck, card: PictureCard, width: number, height: number): DeckCard {
   const media = mediaFor(DECK_MEDIA[deck.id], card.id);
   const placeholder = isPlaceholder(media);
   const letter = deck.kind === 'asl-letter';
-  const board = deck.kind === 'board';
-  const what = board ? 'A picture' : letter ? 'An A S L letter' : 'An A S L sign';
+  const request = deck.kind === 'request';
+  const what = request ? 'A picture' : letter ? 'An A S L letter' : 'An A S L sign';
   const box = { w: width - 56, h: height - 110 };
 
   return {
@@ -48,13 +49,13 @@ export function pictureCard(deck: PictureDeck, card: PictureCard, width: number,
     frontLabel: placeholder
       ? `${card.label}. The ${deck.kind === 'asl' ? 'sign photo' : 'picture'} is coming soon. Tap to flip.`
       : `${what}. Tap to flip and see what it is.`,
-    backLabel: `${card.label}. Tap to flip back.`,
+    backLabel: `${pictureBackText(card)} Tap to flip back.`,
     clipSide: media.type === 'video' ? 'front' : undefined,
     // An ASL letter flips to the chalkboard, like the front of an ABC card.
     backBackground: letter ? UI.board : undefined,
     front: (
       <>
-        <CardMediaView media={media} width={box.w} height={box.h} word={card.label} plate={board || letter} />
+        <CardMediaView media={media} width={box.w} height={box.h} word={card.label} plate={request || letter} />
         <Text style={styles.hint}>tap to flip</Text>
       </>
     ),
@@ -65,10 +66,24 @@ export function pictureCard(deck: PictureDeck, card: PictureCard, width: number,
         lineHeight={height * 0.8}
         color={letterColor(LETTERS.indexOf(card.label))}
       />
+    ) : card.sentence ? (
+      <SentenceBack label={card.label} sentence={card.sentence} width={width} height={height} />
     ) : (
       <SignBack card={card} width={width} height={height} />
     ),
   };
+}
+
+/** Back of a request card: its word, large, and the sentence that explains it. */
+function SentenceBack({ label, sentence, width, height }: { label: string; sentence: string; width: number; height: number }) {
+  const inner = width - 48;
+  const sentenceSize = fitFontSize(sentence, inner, height * 0.3, 36);
+  return (
+    <View style={styles.back}>
+      <Text style={[styles.label, { fontSize: fitFontSize(label, inner, height * 0.45, 112), color: UI.ink }]}>{label}</Text>
+      <Text style={[styles.sentence, { fontSize: sentenceSize, lineHeight: sentenceSize * 1.25 }]}>{sentence}</Text>
+    </View>
+  );
 }
 
 function SignBack({ card, width, height }: { card: PictureCard; width: number; height: number }) {
@@ -170,6 +185,8 @@ const styles = StyleSheet.create({
   hint: { position: 'absolute', bottom: 12, color: UI.chalkDim, fontSize: 18 },
   back: { flex: 1, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center', gap: 18, padding: 16 },
   label: { fontFamily: CHALK_FONT, textAlign: 'center' },
+
+  sentence: { color: UI.ink, textAlign: 'center' },
 
   numHint: { position: 'absolute', bottom: 12, color: UI.chalkDim, fontSize: 18 },
   numBack: { flex: 1, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center', gap: 8, padding: 10 },

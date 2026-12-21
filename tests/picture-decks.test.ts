@@ -86,7 +86,7 @@ test('clearance: only files whose every entry says commercial: true are cleared'
 
 test('personal has every picture; commercial has only the cleared ones', () => {
   const file = (f: string) => path.join(ROOT, 'assets', f);
-  const held = ['cards/asl/hello.mp4', 'cards/asl/hello.jpg', 'cards/picture-board/squeeze-pillow.png'];
+  const held = ['cards/asl/hello.mp4', 'cards/asl/hello.jpg', 'cards/picture-cards/squeeze-pillow.png'];
   const cleared = ['cards/asl-alphabet/a.svg', 'cards/asl-alphabet/z.svg', 'emoji/1f64f.svg'];
   for (const f of [...held, ...cleared]) assert.ok(isPictureAllowed(file(f), 'personal'), f);
   for (const f of held) assert.ok(!isPictureAllowed(file(f), 'commercial'), f);

@@ -6,12 +6,12 @@ import { pictureCard } from '@/components/built-in-cards';
 import { CardDeck } from '@/components/card-deck';
 import { Screen } from '@/components/screen';
 import { UI } from '@/constants/theme';
-import { isFlashcardDeckId, PICTURE_DECKS } from '@/lib/picture-decks';
+import { isPictureDeckId, PICTURE_DECKS } from '@/lib/picture-decks';
 
 export default function PictureDeckScreen() {
   const { deck: deckParam } = useLocalSearchParams<{ deck: string }>();
   const id = String(deckParam);
-  if (!isFlashcardDeckId(id)) {
+  if (!isPictureDeckId(id)) {
     return (
       <Screen title="Not found" actions={<BackButton />}>
         <Text style={styles.msg}>That deck is not here.</Text>

@@ -3,6 +3,14 @@ import { ASL_SIGNS } from '@/data/asl';
 import { mediaFor, type MediaManifest } from '@/lib/card-media';
 import type { Sign } from '@/lib/word-sets';
 
+/**
+ * The player's clip box: the clip in front of its still, which shows while the clip loads.
+ * Both layers are positioned and the clip has the higher zIndex. On web a positioned layer is drawn over one that
+ * is not, whatever their order, so a poster with absoluteFill over an unpositioned <video> hid every clip.
+ */
+export const POSTER_LAYER = { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 0 } as const;
+export const CLIP_LAYER = { position: 'absolute', top: 0, left: 0, zIndex: 1 } as const;
+
 /** Most signs in one phrase. */
 export const MAX_SIGNS = 5;
 

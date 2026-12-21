@@ -10,7 +10,7 @@ import { Screen } from '@/components/screen';
 import { SignStill } from '@/components/sign-still';
 import { CHALK_FONT, SURFACE_RADIUS, UI } from '@/constants/theme';
 import type { MediaAsset } from '@/lib/card-media';
-import { phraseText } from '@/lib/phrase';
+import { CLIP_LAYER, phraseText, POSTER_LAYER } from '@/lib/phrase';
 import type { Sign } from '@/lib/word-sets';
 
 /** A still moment before each sign, so one sign does not run into the next. */
@@ -79,7 +79,7 @@ export function PhrasePlayer({ phrase, onDone }: { phrase: Sign[]; onDone: () =>
   );
 }
 
-function ClipOnce({ src, poster, width, height, onEnd }: Size & { src: MediaAsset; poster: MediaAsset; onEnd: () => void }) {
+export function ClipOnce({ src, poster, width, height, onEnd }: Size & { src: MediaAsset; poster: MediaAsset; onEnd: () => void }) {
   const [failed, setFailed] = useState(false);
   const player = useVideoPlayer(src, (p) => {
     p.muted = true;
@@ -105,12 +105,12 @@ function ClipOnce({ src, poster, width, height, onEnd }: Size & { src: MediaAsse
 
   return (
     <View style={[styles.clip, { width, height }]} aria-hidden importantForAccessibility="no-hide-descendants">
-      {/* Under the clip, so there is no blank moment while it loads. */}
-      <Image source={poster} style={StyleSheet.absoluteFill} contentFit="contain" />
+      {/* Under the clip, so there is no blank moment while it loads. Both layers are positioned: see CLIP_LAYER. */}
+      <Image source={poster} style={POSTER_LAYER} contentFit="contain" />
       {failed ? null : (
         <VideoView
           player={player}
-          style={{ width, height }}
+          style={[CLIP_LAYER, { width, height }]}
           contentFit="contain"
           nativeControls={false}
           playsInline

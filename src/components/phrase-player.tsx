@@ -123,7 +123,7 @@ export function ClipOnce({ src, poster, width, height, onEnd }: Size & { src: Me
   );
 }
 
-/** A sign without a clip: its usual card media ("Photo coming soon") for a moment. */
+/** A sign without a clip: its usual card media (drawings, or "Photo coming soon") for a moment. */
 function StillOnce({ sign, width, height, onEnd }: Size & { sign: Sign; onEnd: () => void }) {
   const end = useRef(onEnd);
   end.current = onEnd;

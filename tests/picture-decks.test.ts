@@ -141,14 +141,29 @@ test('a card whose picture (or any frame) the edition leaves out shows the place
 });
 
 /** Signs waiting for a clip of a consenting signer. Each is listed in docs/HELP-WANTED.md. */
-const SIGNS_WITHOUT_CLIP = ['ok', 'dont-understand'];
+const SIGNS_WITHOUT_CLIP = ['dont-understand'];
+/** Also waiting for a clip: spelled meanwhile with the ASL ABC deck's drawings, which both editions may use. */
+const SIGNS_AS_DRAWINGS: Record<string, string> = { ok: 'ok' };
 
-test('every ASL word has its own small, silent clip and poster, or is a known coming-soon card', () => {
+test('a fingerspelled sign without a clip shows its letters in order, in both editions', () => {
+  for (const edition of ['personal', 'commercial']) {
+    const { asl } = loadManifests(edition);
+    for (const [id, letters] of Object.entries(SIGNS_AS_DRAWINGS)) {
+      const media = mediaFor(asl, id);
+      assert.ok(media.type === 'sequence', `${edition}: ${id}`);
+      const files = [...letters].map((l) => path.join(ROOT, `assets/cards/asl-alphabet/${l}.svg`));
+      assert.deepEqual(media.frames, files);
+      assert.ok(fs.readFileSync(path.join(ROOT, 'CREDITS.md'), 'utf8').includes(media.credit.title), media.credit.title);
+    }
+  }
+});
+
+test('every ASL word has its own small, silent clip and poster, or is a known card without one', () => {
   const dir = path.join(ROOT, 'assets/cards/asl');
   const manifest = loadManifests('personal').asl;
   const waiting = Object.keys(manifest).filter((id) => manifest[id].type === 'placeholder');
   assert.deepEqual(waiting, SIGNS_WITHOUT_CLIP);
-  const withClip = PICTURE_DECKS.asl.cards.filter((c) => !waiting.includes(c.id));
+  const withClip = PICTURE_DECKS.asl.cards.filter((c) => !waiting.includes(c.id) && !(c.id in SIGNS_AS_DRAWINGS));
   const clips = withClip.map(({ id }) => {
     const media = manifest[id];
     assert.ok(media?.type === 'video', id);

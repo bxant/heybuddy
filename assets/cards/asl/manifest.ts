@@ -1,11 +1,11 @@
 // Media manifest for the "ASL" deck: one entry per card id (see src/data/asl.ts).
-// Each sign is a short silent clip plus a poster still, or a placeholder ("Photo coming soon") until there is a
-// clip of a signer who agreed to it. Sources and licenses: CREDITS.md.
+// Each sign is a short silent clip plus a poster still. Until there is a clip of a signer who agreed to it, a sign is
+// drawings in order or a placeholder ("Photo coming soon"). Sources and licenses: CREDITS.md.
 // To swap a sign: drop the clip and its poster in this folder, point the entry at them, set `credit` and `commercial`,
 // and update CREDITS.md. See docs/REPLACING-IMAGES.md.
 // commercial: false = left out of the open-art edition: most clips are licensed for non-commercial use only,
 // and no signer's release for this app is on file.
-import { popsign, signbank } from '@/data/credit-sources';
+import { commonsLetters, popsign, signbank } from '@/data/credit-sources';
 import type { MediaManifest } from '@/lib/card-media';
 
 const manifest: MediaManifest = {
@@ -50,7 +50,8 @@ const manifest: MediaManifest = {
   bad: { type: 'video', src: require('./bad.mp4'), poster: require('./bad.jpg'), credit: signbank(29, 'BAD'), commercial: false },
   like: { type: 'video', src: require('./like.mp4'), poster: require('./like.jpg'), credit: signbank(498, 'LIKE'), commercial: false },
   'dont-like': { type: 'video', src: require('./dont-like.mp4'), poster: require('./dont-like.jpg'), credit: signbank(114, "DON'T-LIKE"), commercial: false },
-  ok: { type: 'placeholder' }, // needs a clip of a consenting signer: docs/HELP-WANTED.md
+  // Fingerspelled O, K with the ASL ABC deck's drawings, until there is a clip: docs/HELP-WANTED.md
+  ok: { type: 'sequence', frames: [require('../asl-alphabet/o.svg'), require('../asl-alphabet/k.svg')], credit: commonsLetters('OK'), commercial: true },
   me: { type: 'video', src: require('./me.mp4'), poster: require('./me.jpg'), credit: signbank(1711, 'IX_1'), commercial: false },
   you: { type: 'video', src: require('./you.mp4'), poster: require('./you.jpg'), credit: signbank(1712, 'IX'), commercial: false },
   my: { type: 'video', src: require('./my.mp4'), poster: require('./my.jpg'), credit: signbank(2154, 'POSS_1'), commercial: false },

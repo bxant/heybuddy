@@ -6,7 +6,12 @@ information**.
 
 ## 1. Signs that need a clip
 
-These cards show **Photo coming soon**. Each needs a short clip of a fluent signer who has signed a consent form.
+Each of these needs a short clip of a fluent signer who has signed a consent form. Until then, **OK** shows the alphabet
+drawings of O and K, and **Don't understand** shows **Photo coming soon**.
+
+In December 2026 we looked for clips we may share and could add none. ASL Signbank has a NOT-UNDERSTAND entry without a
+public video, and no fingerspelled O-K. The [Sem-Lex Benchmark](https://github.com/leekezar/SemLex) (CC BY-NC-SA 4.0) may
+have both, but the person who downloads it must first agree to its terms.
 
 | Done | Word on the card | Intended sign | Notes | File names |
 | --- | --- | --- | --- | --- |
@@ -27,7 +32,8 @@ please say so: your judgment matters more than this table.
 
 1. Add the clip and its still to `assets/cards/asl/`, and edit that folder's `manifest.ts`, with its
    [credit](REPLACING-IMAGES.md#steps).
-2. Remove the sign from `SIGNS_WITHOUT_CLIP` in `tests/picture-decks.test.ts`, and run `npm test`.
+2. Remove the sign from `SIGNS_WITHOUT_CLIP` (or, for OK, `SIGNS_AS_DRAWINGS`) in `tests/picture-decks.test.ts`, and run
+   `npm test`.
 3. Add the clip to [CREDITS.md](../CREDITS.md), and tick or remove its row here.
 
 ## 2. Open versions of the other 54 signs

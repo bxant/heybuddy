@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { catalogDeckCard } from '@/components/built-in-cards';
 import type { DeckCard } from '@/components/card-deck';
+import { CardMediaView } from '@/components/card-media-view';
 import { ChalkLetter } from '@/components/chalk-letter';
 import { Emoji } from '@/components/emoji';
 import { setDeckCard } from '@/components/flip-card';
@@ -66,7 +67,7 @@ export function CardThumb({ card, size }: { card: SetCard; size: number }) {
     case 'own': {
       if (card.pictures[0]) return <PictureView picture={card.pictures[0]} size={size} />;
       const sign = findSign(DECK_MEDIA.asl, card.signId);
-      if (sign) return <MediaThumb media={sign.media} size={size} />;
+      if (sign) return <MediaThumb media={sign.media} word={sign.word} size={size} />;
       return <WordThumb text={card.word} size={size} />;
     }
     case 'letter':
@@ -99,13 +100,19 @@ export function CatalogThumb({ card, size }: { card: CatalogCard; size: number }
     case 'math':
       return <WordThumb text={card.label} size={size} />;
     case 'picture':
-      return <MediaThumb media={catalogMedia(card, DECK_MEDIA)!} size={size} />;
+      return <MediaThumb media={catalogMedia(card, DECK_MEDIA)!} word={card.label} size={size} />;
   }
 }
 
-function MediaThumb({ media, size }: { media: CardMedia; size: number }) {
-  const still =
-    media.type === 'image' ? media.src : media.type === 'video' ? media.poster : media.type === 'sequence' ? media.frames[0] : null;
+function MediaThumb({ media, word, size }: { media: CardMedia; word: string; size: number }) {
+  if (media.type === 'sequence') {
+    return (
+      <Box size={size} board>
+        <CardMediaView media={media} width={size - 4} height={size - 4} word={word} />
+      </Box>
+    );
+  }
+  const still = media.type === 'image' ? media.src : media.type === 'video' ? media.poster : null;
   if (still) {
     return <Image source={still} style={{ width: size, height: size, borderRadius: 10, backgroundColor: '#FFFFFF' }} contentFit="contain" accessible={false} />;
   }

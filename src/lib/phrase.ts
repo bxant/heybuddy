@@ -23,7 +23,7 @@ const FIRST = [
   'yes', 'no', 'go',
 ];
 
-/** Every ASL word sign, with its clip, or the "coming soon" placeholder where this edition has none. */
+/** Every ASL word sign, with its clip or drawings, or the "coming soon" placeholder where this edition has neither. */
 export function boardSigns(manifest: MediaManifest): Sign[] {
   const first = FIRST.flatMap((id) => ASL_SIGNS.filter((s) => s.id === id));
   const rest = ASL_SIGNS.filter((s) => !FIRST.includes(s.id));

@@ -9,7 +9,7 @@ import { PlayClipButton } from '@/components/deck-controls';
 import { TAP, UI } from '@/constants/theme';
 import { DECK_MEDIA } from '@/data/card-media';
 import { useReduceMotion } from '@/hooks/use-reduce-motion';
-import { searchSigns, type Sign } from '@/lib/word-sets';
+import { leavesOutMostSigns, searchSigns, type Sign } from '@/lib/word-sets';
 
 const PREVIEW = { width: 280, height: 210 };
 const THUMB = { width: 120, height: 90 };
@@ -35,12 +35,11 @@ export function SignPicker({ onUse }: { onUse: (signId: string) => void }) {
   const [looking, setLooking] = useState<Sign | null>(null);
   const signs = searchSigns(DECK_MEDIA.asl, query);
 
-  if (searchSigns(DECK_MEDIA.asl).length === 0) {
-    return <Text style={styles.label}>This version of the app has no sign clips yet. Cards still show their word and pictures.</Text>;
-  }
-
   return (
     <View style={styles.picker}>
+      {leavesOutMostSigns(DECK_MEDIA.asl) ? (
+        <Text style={styles.label}>This version of the app leaves out most signs. Cards still show their word and pictures.</Text>
+      ) : null}
       {looking ? (
         <View style={styles.looking}>
           <SignPreview sign={looking} />

@@ -22,7 +22,7 @@ TypeScript) can be built for iOS and Android.
 
 ## Help wanted
 
-Some cards still say **Photo coming soon**, because they need a clip of a signer who has agreed to be shown.
+Two ASL signs still need a clip of a signer who has agreed to be shown.
 **[docs/HELP-WANTED.md](docs/HELP-WANTED.md)** lists those signs and everything else that needs people, such as reviews by
 Deaf, autistic and nonspeaking people. To take part, read [CONTRIBUTING.md](CONTRIBUTING.md) and the
 [Code of Conduct](CODE_OF_CONDUCT.md). Please never post a learner's information.
@@ -68,7 +68,7 @@ Most people want the **full edition**, which is the default. The other one is fo
 | Edition | What's in it | Name in commands | Address |
 | --- | --- | --- | --- |
 | **Full** (default) | Every deck, picture and clip | `personal` | http://localhost:8090 |
-| **Open-art** (optional) | The same app without art that isn't cleared for commercial use. Those cards, including every ASL word sign, show **Photo coming soon** | `commercial` | http://localhost:8091 |
+| **Open-art** (optional) | The same app without art that isn't cleared for commercial use. Those cards, including every ASL word sign except *OK*, show **Photo coming soon** | `commercial` | http://localhost:8091 |
 
 The names used in commands are older than the edition names. To build the open-art edition:
 
@@ -127,8 +127,8 @@ you reuse or sell anything.
 - **ASL deck** (American Sign Language): one deck of 56 everyday signs: needs, greetings, feelings, people, questions.
   The front shows a short clip of a signer. It repeats after a short rest. The back
   shows the English word, sometimes with a small picture. With the system's *reduce motion* setting on, the front
-  shows a still of the sign and a play button that plays the clip once. Two signs (*OK* and *Don't understand*) are waiting for a clip and show
-  **Photo coming soon**. Real signers vary: a learner's teacher or
+  shows a still of the sign and a play button that plays the clip once. Two signs are waiting for a clip: *OK* shows
+  drawings of the letters O and K, in order, and *Don't understand* shows **Photo coming soon**. Real signers vary: a learner's teacher or
   Deaf community may use a different sign for a word.
 - **A hand of signs at a time**: the ASL deck is studied 25 cards at a time, not all at once. **−** and **+** change the
   number: 25, 50, 100, 200 or all of them, as far as the deck goes. The number under the card is the place in this hand.
@@ -147,7 +147,7 @@ you reuse or sell anything.
 - **Talk board**: for making short phrases in ASL. Tap up to 5 signs (*Me*, *Want*, *Water*), then **Sign it**: each sign's
   clip plays once, large, in order, with its word under it. **Undo** takes off the last sign, **Again** replays the phrase
   and **Done** starts a new one. The board has every sign of the ASL deck, the ones for asking first (`src/lib/phrase.ts`).
-  A sign without a clip shows its "coming soon" card. It plays sign by sign, so it does not show how ASL grammar or facial
+  A sign without a clip shows its drawings or its "coming soon" card. It plays sign by sign, so it does not show how ASL grammar or facial
   expression would change a sentence. Inspired by the picture-exchange approach to communication.
 - **Replaceable pictures**: every behavior and ASL picture comes from its deck's media manifest
   (`assets/cards/<deck>/manifest.ts`). Swapping in your own photos means adding a file, editing one line of

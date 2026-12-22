@@ -61,6 +61,15 @@ export function commonsLetter(letter: string): FileCredit {
   };
 }
 
+/** Two or more of those drawings shown in order, to spell a word. */
+export function commonsLetters(letters: string): FileCredit {
+  return {
+    source: 'alphabet',
+    title: [...letters].map((l) => commonsLetter(l).title).join(', '),
+    url: 'https://commons.wikimedia.org/wiki/Category:ASL_letters',
+  };
+}
+
 const CC_BY = {
   name: 'Creative Commons Attribution 4.0 (CC BY 4.0)',
   url: 'https://creativecommons.org/licenses/by/4.0/',
@@ -134,7 +143,7 @@ export const CREDIT_SOURCES: Record<CreditSourceId, CreditSource> = {
   },
   alphabet: {
     title: 'ASL alphabet drawings',
-    use: 'The handshapes on the ASL ABC cards.',
+    use: 'The handshapes on the ASL ABC cards, and O and K on the OK card.',
     license: { name: 'Public domain' },
     attribution:
       'WPClipart, American ABCs, via Wikimedia Commons, Category:ASL letters. Uploaded to Commons by Mx. Granger.',
@@ -143,7 +152,7 @@ export const CREDIT_SOURCES: Record<CreditSourceId, CreditSource> = {
       { label: 'Wikimedia Commons', url: 'https://commons.wikimedia.org/wiki/Category:ASL_letters' },
       { label: 'WPClipart', url: 'http://www.wpclipart.com/sign_language/American_ABCs/index.html' },
     ],
-    noun: { one: 'drawing', many: 'drawings' },
+    noun: { one: 'card', many: 'cards' },
   },
   font: {
     title: 'Cabin Sketch font',

@@ -14,6 +14,11 @@ export function searchSigns(manifest: MediaManifest, query = ''): Sign[] {
   );
 }
 
+/** Whether this edition can show fewer than half of the signs. */
+export function leavesOutMostSigns(manifest: MediaManifest): boolean {
+  return searchSigns(manifest).length < ASL_SIGNS.length / 2;
+}
+
 /** A card's sign, or undefined when none is chosen, it no longer exists, or this edition leaves it out. */
 export function findSign(manifest: MediaManifest, id: string | undefined): Sign | undefined {
   return id ? searchSigns(manifest).find((s) => s.id === id) : undefined;

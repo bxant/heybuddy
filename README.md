@@ -6,7 +6,7 @@ A calm, picture-first flashcard app made for **nonspeaking, autistic and neurodi
 caregivers, teachers and therapists who learn with them. It is free and open source.
 
 - **Letters, colors, numbers and math**, with big chalk letters and friendly pictures
-- **American Sign Language**: everyday signs shown in short clips, the ASL alphabet, and a talk board
+- **American Sign Language**: about 310 everyday signs shown in short clips, the ASL alphabet, and a talk board
   for making short phrases sign by sign
 - **Picture cards** for asking: flashcards that explain each picture, and an *Ask* screen for giving one to someone
 - **Your own sets**, made from your own words and photos mixed with any built-in card
@@ -123,7 +123,8 @@ you reuse or sell anything.
   the arrows, the learner taps it to give it), **Choose** (tap the picture they want) and **Sentence** (put *I want* and then
   one picture on a strip, then **Give**). What is given fills the screen for the other person, and **Done** goes
   back. A card whose picture this edition leaves out shows a camera over its word. Inspired by the picture-exchange approach; heyBuddy! is not affiliated with PECS.
-- **ASL deck** (American Sign Language): one deck of 56 everyday signs: needs, greetings, feelings, people, questions.
+- **ASL deck** (American Sign Language): one deck of 311 everyday signs, from needs, people and feelings to food, school,
+  places, time and animals ([how the words were chosen](#how-the-asl-words-were-chosen)).
   The front shows a short clip of a signer. It repeats after a short rest. The back
   shows the English word, sometimes with a small picture. With the system's *reduce motion* setting on, the front
   shows a still of the sign and a play button that plays the clip once. Two signs are waiting for a clip: *OK* shows
@@ -145,7 +146,8 @@ you reuse or sell anything.
   and Z are signed with a movement, which the drawing shows.
 - **Talk board**: for making short phrases in ASL. Tap up to 5 signs (*Me*, *Want*, *Water*), then **Sign it**: each sign's
   clip plays once, large, in order, with its word under it. **Undo** takes off the last sign, **Again** replays the phrase
-  and **Done** starts a new one. The board has every sign of the ASL deck, the ones for asking first (`src/lib/phrase.ts`).
+  and **Done** starts a new one. Choose a topic to see its
+  signs: the board has every sign of the ASL deck and opens with the ones for asking (`src/lib/phrase.ts`).
   A sign without a clip shows its drawings or its "coming soon" card. It plays sign by sign, so it does not show how ASL grammar or facial
   expression would change a sentence.
 - **Replaceable pictures**: every *Picture cards* and ASL picture comes from its deck's media manifest
@@ -181,7 +183,7 @@ a learner, so there is no lock)
     edited.
   - **Your own cards:** a word or short phrase on the front, up to **3** pictures (from the built-in gallery or
     a photo from the device), and an optional ASL sign on the back. Choose the sign from the app's ASL word signs:
-    search, watch it, then use it. It can mean something different from the word; the card then shows the sign's
+    search or choose a topic, watch it, then use it. It can mean something different from the word; the card then shows the sign's
     meaning under it.
 - One list shows every card in the set with a small picture. Move cards up and down, edit your own cards, and
   remove any card.
@@ -258,6 +260,21 @@ scripts/            build-web.mjs + serve-web.mjs (standalone web copy), build-e
 edition.js          full / open-art edition setting and picture clearance, used by metro.config.js
 tests/              logic tests
 ```
+
+### How the ASL words were chosen
+
+The words in `src/data/asl.ts` come from published lists of common ASL, not from a review of this deck. The first 56 are the
+needs, requests, feelings and people the app started with. Each of the other 255 fits at least one of these:
+
+- It is taught in the ASL 1 lessons (1 to 15) of [ASL University](https://www.lifeprint.com/asl101/lessons/lessons.htm), a
+  beginner course that says ASL 1 teaches 300 of the most frequently used signs, or is on its
+  [First 100 Signs](https://www.lifeprint.com/asl101/pages-layout/concepts.htm) list.
+- Signers rated it 4 or more out of 7 for how often it is used, in [ASL-LEX 2.0](https://osf.io/zpha4/) (Sehyr, Caselli,
+  Cohen-Goldberg & Emmorey, 2021; data under CC BY 4.0).
+- It names a basic need: health, safety, or asking for something.
+
+Which sign to show for a word is another choice: many words have more than one sign, and signs vary by region. **No Deaf
+reviewer has checked this deck yet.** [docs/HELP-WANTED.md](docs/HELP-WANTED.md) asks for that review.
 
 ### Adding pictures to a built-in theme
 

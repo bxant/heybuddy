@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 import { clearSavedFiles } from '@/lib/backup-file';
+import type { HandState } from '@/lib/hands';
 import { builtInSets } from '@/lib/sets';
 import { clearMark, tapMark, type CardRef, type PracticeMark } from '@/lib/practice';
 import {
@@ -44,6 +45,9 @@ type AppState = {
   /** Whether a deck plays in shuffled order (remembered per deck). */
   isShuffled: (deckId: string) => boolean;
   setShuffled: (deckId: string, on: boolean) => void;
+  /** The hand size and round of a deck studied a hand at a time (remembered per deck). */
+  getHand: (deckId: string) => HandState;
+  setHand: (deckId: string, hand: HandState) => void;
   builtIn: CardSet[];
   customSets: MySet[];
   /** A built-in letter or color set. */
@@ -145,6 +149,12 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         return { ...s, shuffle };
       });
     },
+    [updateSettings],
+  );
+
+  const getHand = useCallback((deckId: string) => settings.hands?.[deckId] ?? {}, [settings]);
+  const setHand = useCallback(
+    (deckId: string, hand: HandState) => updateSettings((s) => ({ ...s, hands: { ...s.hands, [deckId]: hand } })),
     [updateSettings],
   );
 
@@ -264,6 +274,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       profileActions,
       isShuffled,
       setShuffled,
+      getHand,
+      setHand,
       builtIn: BUILT_IN,
       customSets,
       getBuiltIn,
@@ -277,7 +289,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       readFailed,
       retrySave,
     }),
-    [ready, profiles, profile, profileActions, isShuffled, setShuffled, customSets, getBuiltIn, getMySet, upsertSet, deleteSet, practice, tapPractice, clearPractice, saveFailed, readFailed, retrySave],
+    [ready, profiles, profile, profileActions, isShuffled, setShuffled, getHand, setHand, customSets, getBuiltIn, getMySet, upsertSet, deleteSet, practice, tapPractice, clearPractice, saveFailed, readFailed, retrySave],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

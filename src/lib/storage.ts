@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import { sanitizeHands, type HandState } from '@/lib/hands';
 import { loadMySets } from '@/lib/my-sets';
 import { sanitizeMarks, type PracticeMark } from '@/lib/practice';
 import type { MySet } from '@/lib/types';
@@ -28,6 +29,8 @@ const dataKeys = (profileId: string) => [
 export type Settings = {
   /** Shuffle on/off per deck id (missing = off). */
   shuffle: Record<string, boolean>;
+  /** Hand size and current round per deck id, for decks studied a hand at a time (missing = not started). */
+  hands?: Record<string, HandState>;
 };
 export const DEFAULT_SETTINGS: Settings = { shuffle: {} };
 
@@ -75,7 +78,8 @@ export function sanitizeSettings(raw: unknown): Settings {
   if (saved && typeof saved === 'object') {
     for (const [k, v] of Object.entries(saved)) if (v === true) shuffle[k] = true;
   }
-  return { shuffle };
+  const hands = sanitizeHands((raw as Partial<Settings> | null | undefined)?.hands);
+  return { shuffle, ...(Object.keys(hands).length > 0 ? { hands } : {}) };
 }
 
 export async function loadSettings(profileId: string): Promise<Settings> {

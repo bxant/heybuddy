@@ -7,11 +7,14 @@ import { ClipPlayback } from '@/components/clip-view';
 import { Emoji } from '@/components/emoji';
 import { ArrowButton, PlayClipButton } from '@/components/deck-controls';
 import { Flipper } from '@/components/flipper';
+import { HandControls, NextHandButton } from '@/components/hand-controls';
 import { PracticeFlag } from '@/components/practice-flag';
 import { Screen } from '@/components/screen';
 import { CHALK_FONT, UI } from '@/constants/theme';
+import { useHand } from '@/hooks/use-hand';
 import { useReduceMotion } from '@/hooks/use-reduce-motion';
 import { deckKeyAction, isEditableTarget, isSpace } from '@/lib/deck-keys';
+import type { HandSize } from '@/lib/hands';
 import type { CardRef } from '@/lib/practice';
 import { cardOrder } from '@/lib/shuffle';
 import { useAppState } from '@/state/app-state';
@@ -41,6 +44,8 @@ type Props = {
   getCard: (index: number, width: number, height: number) => DeckCard;
   /** Which card this is, for an adult's "needs practice" notes. */
   cardRef: (index: number) => CardRef;
+  /** Every card's stable id. When given, a deck of more than 25 cards is studied a hand at a time. */
+  handIds?: string[];
   /** Extra controls shown above the card (e.g. math mode). */
   toolbar?: ReactNode;
   /** Called by "Again" after the last card; defaults to restarting at card 1. */
@@ -48,13 +53,16 @@ type Props = {
 };
 
 /** Learner flashcard screen: one card at a time, tap to flip, big previous/next controls. */
-export function CardDeck({ title, count, deckId, shuffleId, getCard, cardRef, toolbar, onAgain }: Props) {
+export function CardDeck({ title, count: deckCount, deckId, shuffleId, getCard, cardRef, handIds, toolbar, onAgain }: Props) {
   const { isShuffled, setShuffled } = useAppState();
   const shuffled = isShuffled(shuffleId);
   // Bumped to deal a fresh random order (on shuffle-on and on Again).
   const [deal, setDeal] = useState(0);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const order = useMemo(() => cardOrder(count, shuffled), [count, shuffled, deckId, deal]);
+  const deckOrder = useMemo(() => cardOrder(deckCount, shuffled), [deckCount, shuffled, deckId, deal]);
+  const hand = useHand(shuffleId, handIds, shuffled);
+  const order = hand?.order ?? deckOrder;
+  const count = order.length;
   const reduceMotion = useReduceMotion();
   const { width: winW, height: winH } = useWindowDimensions();
   const [index, setIndex] = useState(0);
@@ -66,17 +74,31 @@ export function CardDeck({ title, count, deckId, shuffleId, getCard, cardRef, to
   // wrap onto more rows on narrow screens), estimated from the window before that.
   const [stageH, setStageH] = useState<number | null>(null);
   const NAV_SPACE = 110; // previous / progress / next row + gap
-  const available = (stageH ?? winH - 300 - (toolbar ? 90 : 0)) - (stageH ? NAV_SPACE : 0);
+  const available = (stageH ?? winH - 300 - (toolbar || hand ? 90 : 0)) - (stageH ? NAV_SPACE : 0);
   const cardW = Math.min(winW - 40, 620);
   const cardH = Math.max(Math.min(available, cardW * 1.05, 620), 240);
   const position = order[index] ?? index;
   const card = index < count ? getCard(position, cardW, cardH) : undefined;
 
-  useEffect(() => {
+  const restart = () => {
     setIndex(0);
     setFlipped(false);
     setFinished(false);
-  }, [deckId, shuffled]);
+  };
+  useEffect(restart, [deckId, shuffled]);
+
+  const nextHand = () => {
+    hand?.next();
+    restart();
+  };
+  const resizeHand = (size: HandSize) => {
+    if (!hand) return;
+    const now = hand.resize(size, index);
+    // After the last card, a bigger hand carries on with the cards it added.
+    const goOn = finished && now.index + 1 < now.count;
+    setIndex(goOn ? now.index + 1 : now.index);
+    if (goOn) setFinished(false);
+  };
 
   const go = (delta: number) => {
     const next = index + delta;
@@ -147,13 +169,20 @@ export function CardDeck({ title, count, deckId, shuffleId, getCard, cardRef, to
             accessibilityLabel={shuffled ? 'Shuffle is on. Tap to go back to the normal order.' : 'Shuffle is off. Tap to mix up the cards.'}
             selected={shuffled}
             onPress={() => {
-              if (!shuffled) setDeal((d) => d + 1);
+              if (!shuffled) {
+                setDeal((d) => d + 1);
+                hand?.remix();
+              }
               setShuffled(shuffleId, !shuffled);
+              restart(); // together with the new order, which can be shorter
             }}
           />
         </>
       }>
       {toolbar}
+      {hand && handIds ? (
+        <HandControls state={hand.state} ids={handIds} shuffled={shuffled} onSize={resizeHand} onNext={finished ? undefined : nextHand} />
+      ) : null}
       {finished || !card ? (
         <View style={styles.done}>
           <View style={styles.doneRow}>
@@ -161,6 +190,7 @@ export function CardDeck({ title, count, deckId, shuffleId, getCard, cardRef, to
             <Text style={styles.doneText}>All done!</Text>
             <Emoji char="🌟" size={64} />
           </View>
+          {hand && handIds ? <NextHandButton state={hand.state} ids={handIds} shuffled={shuffled} onPress={nextHand} /> : null}
           <BigButton
             label="🔁 Again"
             accessibilityLabel="Start these cards again"
@@ -168,6 +198,7 @@ export function CardDeck({ title, count, deckId, shuffleId, getCard, cardRef, to
               setFinished(false);
               setIndex(0);
               setDeal((d) => d + 1);
+              if (shuffled) hand?.remix();
               onAgain?.();
             }}
           />
@@ -177,7 +208,8 @@ export function CardDeck({ title, count, deckId, shuffleId, getCard, cardRef, to
           <View>
             <ClipPlayback value={{ showing: clipShowing, reduceMotion, requests: clipRequests }}>
               <Flipper
-                key={`${deckId}-${index}`}
+                // In a hand the same card can move to another place, and another card can take its place.
+                key={`${deckId}-${hand ? position : index}`}
                 flipped={flipped}
                 reduceMotion={reduceMotion}
                 width={cardW}

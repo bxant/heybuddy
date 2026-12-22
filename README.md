@@ -130,6 +130,17 @@ you reuse or sell anything.
   shows a still of the sign and a play button that plays the clip once. Two signs (*OK* and *Don't understand*) are waiting for a clip and show
   **Photo coming soon**. Real signers vary: a learner's teacher or
   Deaf community may use a different sign for a word.
+- **A hand of signs at a time**: the ASL deck is studied 25 cards at a time, not all at once. **−** and **+** change the
+  number: 25, 50, 100, 200 or all of them, as far as the deck goes. The number under the card is the place in this hand.
+  - *Shuffle off*: hands follow the deck's normal order. **Next cards** goes to the next group, and after the last one
+    **First cards** goes back to the start.
+  - *Shuffle on*: each hand is drawn at random from the whole deck. **New cards** deals signs that have not been dealt
+    yet, so every sign comes up once before any comes up again. The last hand of a round can be smaller. The next round then
+    starts, with other signs than the hand just studied where the deck has enough.
+  - The number and the round are remembered for each learner. Opening the deck again brings back the same hand. Changing the
+    number, or a new version of the app with more signs, keeps the round going. The logic is in `src/lib/hands.ts`; any deck of
+    more than 25 cards can use it by giving `CardDeck` its card ids (`handIds`).
+  - A possible next step, not made yet: dealing cards noted as *Needs practice* more often.
 - **ASL ABC deck**: the ASL alphabet, A to Z, separate from the word signs. The front shows a drawing of the
   handshape. The back shows the big chalk letter from the ABC decks. J
   and Z are signed with a movement, which the drawing shows.
@@ -154,7 +165,7 @@ you reuse or sell anything.
   in chalk, like the previous / next arrows.
 - **Shuffle**: every deck (letters, colors, numbers, math, behavior, ASL and your own sets) has a **🔀 Shuffle** toggle that
   mixes up the card order. Turning it off goes back to the normal order. It is off by default and is
-  remembered for each deck.
+  remembered for each deck. In the ASL deck it also deals a new hand each time (see above).
 - **Calm by design**: no timers, no scores, no red X. Slow ~600 ms card flip. The flip becomes an instant swap
   when the system's *reduce motion* setting is on. Nothing flashes.
 - **Accessible**: every control has an accessibility label, tap targets are at least 64 px, and colors are
@@ -187,7 +198,7 @@ a learner, so there is no lock)
 
 - Each learner on the device has a profile: a nickname and a picture chosen from the app's own (no photo of the learner is
   needed). Add, switch, edit and delete profiles there. Deleting asks first.
-- Each profile has its own sets, cards, photos, shuffle settings and practice notes (below). The app never scores a learner.
+- Each profile has its own sets, cards, photos, shuffle and hand settings, and practice notes (below). The app never scores a learner.
 - Sets made before the app had profiles become the first profile, *Learner 1*, by themselves. They stay where they were
   stored.
 
@@ -234,9 +245,9 @@ src/app/            screens (Expo Router): home, deck/[id], numbers, math, cards
                     needing practice), caregiver/ (sets list), caregiver/[id] (set editor)
 src/components/     card deck + flipper, built-in card faces (built-in-cards.tsx), set cards and editors, buttons, emoji/picture rendering, screen shell
 src/data/           built-in themes, colors, behavior + ASL card words, ASL letters, credit sources, generated emoji asset map
-src/lib/            pure logic (sets and the built-in card catalog, talk board phrases, numbers, math problems, credits, storage,
+src/lib/            pure logic (sets and the built-in card catalog, talk board phrases, hands of cards, numbers, math problems, credits, storage,
                     profiles, practice notes, progress files, photo picking)
-src/state/          app state (current profile, sets, practice notes, shuffle setting)
+src/state/          app state (current profile, sets, practice notes, shuffle and hand settings)
 assets/fonts/       Cabin Sketch (OFL), the chalk font
 assets/emoji/       bundled Twemoji SVGs (CC-BY 4.0)
 assets/cards/       behavior + ASL pictures and clips, one folder and media manifest per deck

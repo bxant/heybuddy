@@ -198,6 +198,9 @@ a learner, so there is no lock)
 
 - Each learner on the device has a profile: a nickname and a picture chosen from the app's own (no photo of the learner is
   needed). Add, switch, edit and delete profiles there. Deleting asks first.
+- **Edit profile**, next to each learner, changes the nickname and picture and has three optional short texts: *How I
+  communicate*, *Things I like* and *What helps me*. The filled ones show on the profile. They stay on the device and in saved
+  progress files. Leave out full names, addresses and medical records.
 - Each profile has its own sets, cards, photos, shuffle and hand settings, and practice notes (below). The app never scores a learner.
 - Sets made before the app had profiles become the first profile, *Learner 1*, by themselves. They stay where they were
   stored.
@@ -231,7 +234,7 @@ Android's cloud backup, so profiles are not copied to a Google account. Some And
 straight to a new phone during setup. Fully excluding profiles from that phone-to-phone transfer is planned with the mobile
 app work.
 
-The file is a backup too. It is one `.json` file with the nickname, sets, cards, photos, settings and practice
+The file is a backup too. It is one `.json` file with the nickname, the optional texts about the learner, sets, cards, photos, settings and practice
 notes inside. **It isn't
 encrypted**: anyone who has it can open it, so share it with care and delete copies you don't need. Changes made later are
 not in it, and devices don't stay in step with each other. The app checks a file before loading it, and changes nothing if
@@ -241,7 +244,7 @@ the file is damaged or not a heyBuddy! file.
 
 ```
 src/app/            screens (Expo Router): home, deck/[id], numbers, math, cards/[deck] (behavior + ASL),
-                    talk (ASL phrases), credits, profiles (learners, save and load progress), practice (cards noted as
+                    talk (ASL phrases), credits, profiles (learners, save and load progress), profile/[id] (edit a learner), practice (cards noted as
                     needing practice), caregiver/ (sets list), caregiver/[id] (set editor)
 src/components/     card deck + flipper, built-in card faces (built-in-cards.tsx), set cards and editors, buttons, emoji/picture rendering, screen shell
 src/data/           built-in themes, colors, behavior + ASL card words, ASL letters, credit sources, generated emoji asset map

@@ -15,6 +15,7 @@ import {
   updateProfile,
   type Profile,
   type ProfileContent,
+  type ProfileInfo,
   type ProfileList,
 } from '@/lib/profiles';
 import { DEFAULT_SETTINGS, loadPractice, loadSets, loadSettings, savePractice, saveSets, saveSettings } from '@/lib/storage';
@@ -25,8 +26,8 @@ import type { CardSet, MySet } from '@/lib/types';
  * then nothing has changed.
  */
 type ProfileActions = {
-  add: (name: string, avatar: string) => Promise<void>;
-  edit: (id: string, name: string, avatar: string) => Promise<void>;
+  add: (info: ProfileInfo) => Promise<void>;
+  edit: (id: string, info: ProfileInfo) => Promise<void>;
   /** Show another learner's sets and settings. Rejects if the current learner's last change still isn't saved. */
   use: (id: string) => Promise<void>;
   remove: (id: string) => Promise<void>;
@@ -233,8 +234,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         return result;
       };
     return {
-      add: inTurn(async (name, avatar) => showList(await createProfile(name, avatar))),
-      edit: inTurn(async (id, name, avatar) => showList(await updateProfile(id, name, avatar))),
+      add: inTurn(async (info) => showList(await createProfile(info))),
+      edit: inTurn(async (id, info) => showList(await updateProfile(id, info))),
       use: inTurn(async (id) => {
         if (id === profileId.current) return;
         await retrySave();
@@ -252,10 +253,10 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       read: inTurn(async (id): Promise<ProfileContent> => {
         const found = (await readList()).profiles.find((p) => p.id === id);
         if (!found) throw new Error('That profile is not on this device any more.');
-        const { name, avatar } = found;
+        const { id: _, ...info } = found;
         // The open profile may hold a change that did not fit in the storage: the file should have it too.
-        if (id === profileId.current && !unreadable.current) return { name, avatar, settings: settingsRef.current, sets: setsRef.current, practice: practiceRef.current };
-        return { name, avatar, settings: await loadSettings(id), sets: await loadSets(id), practice: await loadPractice(id) };
+        if (id === profileId.current && !unreadable.current) return { ...info, settings: settingsRef.current, sets: setsRef.current, practice: practiceRef.current };
+        return { ...info, settings: await loadSettings(id), sets: await loadSets(id), practice: await loadPractice(id) };
       }),
       restore: inTurn(async (content, replaceId) => {
         if (replaceId) clearSavedFiles();

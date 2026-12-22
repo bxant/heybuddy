@@ -6,23 +6,22 @@ import { BackButton } from '@/components/back-button';
 import { BigButton } from '@/components/big-button';
 import { Emoji } from '@/components/emoji';
 import { LoadProgress } from '@/components/load-progress';
-import { ProfileForm } from '@/components/profile-form';
+import { NO_ROOM, ProfileForm } from '@/components/profile-form';
 import { Screen } from '@/components/screen';
 import { CHALK_FONT, UI } from '@/constants/theme';
 import { backupFileName, createBackup, parseBackup, type Backup } from '@/lib/backup';
 import { chooseFile, giveFile, readPhoto } from '@/lib/backup-file';
 import { goBack } from '@/lib/nav';
+import { ABOUT_FIELDS } from '@/lib/profiles';
 import { useAppState } from '@/state/app-state';
 
-const NO_ROOM =
-  'That didn’t work, and nothing was changed. This app’s storage on this device is probably full. Remove photos, sets or a profile you don’t need, then try again.';
-
 /** Which panel a message belongs to, so it shows next to the button that caused it. */
-type Notice = { at: 'list' | 'new' | 'files'; text: string };
+type Notice = { at: 'list' | 'files'; text: string };
 
 export default function Profiles() {
   const { profiles, profile, profileActions } = useAppState();
-  const [editing, setEditing] = useState<string | null>(null);
+  /** Counts the profiles added, to give each new one an empty form. */
+  const [added, setAdded] = useState(0);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [found, setFound] = useState<Backup | null>(null);
@@ -82,25 +81,9 @@ export default function Profiles() {
         </Text>
         <Text style={styles.label}>Each profile has its own sets, cards, photos, settings and practice notes.</Text>
         {message('list')}
-        {profiles.map((p) => {
+        {/* The current learner first, so “Edit profile” is in view right away. */}
+        {[profile, ...profiles.filter((p) => p.id !== profile.id)].map((p) => {
           const current = p.id === profile.id;
-          if (editing === p.id) {
-            return (
-              <View key={p.id} style={styles.profile}>
-                <ProfileForm
-                  name={p.name}
-                  avatar={p.avatar}
-                  submitLabel="✓ Save changes"
-                  onCancel={() => setEditing(null)}
-                  onSubmit={async (name, avatar) => {
-                    const ok = await attempt('list', () => profileActions.edit(p.id, name, avatar));
-                    if (ok) setEditing(null);
-                    return ok;
-                  }}
-                />
-              </View>
-            );
-          }
           return (
             <View key={p.id} style={styles.profile}>
               <View style={styles.who}>
@@ -110,6 +93,14 @@ export default function Profiles() {
                   {current ? <Text style={styles.current}>✓ Using now</Text> : null}
                 </View>
               </View>
+              {ABOUT_FIELDS.map(({ key, label }) =>
+                p[key] ? (
+                  <View key={key}>
+                    <Text style={styles.label}>{label}</Text>
+                    <Text style={styles.text}>{p[key]}</Text>
+                  </View>
+                ) : null,
+              )}
               {confirmDelete === p.id ? (
                 <>
                   <Text style={styles.text}>
@@ -137,9 +128,7 @@ export default function Profiles() {
                 </>
               ) : (
                 <View style={styles.row}>
-                  {current ? (
-                    <BigButton variant="quiet" label="Needs practice" accessibilityLabel={`Cards ${p.name} needs to practice`} onPress={() => router.push('/practice')} />
-                  ) : (
+                  {current ? null : (
                     <BigButton
                       label="Use"
                       accessibilityLabel={`Use ${p.name}`}
@@ -149,12 +138,20 @@ export default function Profiles() {
                     />
                   )}
                   <BigButton
+                    variant={current ? 'primary' : 'quiet'}
+                    label="✏️ Edit profile"
+                    accessibilityLabel={`Edit profile of ${p.name}`}
+                    onPress={() => router.push(`/profile/${p.id}`)}
+                  />
+                  {current ? (
+                    <BigButton variant="quiet" label="Needs practice" accessibilityLabel={`Cards ${p.name} needs to practice`} onPress={() => router.push('/practice')} />
+                  ) : null}
+                  <BigButton
                     variant="quiet"
                     label="Save progress"
                     accessibilityLabel={`Save progress of ${p.name}`}
                     onPress={() => void saveProgress('list', p.id)}
                   />
-                  <BigButton variant="quiet" label="✏️ Edit" accessibilityLabel={`Edit ${p.name}`} onPress={() => setEditing(p.id)} />
                   <BigButton variant="quiet" label="🗑️ Delete" accessibilityLabel={`Delete ${p.name}`} onPress={() => setConfirmDelete(p.id)} />
                 </View>
               )}
@@ -168,8 +165,14 @@ export default function Profiles() {
           New profile
         </Text>
         <Text style={styles.label}>A nickname is enough. No real name or photo is needed.</Text>
-        {message('new')}
-        <ProfileForm submitLabel="➕ Add profile" onSubmit={(name, avatar) => attempt('new', () => profileActions.add(name, avatar))} />
+        <ProfileForm
+          key={added}
+          submitLabel="➕ Add profile"
+          onSubmit={async (info) => {
+            await profileActions.add(info);
+            setAdded((n) => n + 1);
+          }}
+        />
       </View>
 
       <View style={styles.panel}>
@@ -177,8 +180,8 @@ export default function Profiles() {
           Move to another device
         </Text>
         <Text style={styles.label}>
-          “Save progress” makes a file with a profile’s sets, cards, photos, settings and practice notes. On the other device, choose “Load progress” and pick that
-          file.
+          “Save progress” makes a file with a profile’s information, sets, cards, photos, settings and practice notes. On the other device,
+          choose “Load progress” and pick that file.
         </Text>
         <Text style={styles.label}>
           The app itself never sends a profile anywhere. The only export it makes is the file you save. Anyone who has the file can see what is

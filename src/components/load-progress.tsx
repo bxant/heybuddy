@@ -72,8 +72,8 @@ export function LoadProgress({ backup, profiles, onRestore, onClose }: {
         ) : target ? (
           <>
             <Text style={styles.text}>
-              Replace {target.name} with {p.name} from the file? The sets, photos, settings and practice notes {target.name} has
-              on this device will be deleted.
+              Replace {target.name} with {p.name} from the file? The profile information, sets, photos, settings and
+              practice notes {target.name} has on this device will be deleted.
             </Text>
             <View style={styles.row}>
               <BigButton

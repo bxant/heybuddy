@@ -1,6 +1,6 @@
 import { sanitizeMySets } from '@/lib/my-sets';
 import { sanitizeMarks, type PracticeMark } from '@/lib/practice';
-import { cleanAvatar, cleanName, type ProfileContent } from '@/lib/profiles';
+import { cleanInfo, type ProfileContent } from '@/lib/profiles';
 import { sanitizeSettings } from '@/lib/storage';
 import type { MySet, Picture, SetCard } from '@/lib/types';
 
@@ -72,12 +72,12 @@ export async function createBackup(
     missingPhotos += 1;
     return null;
   };
-  const { name, avatar, settings, sets, practice } = profile;
+  const { settings, sets, practice } = profile;
   const file = {
     format: FORMAT,
     version: BACKUP_VERSION,
     savedAt: savedAt.toISOString(),
-    profile: { name, avatar, settings, sets: copySets(sets, embed), practice },
+    profile: { ...cleanInfo(profile), settings, sets: copySets(sets, embed), practice },
   };
   return { text: JSON.stringify(file), missingPhotos };
 }
@@ -126,7 +126,7 @@ export function parseBackup(text: string): ParsedBackup {
   const sets = readSets(p.sets);
   const practice = readMarks(p.practice);
   if (!sets || !practice || typeof p.name !== 'string') return fail(PROBLEMS.damaged);
-  const profile = { name: cleanName(p.name), avatar: cleanAvatar(p.avatar), settings: sanitizeSettings(p.settings), sets, practice };
+  const profile = { ...cleanInfo(p), settings: sanitizeSettings(p.settings), sets, practice };
   return { ok: true, backup: { savedAt: typeof file.savedAt === 'string' ? file.savedAt : '', profile } };
 }
 

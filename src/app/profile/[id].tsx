@@ -1,4 +1,4 @@
-import { Redirect, useLocalSearchParams } from 'expo-router';
+import { Redirect, useLocalSearchParams, useNavigation } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { BackButton } from '@/components/back-button';
@@ -10,6 +10,7 @@ import { useAppState } from '@/state/app-state';
 
 export default function EditProfile() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const navigation = useNavigation();
   const { profiles, profileActions } = useAppState();
   const profile = profiles.find((p) => p.id === id);
   if (!profile) return <Redirect href="/profiles" />;
@@ -23,7 +24,7 @@ export default function EditProfile() {
           onCancel={goBack}
           onSubmit={async (info) => {
             await profileActions.edit(profile.id, info);
-            goBack();
+            if (navigation.isFocused()) goBack();
           }}
         />
       </View>

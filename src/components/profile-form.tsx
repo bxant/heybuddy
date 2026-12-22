@@ -19,11 +19,16 @@ export function ProfileForm({ start = { name: '', avatar: AVATARS[0].emoji }, su
 }) {
   const [info, setInfo] = useState(start);
   const [failed, setFailed] = useState(false);
+  const [busy, setBusy] = useState(false);
   const change = (patch: Partial<ProfileInfo>) => setInfo({ ...info, ...patch });
 
   const submit = () => {
     setFailed(false);
-    onSubmit(info).catch(() => setFailed(true));
+    setBusy(true);
+    onSubmit(info).catch(() => {
+      setFailed(true);
+      setBusy(false);
+    });
   };
 
   return (
@@ -76,8 +81,8 @@ export function ProfileForm({ start = { name: '', avatar: AVATARS[0].emoji }, su
         </Text>
       ) : null}
       <View style={styles.row}>
-        <BigButton label={submitLabel} onPress={submit} />
-        {onCancel ? <BigButton variant="quiet" label="Cancel" onPress={onCancel} /> : null}
+        <BigButton label={submitLabel} disabled={busy} onPress={submit} />
+        {onCancel ? <BigButton variant="quiet" label="Cancel" disabled={busy} onPress={onCancel} /> : null}
       </View>
     </View>
   );

@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useNavigation } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -20,6 +20,8 @@ type Notice = { at: 'list' | 'files'; text: string };
 
 export default function Profiles() {
   const { profiles, profile, profileActions } = useAppState();
+  const navigation = useNavigation();
+  const [switching, setSwitching] = useState(false);
   /** Counts the profiles added, to give each new one an empty form. */
   const [added, setAdded] = useState(0);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
@@ -81,8 +83,7 @@ export default function Profiles() {
         </Text>
         <Text style={styles.label}>Each profile has its own sets, cards, photos, settings and practice notes.</Text>
         {message('list')}
-        {/* The current learner first, so “Edit profile” is in view right away. */}
-        {[profile, ...profiles.filter((p) => p.id !== profile.id)].map((p) => {
+        {profiles.map((p) => {
           const current = p.id === profile.id;
           return (
             <View key={p.id} style={styles.profile}>
@@ -132,8 +133,11 @@ export default function Profiles() {
                     <BigButton
                       label="Use"
                       accessibilityLabel={`Use ${p.name}`}
+                      disabled={switching}
                       onPress={async () => {
-                        if (await attempt('list', () => profileActions.use(p.id))) goBack();
+                        setSwitching(true);
+                        if ((await attempt('list', () => profileActions.use(p.id))) && navigation.isFocused()) goBack();
+                        else setSwitching(false);
                       }}
                     />
                   )}

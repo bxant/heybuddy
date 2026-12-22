@@ -9,8 +9,8 @@ import { fitFontSize } from '@/lib/word-sets';
 export const ASK_STEPS = ['one', 'choose', 'sentence'] as const;
 export type AskStep = (typeof ASK_STEPS)[number];
 
-/** Most cards on one strip. */
-export const MAX_CARDS = 4;
+/** The cards in a sentence: "I want" and one picture. */
+export const SENTENCE_CARDS = 2;
 /** A card's height for a width of 1: the picture with its word under it. */
 export const CARD_RATIO = 1.3;
 
@@ -26,24 +26,30 @@ export function exchangeCards(step: AskStep, manifest: MediaManifest): ExchangeC
   return cards.map(({ id, label }) => ({ id, label, media: mediaFor(manifest, id) }));
 }
 
-/** There is one of each card, as with real ones: once it is on the strip it can't be added again. */
-export function canAdd(strip: ExchangeCard[], card: ExchangeCard): boolean {
-  return strip.length < MAX_CARDS && !strip.some((c) => c.id === card.id);
+/** Any picture can be given. A sentence takes "I want" first, then one picture. */
+export function canTap(step: AskStep, { strip }: Ask, card: ExchangeCard): boolean {
+  if (step !== 'sentence') return true;
+  return strip.length < SENTENCE_CARDS && (card.id === I_WANT.id) === (strip.length === 0);
 }
 
 /** Tapping a card gives it at once, or puts it at the end of the strip where sentences are made. */
 export function tapCard(step: AskStep, ask: Ask, card: ExchangeCard): Ask {
-  if (step !== 'sentence') return { strip: [card], given: true };
-  return canAdd(ask.strip, card) ? { ...ask, strip: [...ask.strip, card] } : ask;
+  if (!canTap(step, ask, card)) return ask;
+  return step === 'sentence' ? { ...ask, strip: [...ask.strip, card] } : { strip: [card], given: true };
 }
 
 export function undo(ask: Ask): Ask {
   return { ...ask, strip: ask.strip.slice(0, -1) };
 }
 
-/** Shows the strip to the other person. An empty strip says nothing, so it can't be given. */
+/** A sentence can be given once it has "I want" and a picture. */
+export function canGive({ strip }: Ask): boolean {
+  return strip.length === SENTENCE_CARDS;
+}
+
+/** Shows the strip to the other person. */
 export function give(ask: Ask): Ask {
-  return ask.strip.length > 0 ? { ...ask, given: true } : ask;
+  return canGive(ask) ? { ...ask, given: true } : ask;
 }
 
 export function stripText(strip: ExchangeCard[]): string {

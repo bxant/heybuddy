@@ -30,7 +30,7 @@ export function Screen({
   return (
     <SafeAreaView style={styles.root}>
       {scroll ? (
-        <ScrollView contentContainerStyle={styles.content}>{body}</ScrollView>
+        <ScrollView contentContainerStyle={[styles.content, styles.grow]}>{body}</ScrollView>
       ) : (
         <View style={[styles.content, styles.fill]}>{body}</View>
       )}
@@ -42,6 +42,7 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: UI.boardDeep },
   content: { padding: 20, gap: 20, width: '100%', maxWidth: 960, alignSelf: 'center' },
   fill: { flex: 1 },
+  grow: { flexGrow: 1 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 },
   title: { fontFamily: CHALK_FONT, fontSize: 44, color: UI.chalk },
   actions: { flexDirection: 'row', gap: 12, flexWrap: 'wrap', flexShrink: 1, maxWidth: '100%' },

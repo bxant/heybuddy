@@ -120,8 +120,8 @@ you reuse or sell anything.
   sentences in `src/data/picture-cards.ts`. No card shows or names self-injury, blood or an injury.
 - **Ask**: the learner gives a picture to another person to ask for something, and that person gives them the item. It uses
   the same pictures, in three steps an adult picks (the app remembers which): **One card** (the adult chooses a picture with
-  the arrows, the learner taps it to give it), **Choose** (tap the picture they want) and **Sentence** (put *I want* and a
-  picture on a strip, up to 4 cards, then **Give**). What is given fills the screen for the other person, and **Done** goes
+  the arrows, the learner taps it to give it), **Choose** (tap the picture they want) and **Sentence** (put *I want* and then
+  one picture on a strip, then **Give**). What is given fills the screen for the other person, and **Done** goes
   back. Inspired by the picture-exchange approach; heyBuddy! is not affiliated with PECS.
 - **ASL deck** (American Sign Language): one deck of 56 everyday signs: needs, greetings, feelings, people, questions.
   The front shows a short clip of a signer. It repeats after a short rest. The back

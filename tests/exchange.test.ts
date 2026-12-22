@@ -4,7 +4,7 @@ import { test } from 'node:test';
 
 import { REQUEST_CARDS } from '@/data/picture-cards';
 import { CATALOG, catalogCard } from '@/lib/catalog';
-import { ASK_STEPS, canAdd, CARD_RATIO, exchangeCards, fitCards, give, labelSize, MAX_CARDS, NOTHING_ASKED, stripText, tapCard, undo, type Ask } from '@/lib/exchange';
+import { ASK_STEPS, canGive, canTap, CARD_RATIO, exchangeCards, fitCards, give, labelSize, NOTHING_ASKED, stripText, SENTENCE_CARDS, tapCard, undo, type Ask } from '@/lib/exchange';
 import { PICTURE_DECKS } from '@/lib/picture-decks';
 import { sanitizeSettings } from '@/lib/storage';
 import { loadManifests } from './manifests';
@@ -36,24 +36,34 @@ test('one card and choose: a tap gives that picture at once', () => {
   }
 });
 
-test('sentence: taps fill the strip in order, and nothing is shown until it is given', () => {
+test('sentence: "I want" then a picture makes the strip, and nothing is shown until it is given', () => {
   const ask = build('i-want', 'water');
   assert.ok(!ask.given);
   assert.equal(stripText(ask.strip), 'I want, Water');
   assert.deepEqual(give(ask), { strip: ask.strip, given: true });
-  assert.equal(stripText(build('water', 'i-want').strip), 'Water, I want', 'the message is not rearranged');
-  assert.equal(give(NOTHING_ASKED).given, false, 'an empty strip can\'t be given');
 });
 
-test('sentence: there is one of each card, undo takes off the last one, and a strip stays short', () => {
-  const two = build('i-want', 'more');
-  assert.equal(tapCard('sentence', two, card('more')), two);
-  assert.equal(stripText(undo(two).strip), 'I want');
-  assert.ok(canAdd(undo(two).strip, card('more')), 'a card taken off can be used again');
+test('sentence: "I want" goes first and exactly one picture follows', () => {
+  const start = build('i-want');
+  for (const c of cards) {
+    const isStart = c.id === 'i-want';
+    assert.equal(canTap('sentence', NOTHING_ASKED, c), isStart, c.id);
+    assert.equal(canTap('sentence', start, c), !isStart, c.id);
+    assert.equal(canTap('sentence', build('i-want', 'water'), c), false, c.id);
+  }
+  assert.deepEqual(build('water'), NOTHING_ASKED);
+  assert.equal(stripText(build('water', 'i-want', 'i-want', 'more', 'help').strip), 'I want, More');
+});
+
+test('sentence: it can be given only when complete, and undo lets another picture be chosen', () => {
+  for (const ask of [NOTHING_ASKED, build('i-want')]) {
+    assert.ok(!canGive(ask));
+    assert.equal(give(ask).given, false);
+  }
+  const full = build('i-want', 'more');
+  assert.ok(canGive(full));
+  assert.equal(stripText(tapCard('sentence', undo(full), card('water')).strip), 'I want, Water');
   assert.deepEqual(undo(NOTHING_ASKED), NOTHING_ASKED);
-  const full = build('i-want', 'more', 'water', 'help');
-  assert.equal(full.strip.length, MAX_CARDS);
-  assert.equal(tapCard('sentence', full, card('eat')), full);
 });
 
 test('the step is saved with the other settings; anything unknown means the first step', () => {
@@ -66,7 +76,7 @@ test('what is given fills the space without overflowing it, on phones, tablets a
   assert.equal(fitCards(2, 1000, 700, 12).cols, 2, 'side by side on a wide screen');
   assert.equal(fitCards(2, 330, 700, 12).cols, 1, 'one above the other on a phone');
   for (const [w, h] of [[288, 440], [330, 700], [736, 900], [1000, 650], [640, 230]]) {
-    for (let n = 1; n <= MAX_CARDS; n++) {
+    for (let n = 1; n <= SENTENCE_CARDS; n++) {
       const { cols, card: size } = fitCards(n, w, h, 12);
       const rows = Math.ceil(n / cols);
       assert.ok(size >= 100, `${n} cards in ${w}x${h}: ${size}`);

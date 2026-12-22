@@ -6,7 +6,7 @@ a file and edit one line of the manifest. Art from a new source also needs that 
 | Deck | Folder (files + `manifest.ts`) | Card ids and words |
 | --- | --- | --- |
 | Picture cards | `assets/cards/picture-cards/` | `src/data/picture-cards.ts` (`REQUEST_CARDS`), with the sentence on the back. The *Ask* screen uses the same cards, and `I_WANT` |
-| ASL | `assets/cards/asl/` | `src/data/asl.ts` (`ASL_STARTER`, the first five, then `ASL_ESSENTIALS`) |
+| ASL | `assets/cards/asl/` | `src/data/asl.ts` (`ASL_STARTER`, the first five, `ASL_ESSENTIALS`, then `ASL_MORE` by topic) |
 | ASL ABC | `assets/cards/asl-alphabet/` | `src/data/asl-alphabet.ts` (ids `a` to `z`) |
 
 ## Steps
@@ -99,7 +99,8 @@ Each real person who can be recognized in a **new** photo or video **must sign a
 add it. If the person is a child, a parent or guardian signs too. [HELP-WANTED.md](HELP-WANTED.md#consent-for-recordings-of-people)
 says what it must cover. Keep the signed forms safe and outside the repository.
 
-The 54 ASL clips already in the app are exceptions. They were published by ASL Signbank and PopSign under licenses that
-allow sharing, but their signers signed no release for this app. Don't add more clips like that.
+The 309 ASL clips from ASL Signbank and PopSign are used under those projects' sharing licenses. Their signers signed no
+release for heyBuddy, and the maintainer accepts this. A clip is removed if its signer or the source asks. New recordings
+of people still need a signed release.
 
 Never put a learner's photo in the built-in decks. The *Make & edit sets* screen keeps personal photos on the device.

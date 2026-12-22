@@ -6,10 +6,12 @@ import { BigButton } from '@/components/big-button';
 import { CardMediaView } from '@/components/card-media-view';
 import { ClipPlayback } from '@/components/clip-view';
 import { PlayClipButton } from '@/components/deck-controls';
+import { TopicChoice } from '@/components/topic-choice';
 import { TAP, UI } from '@/constants/theme';
+import type { SignTopicId } from '@/data/asl';
 import { DECK_MEDIA } from '@/data/card-media';
 import { useReduceMotion } from '@/hooks/use-reduce-motion';
-import { leavesOutMostSigns, searchSigns, type Sign } from '@/lib/word-sets';
+import { isSearching, leavesOutMostSigns, pickerSigns, type Sign } from '@/lib/word-sets';
 
 const PREVIEW = { width: 280, height: 210 };
 const THUMB = { width: 120, height: 90 };
@@ -29,11 +31,13 @@ export function SignPreview({ sign }: { sign: Sign }) {
   );
 }
 
-/** Search the app's ASL word signs, look at one, then use it. */
+/** Search all of the app's ASL word signs or choose a topic, look at one, then use it. */
 export function SignPicker({ onUse }: { onUse: (signId: string) => void }) {
   const [query, setQuery] = useState('');
   const [looking, setLooking] = useState<Sign | null>(null);
-  const signs = searchSigns(DECK_MEDIA.asl, query);
+  const [topic, setTopic] = useState<SignTopicId>('asking');
+  const searching = isSearching(query);
+  const signs = pickerSigns(DECK_MEDIA.asl, query, topic);
 
   return (
     <View style={styles.picker}>
@@ -53,15 +57,19 @@ export function SignPicker({ onUse }: { onUse: (signId: string) => void }) {
       <TextInput
         value={query}
         onChangeText={setQuery}
-        placeholder="Search signs"
+        placeholder="Search every sign"
         placeholderTextColor={UI.inkSoft}
-        accessibilityLabel="Search signs"
+        accessibilityLabel="Search every sign"
         autoCorrect={false}
         style={styles.input}
       />
+      {/* A search looks in every topic, so there is no topic to choose then. */}
+      {searching ? null : <TopicChoice topic={topic} onChange={setTopic} />}
       {signs.length === 0 ? (
         <Text style={styles.label} accessibilityLiveRegion="polite">
-          No sign found. Try another word, or clear the search to see every sign.
+          {searching
+            ? 'No sign found. Try another word, or clear the search to choose a topic.'
+            : 'This topic has no signs to show. Choose another topic.'}
         </Text>
       ) : null}
       <View style={styles.grid}>

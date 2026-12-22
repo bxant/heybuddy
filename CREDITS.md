@@ -66,14 +66,14 @@ Each card in the **ASL** deck, apart from two ([see below](#no-clip-yet-2-signs)
 non-commercial use only, and no signer has signed a release for this app. To fill those cards, replace them with
 clips of signers who have signed a release (see [docs/REPLACING-IMAGES.md](docs/REPLACING-IMAGES.md)).
 
-### ASL Signbank (53 clips, NON-COMMERCIAL)
+### ASL Signbank (308 clips, NON-COMMERCIAL)
 
 Source (ASL Signbank, 2026): *Hochgesang, J. A., Crasborn, O., & Lillo-Martin, D. (2017-2026). ASL Signbank.
 https://aslsignbank.com. https://doi.org/10.6084/m9.figshare.9741788*
 
 - License: Creative Commons Attribution-NonCommercial-ShareAlike 4.0 (CC BY-NC-SA 4.0),
   https://creativecommons.org/licenses/by-nc-sa/4.0/. The [conditions of use](https://aslsignbank.com/about/conditions/)
-  (read 2026-12-10) say "You are welcome to re-use and share the images and videos on this website", with this
+  (read 2026-12-21) say "You are welcome to re-use and share the images and videos on this website", with this
   citation and a link to each video's entry.
 - Signers: the site doesn't name the signer of each clip. It
   [credits its actors](https://aslsignbank.com/about/copyright/) together: Felicia Williams, Nayo Franck, Paige Hawkins,
@@ -140,6 +140,261 @@ https://aslsignbank.com. https://doi.org/10.6084/m9.figshare.9741788*
 | `dont-know` | Don't know | [DON'T-KNOWrot](https://aslsignbank.com/dictionary/gloss/113.html) |
 | `red` | Red | [RED](https://aslsignbank.com/dictionary/gloss/531.html) |
 | `yellow` | Yellow | [YELLOW](https://aslsignbank.com/dictionary/gloss/1470.html) |
+| `need` | Need | [NEED](https://aslsignbank.com/dictionary/gloss/194.html) |
+| `have` | Have | [HAVE](https://aslsignbank.com/dictionary/gloss/1779.html) |
+| `can` | Can | [CAN](https://aslsignbank.com/dictionary/gloss/426.html) |
+| `cant` | Can't | [CANNOT](https://aslsignbank.com/dictionary/gloss/427.html) |
+| `break-time` | Break time | [BREAKTIMEpro](https://aslsignbank.com/dictionary/gloss/421.html) |
+| `take-turns` | Take turns | [TAKE-TURN](https://aslsignbank.com/dictionary/gloss/1172.html) |
+| `share` | Share | [SHARE](https://aslsignbank.com/dictionary/gloss/251.html) |
+| `with` | With | [WITH](https://aslsignbank.com/dictionary/gloss/323.html) |
+| `welcome` | Welcome | [INVITE](https://aslsignbank.com/dictionary/gloss/773.html) |
+| `excuse-me` | Excuse me | [EXCUSE](https://aslsignbank.com/dictionary/gloss/833.html) |
+| `meet` | Meet | [MEET](https://aslsignbank.com/dictionary/gloss/1620.html) |
+| `baby` | Baby | [BABY](https://aslsignbank.com/dictionary/gloss/407.html) |
+| `brother` | Brother | [BROTHERth](https://aslsignbank.com/dictionary/gloss/3013.html) |
+| `sister` | Sister | [SISTERth](https://aslsignbank.com/dictionary/gloss/260.html) |
+| `grandma` | Grandma | [GRANDMOTHER](https://aslsignbank.com/dictionary/gloss/1862.html) |
+| `grandpa` | Grandpa | [GRANDFATHER](https://aslsignbank.com/dictionary/gloss/1863.html) |
+| `family` | Family | [FAMILYf](https://aslsignbank.com/dictionary/gloss/1379.html) |
+| `parents` | Parents | [PARENTS](https://aslsignbank.com/dictionary/gloss/696.html) |
+| `aunt` | Aunt | [AUNTtwist](https://aslsignbank.com/dictionary/gloss/24.html) |
+| `uncle` | Uncle | [UNCLE](https://aslsignbank.com/dictionary/gloss/559.html) |
+| `son` | Son | [SONb](https://aslsignbank.com/dictionary/gloss/1095.html) |
+| `daughter` | Daughter | [DAUGHTER](https://aslsignbank.com/dictionary/gloss/1211.html) |
+| `boy` | Boy | [BOY](https://aslsignbank.com/dictionary/gloss/377.html) |
+| `girl` | Girl | [GIRL](https://aslsignbank.com/dictionary/gloss/465.html) |
+| `man` | Man | [MAN5](https://aslsignbank.com/dictionary/gloss/503.html) |
+| `woman` | Woman | [WOMAN5](https://aslsignbank.com/dictionary/gloss/1443.html) |
+| `child` | Child | [CHILD](https://aslsignbank.com/dictionary/gloss/75.html) |
+| `people` | People | [PEOPLEdis](https://aslsignbank.com/dictionary/gloss/570.html) |
+| `teacher` | Teacher | [TEACHER](https://aslsignbank.com/dictionary/gloss/792.html) |
+| `student` | Student | [STUDENTneut](https://aslsignbank.com/dictionary/gloss/828.html) |
+| `doctor` | Doctor | [DOCTORd](https://aslsignbank.com/dictionary/gloss/573.html) |
+| `police` | Police | [POLICEc](https://aslsignbank.com/dictionary/gloss/346.html) |
+| `firefighter` | Firefighter | [FIREFIGHTERb](https://aslsignbank.com/dictionary/gloss/133.html) |
+| `deaf` | Deaf | [DEAFdown](https://aslsignbank.com/dictionary/gloss/103.html) |
+| `we` | We | [WEix](https://aslsignbank.com/dictionary/gloss/1416.html) |
+| `feel` | Feel | [FEEL](https://aslsignbank.com/dictionary/gloss/624.html) |
+| `love` | Love | [LOVEs](https://aslsignbank.com/dictionary/gloss/179.html) |
+| `excited` | Excited | [EXCITED](https://aslsignbank.com/dictionary/gloss/1344.html) |
+| `proud` | Proud | [PRIDE](https://aslsignbank.com/dictionary/gloss/2172.html) |
+| `fine` | Fine | [FINEstr](https://aslsignbank.com/dictionary/gloss/3822.html) |
+| `surprise` | Surprise | [SURPRISE](https://aslsignbank.com/dictionary/gloss/611.html) |
+| `bored` | Bored | [BORED](https://aslsignbank.com/dictionary/gloss/2124.html) |
+| `worried` | Worried | [WORRYb](https://aslsignbank.com/dictionary/gloss/850.html) |
+| `confused` | Confused | [CONFUSEDix](https://aslsignbank.com/dictionary/gloss/2320.html) |
+| `frustrated` | Frustrated | [FRUSTRATED](https://aslsignbank.com/dictionary/gloss/1506.html) |
+| `silly` | Silly | [SILLY](https://aslsignbank.com/dictionary/gloss/259.html) |
+| `quiet` | Quiet | [QUIET](https://aslsignbank.com/dictionary/gloss/233.html) |
+| `cry` | Cry | [CRY](https://aslsignbank.com/dictionary/gloss/437.html) |
+| `laugh` | Laugh | [LAUGH](https://aslsignbank.com/dictionary/gloss/380.html) |
+| `hug` | Hug | [HUG](https://aslsignbank.com/dictionary/gloss/154.html) |
+| `apple` | Apple | [APPLEx](https://aslsignbank.com/dictionary/gloss/406.html) |
+| `banana` | Banana | [BANANAix](https://aslsignbank.com/dictionary/gloss/2089.html) |
+| `fruit` | Fruit | [FRUITflex](https://aslsignbank.com/dictionary/gloss/1505.html) |
+| `egg` | Egg | [EGG](https://aslsignbank.com/dictionary/gloss/447.html) |
+| `cheese` | Cheese | [CHEESE](https://aslsignbank.com/dictionary/gloss/430.html) |
+| `soup` | Soup | [SOUPcir](https://aslsignbank.com/dictionary/gloss/386.html) |
+| `sandwich` | Sandwich | [SANDWICHb](https://aslsignbank.com/dictionary/gloss/993.html) |
+| `hamburger` | Hamburger | [HAMBURGER](https://aslsignbank.com/dictionary/gloss/1844.html) |
+| `hot-dog` | Hot dog | [HOTDOGs](https://aslsignbank.com/dictionary/gloss/372.html) |
+| `pizza` | Pizza | [PIZZA](https://aslsignbank.com/dictionary/gloss/904.html) |
+| `candy` | Candy | [CANDYtwist](https://aslsignbank.com/dictionary/gloss/67.html) |
+| `chocolate` | Chocolate | [CHOCOLATE](https://aslsignbank.com/dictionary/gloss/77.html) |
+| `cookie` | Cookie | [COOKIE](https://aslsignbank.com/dictionary/gloss/435.html) |
+| `breakfast` | Breakfast | [BREAKFAST](https://aslsignbank.com/dictionary/gloss/50.html) |
+| `lunch` | Lunch | [LUNCH](https://aslsignbank.com/dictionary/gloss/181.html) |
+| `dinner` | Dinner | [DINNER](https://aslsignbank.com/dictionary/gloss/108.html) |
+| `cup` | Cup | [CUP](https://aslsignbank.com/dictionary/gloss/388.html) |
+| `fork` | Fork | [FORKpa](https://aslsignbank.com/dictionary/gloss/136.html) |
+| `spoon` | Spoon | [SPOON](https://aslsignbank.com/dictionary/gloss/3132.html) |
+| `thirsty` | Thirsty | [THIRSTY](https://aslsignbank.com/dictionary/gloss/293.html) |
+| `full` | Full | [FULL](https://aslsignbank.com/dictionary/gloss/139.html) |
+| `meat` | Meat | [MEAT](https://aslsignbank.com/dictionary/gloss/1622.html) |
+| `home` | Home | [HOME](https://aslsignbank.com/dictionary/gloss/152.html) |
+| `house` | House | [HOUSE](https://aslsignbank.com/dictionary/gloss/486.html) |
+| `kitchen` | Kitchen | [KITCHEN](https://aslsignbank.com/dictionary/gloss/557.html) |
+| `door` | Door | [DOORb](https://aslsignbank.com/dictionary/gloss/116.html) |
+| `window` | Window | [WINDOW](https://aslsignbank.com/dictionary/gloss/322.html) |
+| `light` | Light | [LIGHT](https://aslsignbank.com/dictionary/gloss/497.html) |
+| `table` | Table | [TABLE](https://aslsignbank.com/dictionary/gloss/661.html) |
+| `chair` | Chair | [CHAIR](https://aslsignbank.com/dictionary/gloss/378.html) |
+| `bed` | Bed | [BEDpa](https://aslsignbank.com/dictionary/gloss/384.html) |
+| `clean` | Clean | [CLEAN](https://aslsignbank.com/dictionary/gloss/431.html) |
+| `dirty` | Dirty | [DIRTY](https://aslsignbank.com/dictionary/gloss/109.html) |
+| `trash` | Trash | [TRASH](https://aslsignbank.com/dictionary/gloss/2107.html) |
+| `phone` | Phone | [TELEPHONE](https://aslsignbank.com/dictionary/gloss/546.html) |
+| `tv` | TV | [TVrep](https://aslsignbank.com/dictionary/gloss/4414.html) |
+| `computer` | Computer | [COMPUTER-ARMhand](https://aslsignbank.com/dictionary/gloss/791.html) |
+| `toy` | Toy | [TOY](https://aslsignbank.com/dictionary/gloss/307.html) |
+| `game` | Game | [GAME](https://aslsignbank.com/dictionary/gloss/463.html) |
+| `school` | School | [SCHOOL](https://aslsignbank.com/dictionary/gloss/247.html) |
+| `learn` | Learn | [LEARN](https://aslsignbank.com/dictionary/gloss/170.html) |
+| `book` | Book | [BOOK](https://aslsignbank.com/dictionary/gloss/418.html) |
+| `read` | Read | [READ](https://aslsignbank.com/dictionary/gloss/341.html) |
+| `write` | Write | [WRITEbo](https://aslsignbank.com/dictionary/gloss/1467.html) |
+| `draw` | Draw | [DRAW](https://aslsignbank.com/dictionary/gloss/444.html) |
+| `paper` | Paper | [PAPER](https://aslsignbank.com/dictionary/gloss/588.html) |
+| `picture` | Picture | [PICTURE](https://aslsignbank.com/dictionary/gloss/215.html) |
+| `color` | Color | [COLOR](https://aslsignbank.com/dictionary/gloss/433.html) |
+| `math` | Math | [MATH](https://aslsignbank.com/dictionary/gloss/2163.html) |
+| `homework` | Homework | [HOMEWORK](https://aslsignbank.com/dictionary/gloss/2937.html) |
+| `backpack` | Backpack | [BACKPACKa](https://aslsignbank.com/dictionary/gloss/408.html) |
+| `sign` | Sign | [SIGN](https://aslsignbank.com/dictionary/gloss/256.html) |
+| `ask` | Ask | [ASKix](https://aslsignbank.com/dictionary/gloss/22.html) |
+| `question` | Question | [QUESTION](https://aslsignbank.com/dictionary/gloss/3775.html) |
+| `eyes` | Eyes | [EYES](https://aslsignbank.com/dictionary/gloss/1374.html) |
+| `teeth` | Teeth | [TEETH](https://aslsignbank.com/dictionary/gloss/1187.html) |
+| `stomach` | Stomach | [STOMACH](https://aslsignbank.com/dictionary/gloss/1128.html) |
+| `sick` | Sick | [SICKstr](https://aslsignbank.com/dictionary/gloss/255.html) |
+| `hurt` | Hurt | [PAIN](https://aslsignbank.com/dictionary/gloss/489.html) |
+| `headache` | Headache | [HEADACHE](https://aslsignbank.com/dictionary/gloss/1997.html) |
+| `cough` | Cough | [COUGH](https://aslsignbank.com/dictionary/gloss/1169.html) |
+| `fever` | Fever | [FEVERpro](https://aslsignbank.com/dictionary/gloss/2390.html) |
+| `throw-up` | Throw up | [VOMIT](https://aslsignbank.com/dictionary/gloss/3152.html) |
+| `medicine` | Medicine | [MEDICINE](https://aslsignbank.com/dictionary/gloss/1621.html) |
+| `hospital` | Hospital | [HOSPITAL](https://aslsignbank.com/dictionary/gloss/1759.html) |
+| `sleep` | Sleep | [SLEEPo](https://aslsignbank.com/dictionary/gloss/709.html) |
+| `wash-hands` | Wash hands | [WASH-HANDS](https://aslsignbank.com/dictionary/gloss/2553.html) |
+| `brush-teeth` | Brush teeth | [TOOTHBRUSH](https://aslsignbank.com/dictionary/gloss/303.html) |
+| `glasses` | Glasses | [GLASSES](https://aslsignbank.com/dictionary/gloss/467.html) |
+| `hearing-aid` | Hearing aid | [HEARING-AIDx](https://aslsignbank.com/dictionary/gloss/1772.html) |
+| `safe` | Safe | [SAFE](https://aslsignbank.com/dictionary/gloss/562.html) |
+| `danger` | Danger | [DANGEROUSsym](https://aslsignbank.com/dictionary/gloss/591.html) |
+| `emergency` | Emergency | [EMERGENCY](https://aslsignbank.com/dictionary/gloss/3525.html) |
+| `careful` | Careful | [CAREFUL](https://aslsignbank.com/dictionary/gloss/68.html) |
+| `lost` | Lost | [LOST5](https://aslsignbank.com/dictionary/gloss/178.html) |
+| `come` | Come | [COMEstr](https://aslsignbank.com/dictionary/gloss/434.html) |
+| `walk` | Walk | [WALKb](https://aslsignbank.com/dictionary/gloss/314.html) |
+| `run` | Run | [RUNasym](https://aslsignbank.com/dictionary/gloss/243.html) |
+| `open` | Open | [OPEN](https://aslsignbank.com/dictionary/gloss/520.html) |
+| `close` | Close | [CLOSE](https://aslsignbank.com/dictionary/gloss/87.html) |
+| `give` | Give | [GIVEo](https://aslsignbank.com/dictionary/gloss/466.html) |
+| `find` | Find | [FIND](https://aslsignbank.com/dictionary/gloss/2916.html) |
+| `look` | Look | [LOOK](https://aslsignbank.com/dictionary/gloss/500.html) |
+| `see` | See | [SEE](https://aslsignbank.com/dictionary/gloss/538.html) |
+| `listen` | Listen | [LISTENthree](https://aslsignbank.com/dictionary/gloss/478.html) |
+| `talk` | Talk | [TALK](https://aslsignbank.com/dictionary/gloss/289.html) |
+| `make` | Make | [MAKEstr](https://aslsignbank.com/dictionary/gloss/2954.html) |
+| `cook` | Cook | [COOK](https://aslsignbank.com/dictionary/gloss/2584.html) |
+| `work` | Work | [WORK](https://aslsignbank.com/dictionary/gloss/1450.html) |
+| `wash` | Wash | [WASH](https://aslsignbank.com/dictionary/gloss/316.html) |
+| `change` | Change | [CHANGEx](https://aslsignbank.com/dictionary/gloss/1053.html) |
+| `drive` | Drive | [DRIVEpro](https://aslsignbank.com/dictionary/gloss/445.html) |
+| `fall-down` | Fall down | [FALLb](https://aslsignbank.com/dictionary/gloss/450.html) |
+| `wake-up` | Wake up | [AWAKE](https://aslsignbank.com/dictionary/gloss/2354.html) |
+| `store` | Store | [SHOP](https://aslsignbank.com/dictionary/gloss/1039.html) |
+| `restaurant` | Restaurant | [RESTAURANT](https://aslsignbank.com/dictionary/gloss/969.html) |
+| `library` | Library | [LIBRARY](https://aslsignbank.com/dictionary/gloss/567.html) |
+| `movie` | Movie | [MOVIE](https://aslsignbank.com/dictionary/gloss/590.html) |
+| `outside` | Outside | [OUTSIDE](https://aslsignbank.com/dictionary/gloss/209.html) |
+| `inside` | Inside | [INSIDE](https://aslsignbank.com/dictionary/gloss/490.html) |
+| `here` | Here | [HERE](https://aslsignbank.com/dictionary/gloss/484.html) |
+| `car` | Car | [CAR](https://aslsignbank.com/dictionary/gloss/428.html) |
+| `bicycle` | Bicycle | [BICYCLE](https://aslsignbank.com/dictionary/gloss/379.html) |
+| `airplane` | Airplane | [AIRPLANE](https://aslsignbank.com/dictionary/gloss/401.html) |
+| `now` | Now | [NOW](https://aslsignbank.com/dictionary/gloss/517.html) |
+| `later` | Later | [LATERb](https://aslsignbank.com/dictionary/gloss/1688.html) |
+| `soon` | Soon | [SOONch](https://aslsignbank.com/dictionary/gloss/266.html) |
+| `today` | Today | [TODAY](https://aslsignbank.com/dictionary/gloss/299.html) |
+| `tomorrow` | Tomorrow | [TOMORROW](https://aslsignbank.com/dictionary/gloss/301.html) |
+| `yesterday` | Yesterday | [YESTERDAYy](https://aslsignbank.com/dictionary/gloss/328.html) |
+| `morning` | Morning | [MORNING](https://aslsignbank.com/dictionary/gloss/190.html) |
+| `afternoon` | Afternoon | [AFTERNOON](https://aslsignbank.com/dictionary/gloss/6.html) |
+| `day` | Day | [DAYdown](https://aslsignbank.com/dictionary/gloss/102.html) |
+| `week` | Week | [WEEK](https://aslsignbank.com/dictionary/gloss/1418.html) |
+| `monday` | Monday | [MONDAY](https://aslsignbank.com/dictionary/gloss/1597.html) |
+| `tuesday` | Tuesday | [TUESDAY](https://aslsignbank.com/dictionary/gloss/665.html) |
+| `wednesday` | Wednesday | [WEDNESDAY](https://aslsignbank.com/dictionary/gloss/1417.html) |
+| `thursday` | Thursday | [THURSDAYh](https://aslsignbank.com/dictionary/gloss/1228.html) |
+| `friday` | Friday | [FRIDAY](https://aslsignbank.com/dictionary/gloss/558.html) |
+| `saturday` | Saturday | [SATURDAY](https://aslsignbank.com/dictionary/gloss/997.html) |
+| `sunday` | Sunday | [SUNDAY8](https://aslsignbank.com/dictionary/gloss/676.html) |
+| `weekend` | Weekend | [WEEKENDw](https://aslsignbank.com/dictionary/gloss/1419.html) |
+| `before` | Before | [BEFORE](https://aslsignbank.com/dictionary/gloss/37.html) |
+| `again` | Again | [AGAIN](https://aslsignbank.com/dictionary/gloss/400.html) |
+| `always` | Always | [ALWAYS](https://aslsignbank.com/dictionary/gloss/265.html) |
+| `never` | Never | [NEVER](https://aslsignbank.com/dictionary/gloss/1575.html) |
+| `sometimes` | Sometimes | [SOMETIME](https://aslsignbank.com/dictionary/gloss/1094.html) |
+| `not-yet` | Not yet | [NOT-YET](https://aslsignbank.com/dictionary/gloss/200.html) |
+| `every-day` | Every day | [DAILY](https://aslsignbank.com/dictionary/gloss/1203.html) |
+| `birthday` | Birthday | [BIRTHDAY](https://aslsignbank.com/dictionary/gloss/412.html) |
+| `hot` | Hot | [HOT](https://aslsignbank.com/dictionary/gloss/485.html) |
+| `cold` | Cold | [COLD](https://aslsignbank.com/dictionary/gloss/432.html) |
+| `warm` | Warm | [WARM](https://aslsignbank.com/dictionary/gloss/1410.html) |
+| `sun` | Sun | [SUNo5](https://aslsignbank.com/dictionary/gloss/678.html) |
+| `rain` | Rain | [RAIN](https://aslsignbank.com/dictionary/gloss/1011.html) |
+| `snow` | Snow | [SNOWstr](https://aslsignbank.com/dictionary/gloss/686.html) |
+| `spring` | Spring | [SPRING](https://aslsignbank.com/dictionary/gloss/1105.html) |
+| `summer` | Summer | [SUMMER](https://aslsignbank.com/dictionary/gloss/668.html) |
+| `autumn` | Autumn | [AUTUMN](https://aslsignbank.com/dictionary/gloss/451.html) |
+| `tree` | Tree | [TREE](https://aslsignbank.com/dictionary/gloss/342.html) |
+| `flower` | Flower | [FLOWER](https://aslsignbank.com/dictionary/gloss/381.html) |
+| `animal` | Animal | [ANIMAL](https://aslsignbank.com/dictionary/gloss/16.html) |
+| `dog` | Dog | [DOGsnap](https://aslsignbank.com/dictionary/gloss/376.html) |
+| `cat` | Cat | [CATf](https://aslsignbank.com/dictionary/gloss/1037.html) |
+| `bird` | Bird | [BIRD](https://aslsignbank.com/dictionary/gloss/361.html) |
+| `fish` | Fish | [FISH](https://aslsignbank.com/dictionary/gloss/387.html) |
+| `horse` | Horse | [HORSE](https://aslsignbank.com/dictionary/gloss/391.html) |
+| `cow` | Cow | [COW](https://aslsignbank.com/dictionary/gloss/436.html) |
+| `pig` | Pig | [PIG](https://aslsignbank.com/dictionary/gloss/525.html) |
+| `sheep` | Sheep | [SHEEP](https://aslsignbank.com/dictionary/gloss/390.html) |
+| `bug` | Bug | [BUG](https://aslsignbank.com/dictionary/gloss/422.html) |
+| `clothes` | Clothes | [CLOTHES](https://aslsignbank.com/dictionary/gloss/91.html) |
+| `shirt` | Shirt | [SHIRT](https://aslsignbank.com/dictionary/gloss/92.html) |
+| `pants` | Pants | [PANTSb](https://aslsignbank.com/dictionary/gloss/871.html) |
+| `shoes` | Shoes | [SHOES](https://aslsignbank.com/dictionary/gloss/393.html) |
+| `socks` | Socks | [SOCKS](https://aslsignbank.com/dictionary/gloss/1093.html) |
+| `coat` | Coat | [JACKETy](https://aslsignbank.com/dictionary/gloss/95.html) |
+| `underwear` | Underwear | [UNDERWEAR](https://aslsignbank.com/dictionary/gloss/1358.html) |
+| `hat` | Hat | [HAT](https://aslsignbank.com/dictionary/gloss/477.html) |
+| `blue` | Blue | [BLUE](https://aslsignbank.com/dictionary/gloss/417.html) |
+| `green` | Green | [GREEN](https://aslsignbank.com/dictionary/gloss/475.html) |
+| `orange` | Orange | [ORANGE](https://aslsignbank.com/dictionary/gloss/521.html) |
+| `purple` | Purple | [PURPLE](https://aslsignbank.com/dictionary/gloss/989.html) |
+| `pink` | Pink | [PINKp](https://aslsignbank.com/dictionary/gloss/903.html) |
+| `black` | Black | [BLACK](https://aslsignbank.com/dictionary/gloss/415.html) |
+| `white` | White | [WHITE](https://aslsignbank.com/dictionary/gloss/568.html) |
+| `brown` | Brown | [BROWN](https://aslsignbank.com/dictionary/gloss/53.html) |
+| `gray` | Gray | [GRAY](https://aslsignbank.com/dictionary/gloss/1857.html) |
+| `one` | One | [ONE](https://aslsignbank.com/dictionary/gloss/519.html) |
+| `two` | Two | [TWO](https://aslsignbank.com/dictionary/gloss/1336.html) |
+| `three` | Three | [THREE](https://aslsignbank.com/dictionary/gloss/1216.html) |
+| `four` | Four | [FOUR](https://aslsignbank.com/dictionary/gloss/461.html) |
+| `five` | Five | [FIVE](https://aslsignbank.com/dictionary/gloss/459.html) |
+| `six` | Six | [SIX](https://aslsignbank.com/dictionary/gloss/603.html) |
+| `seven` | Seven | [SEVEN](https://aslsignbank.com/dictionary/gloss/641.html) |
+| `eight` | Eight | [EIGHT](https://aslsignbank.com/dictionary/gloss/635.html) |
+| `nine` | Nine | [NINE](https://aslsignbank.com/dictionary/gloss/1570.html) |
+| `ten` | Ten | [TEN](https://aslsignbank.com/dictionary/gloss/612.html) |
+| `many` | Many | [MANY](https://aslsignbank.com/dictionary/gloss/504.html) |
+| `all` | All | [ALL](https://aslsignbank.com/dictionary/gloss/11.html) |
+| `some` | Some | [SOME](https://aslsignbank.com/dictionary/gloss/264.html) |
+| `big` | Big | [BIGix](https://aslsignbank.com/dictionary/gloss/772.html) |
+| `small` | Small | [SMALL](https://aslsignbank.com/dictionary/gloss/174.html) |
+| `new` | New | [NEW](https://aslsignbank.com/dictionary/gloss/195.html) |
+| `old` | Old | [OLD](https://aslsignbank.com/dictionary/gloss/202.html) |
+| `easy` | Easy | [EASY](https://aslsignbank.com/dictionary/gloss/684.html) |
+| `hard` | Hard | [HARD](https://aslsignbank.com/dictionary/gloss/146.html) |
+| `same` | Same | [SAME](https://aslsignbank.com/dictionary/gloss/534.html) |
+| `different` | Different | [DIFFERENTstr](https://aslsignbank.com/dictionary/gloss/106.html) |
+| `wrong` | Wrong | [WRONG](https://aslsignbank.com/dictionary/gloss/326.html) |
+| `correct` | Correct | [RIGHT](https://aslsignbank.com/dictionary/gloss/533.html) |
+| `favorite` | Favorite | [FAVORITE](https://aslsignbank.com/dictionary/gloss/225.html) |
+| `ready` | Ready | [READY](https://aslsignbank.com/dictionary/gloss/33.html) |
+| `fast` | Fast | [FASTflick](https://aslsignbank.com/dictionary/gloss/1388.html) |
+| `funny` | Funny | [FUNNYu](https://aslsignbank.com/dictionary/gloss/142.html) |
+| `fun` | Fun | [FUN](https://aslsignbank.com/dictionary/gloss/141.html) |
+| `when` | When | [WHEN](https://aslsignbank.com/dictionary/gloss/1426.html) |
+| `which` | Which | [WHICH](https://aslsignbank.com/dictionary/gloss/1428.html) |
+| `how-many` | How many | [HOW-MANY](https://aslsignbank.com/dictionary/gloss/2542.html) |
+| `know` | Know | [KNOWb](https://aslsignbank.com/dictionary/gloss/3168.html) |
+| `think` | Think | [THINK](https://aslsignbank.com/dictionary/gloss/398.html) |
+| `remember` | Remember | [REMEMBERsym](https://aslsignbank.com/dictionary/gloss/532.html) |
+| `forget` | Forget | [FORGET](https://aslsignbank.com/dictionary/gloss/565.html) |
+| `maybe` | Maybe | [MAYBE](https://aslsignbank.com/dictionary/gloss/505.html) |
+| `not` | Not | [NOT](https://aslsignbank.com/dictionary/gloss/515.html) |
 
 ### PopSign ASL v1.0 (1 clip)
 

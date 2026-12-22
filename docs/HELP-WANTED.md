@@ -36,20 +36,42 @@ please say so: your judgment matters more than this table.
    `npm test`.
 3. Add the clip to [CREDITS.md](../CREDITS.md), and tick or remove its row here.
 
-## 2. Open versions of the other 54 signs
+## 2. Open versions of the other 309 signs
 
-The other signs have clips, but we have no signed release for this app from those signers, and 53 of the clips are for
+The other signs have clips, but we have no signed release for this app from those signers, and 308 of the clips are for
 non-commercial use only. The open-art edition leaves them all out. New clips of consenting signers, shared under an open
 license such as CC BY 4.0, would let everyone use them. A matching set by one or two signers would be ideal.
 
-- [ ] **First five:** hungry, sleepy, shower, restroom, water
-- [ ] **Greetings and manners:** hello, goodbye, I love you, name, nice, sorry
-- [ ] **Needs and requests:** more, help, stop, please, thank you, all done, yes, no, want, eat, drink, food, milk, play, wait, go, sit, stand, slow
-- [ ] **Feelings:** happy, sad, angry, tired, scared, good, bad, like, don't like
-- [ ] **People:** me, you, my, mom, dad, friend
-- [ ] **Questions:** what, where, who, why, how
-- [ ] **Thinking:** understand, don't know
-- [ ] **Colors:** red, yellow
+- [ ] **Asking:** restroom, more, help, stop, please, all done, yes, no, want, play, wait, go, like, don't like, need,
+  have, can, can't, break time, take turns, share, with
+- [ ] **Greetings:** hello, goodbye, I love you, name, nice, sorry, thank you, welcome, excuse me, meet
+- [ ] **People:** me, you, my, mom, dad, friend, baby, brother, sister, grandma, grandpa, family, parents, aunt,
+  uncle, son, daughter, boy, girl, man, woman, child, people, teacher, student, doctor, police, firefighter, deaf, we
+- [ ] **Feelings:** sleepy, happy, sad, angry, tired, scared, feel, love, excited, proud, fine, surprise, bored,
+  worried, confused, frustrated, silly, quiet, cry, laugh, hug
+- [ ] **Food:** hungry, water, eat, drink, food, milk, apple, banana, fruit, egg, cheese, soup, sandwich, hamburger,
+  hot dog, pizza, candy, chocolate, cookie, breakfast, lunch, dinner, cup, fork, spoon, thirsty, full, meat
+- [ ] **Home:** shower, home, house, kitchen, door, window, light, table, chair, bed, clean, dirty, trash, phone, TV,
+  computer, toy, game
+- [ ] **School:** school, learn, book, read, write, draw, paper, picture, color, math, homework, backpack, sign, ask,
+  question
+- [ ] **Health and safety:** eyes, teeth, stomach, sick, hurt, headache, cough, fever, throw up, medicine, hospital,
+  sleep, wash hands, brush teeth, glasses, hearing aid, safe, danger, emergency, careful, lost
+- [ ] **Doing:** sit, stand, come, walk, run, open, close, give, find, look, see, listen, talk, make, cook, work,
+  wash, change, drive, fall down, wake up
+- [ ] **Places:** store, restaurant, library, movie, outside, inside, here, car, bicycle, airplane
+- [ ] **Time:** now, later, soon, today, tomorrow, yesterday, morning, afternoon, day, week, Monday, Tuesday,
+  Wednesday, Thursday, Friday, Saturday, Sunday, weekend, before, again, always, never, sometimes, not yet, every day,
+  birthday
+- [ ] **Animals and nature:** hot, cold, warm, sun, rain, snow, spring, summer, autumn, tree, flower, animal, dog,
+  cat, bird, fish, horse, cow, pig, sheep, bug
+- [ ] **Clothes:** clothes, shirt, pants, shoes, socks, coat, underwear, hat
+- [ ] **Colors and numbers:** red, yellow, blue, green, orange, purple, pink, black, white, brown, gray, one, two,
+  three, four, five, six, seven, eight, nine, ten
+- [ ] **Describing:** slow, good, bad, many, all, some, big, small, new, old, easy, hard, same, different, wrong,
+  correct, favorite, ready, fast, funny, fun
+- [ ] **Questions:** what, where, who, why, how, understand, don't know, when, which, how many, know, think, remember,
+  forget, maybe, not
 
 [CREDITS.md](../CREDITS.md) links the dictionary entry for the sign each Signbank clip shows.
 
@@ -75,7 +97,7 @@ should never be recorded for the built-in decks. This is a practical checklist, 
 
 ## 3. Reviews by people who know
 
-- [ ] **A Deaf or fluent ASL signer** to check every clip against its English word, the two intended signs above and the
+- [ ] **A Deaf or fluent ASL signer** to check all 309 clips against their English words, the two intended signs above and the
       26 alphabet drawings. Is the sign right, clear and common? Which regional signs should we mention?
       Please try the talk board too: it plays signs one by one, without ASL grammar or facial expression across the phrase.
 - [ ] **Autistic people** to review the whole app: wording, pictures, motion and colors.
@@ -93,16 +115,19 @@ Please pay reviewers when you can. Reviews can be shared as an issue, without an
 
 ## 5. Jobs for the maintainer
 
-- [ ] **Email ASL Signbank** through [their site](https://aslsignbank.com). The license allows sharing the clips, but the
-      people in them deserve to be asked. A draft:
+- [ ] **Hear back from ASL Signbank.** The license allows sharing the clips, but the people in them deserve to be asked. An
+      email about the first 53 clips went out on 2026-12-18, with no reply yet. The app now uses 308, so write again through
+      [their site](https://aslsignbank.com). A draft:
 
-  > Hello. heyBuddy! is a free, open-source flashcard app for nonspeaking, autistic and neurodivergent learners. It uses 53
-  > short clips from ASL Signbank under CC BY-NC-SA 4.0, with your citation and a link to each entry. We trimmed and cropped
-  > them, removed the sound and made a still from each one. The stills don't carry your logo.
+  > Hello. We wrote on 18 December about heyBuddy!, a free, open-source flashcard app for nonspeaking, autistic and
+  > neurodivergent learners. It now uses 308 short clips from ASL Signbank, up from 53, under CC BY-NC-SA 4.0, with your
+  > citation and a link to each entry. We trimmed and cropped them, removed the sound and made a still from each one. The
+  > stills don't carry your logo.
   >
-  > Are you and the signers comfortable with this use? The files will be in a public GitHub repository, where anyone can copy
-  > them and where they may be used to train AI. Is our credit right, and would you like the logo on the stills? We will
-  > remove any clip you or a signer would rather not have included.
+  > Are you and the signers comfortable with this use? The files are in a public GitHub repository, where anyone can copy
+  > them and where they may be used to train AI. Your site says it is not a teaching resource: are you comfortable with the
+  > clips being used to teach words? Is our credit right, and would you like the logo on the stills? We will remove any clip
+  > you or a signer would rather not have included.
 
 - [ ] **Replace the app icon and splash screen** in `assets/images/` and `assets/expo.icon/`. They are Expo template
       placeholders that show Expo's logo. This needs an original, calm design with a license we can record.

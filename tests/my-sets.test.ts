@@ -11,7 +11,7 @@ import { PICTURE_DECKS } from '@/lib/picture-decks';
 import { addPicture, createCustomSet, newId } from '@/lib/sets';
 import { setIcon } from '@/lib/set-icon';
 import { MAX_PICTURES, type CardSet, type MySet, type SetCard } from '@/lib/types';
-import { findSign, fitFontSize, leavesOutMostSigns, pickerSigns, searchSigns, signMeaning } from '@/lib/word-sets';
+import { findSign, fitFontSize, isSearching, leavesOutMostSigns, pickerSigns, searchSigns, signMeaning } from '@/lib/word-sets';
 import { loadManifests } from './manifests';
 
 /** Every sign has a clip, as in the personal edition. */
@@ -213,6 +213,11 @@ test('the sign picker lists one topic, and a search looks in all of them', () =>
   assert.deepEqual(pickerSigns(ALL, '  ', 'colors').map((s) => s.id), colors);
   assert.deepEqual(pickerSigns(ALL, 'water', 'colors').map((s) => s.id), ['water']);
   assert.deepEqual(pickerSigns(NONE, '', 'colors'), []);
+  for (const query of ['', '  ', '?', '’', " ' "]) {
+    assert.equal(isSearching(query), false, `"${query}" is not a search`);
+    assert.deepEqual(pickerSigns(ALL, query, 'colors').map((s) => s.id), colors);
+  }
+  for (const query of ['water', ' water? ', '1']) assert.equal(isSearching(query), true, query);
 });
 
 test('long phrases shrink to fit the card', () => {

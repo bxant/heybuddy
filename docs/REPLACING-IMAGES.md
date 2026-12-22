@@ -99,8 +99,8 @@ Each real person who can be recognized in a **new** photo or video **must sign a
 add it. If the person is a child, a parent or guardian signs too. [HELP-WANTED.md](HELP-WANTED.md#consent-for-recordings-of-people)
 says what it must cover. Keep the signed forms safe and outside the repository.
 
-The 309 ASL clips already in the app are exceptions, accepted by the maintainer. They were published by ASL Signbank
-and PopSign under licenses that allow sharing, but their signers signed no release for this app. Don't add more clips
-like that without asking the maintainer first.
+The 309 ASL clips from ASL Signbank and PopSign are used under those projects' sharing licenses. Their signers signed no
+release for heyBuddy, and the maintainer accepts this. A clip is removed if its signer or the source asks. New recordings
+of people still need a signed release.
 
 Never put a learner's photo in the built-in decks. The *Make & edit sets* screen keeps personal photos on the device.

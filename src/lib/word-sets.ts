@@ -19,9 +19,14 @@ export function leavesOutMostSigns(manifest: MediaManifest): boolean {
   return searchSigns(manifest).length < ASL_SIGNS.length / 2;
 }
 
+/** Whether the text searches for anything: spaces and punctuation alone do not. */
+export function isSearching(query: string): boolean {
+  return plain(query) !== '';
+}
+
 /** What the sign picker lists: one topic's signs, or every match while there is a search. */
 export function pickerSigns(manifest: MediaManifest, query: string, topic: SignTopicId): Sign[] {
-  return plain(query) ? searchSigns(manifest, query) : searchSigns(manifest).filter((s) => s.topic === topic);
+  return isSearching(query) ? searchSigns(manifest, query) : searchSigns(manifest).filter((s) => s.topic === topic);
 }
 
 /** A card's sign, or undefined when none is chosen, it no longer exists, or this edition leaves it out. */

@@ -11,7 +11,7 @@ import { TAP, UI } from '@/constants/theme';
 import type { SignTopicId } from '@/data/asl';
 import { DECK_MEDIA } from '@/data/card-media';
 import { useReduceMotion } from '@/hooks/use-reduce-motion';
-import { leavesOutMostSigns, pickerSigns, type Sign } from '@/lib/word-sets';
+import { isSearching, leavesOutMostSigns, pickerSigns, type Sign } from '@/lib/word-sets';
 
 const PREVIEW = { width: 280, height: 210 };
 const THUMB = { width: 120, height: 90 };
@@ -36,6 +36,7 @@ export function SignPicker({ onUse }: { onUse: (signId: string) => void }) {
   const [query, setQuery] = useState('');
   const [looking, setLooking] = useState<Sign | null>(null);
   const [topic, setTopic] = useState<SignTopicId>('asking');
+  const searching = isSearching(query);
   const signs = pickerSigns(DECK_MEDIA.asl, query, topic);
 
   return (
@@ -63,10 +64,12 @@ export function SignPicker({ onUse }: { onUse: (signId: string) => void }) {
         style={styles.input}
       />
       {/* A search looks in every topic, so there is no topic to choose then. */}
-      {query.trim() ? null : <TopicChoice topic={topic} onChange={setTopic} />}
+      {searching ? null : <TopicChoice topic={topic} onChange={setTopic} />}
       {signs.length === 0 ? (
         <Text style={styles.label} accessibilityLiveRegion="polite">
-          No sign found. Try another word, or clear the search to choose a topic.
+          {searching
+            ? 'No sign found. Try another word, or clear the search to choose a topic.'
+            : 'This topic has no signs to show. Choose another topic.'}
         </Text>
       ) : null}
       <View style={styles.grid}>

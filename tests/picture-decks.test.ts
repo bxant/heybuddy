@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 
-import { ASL_ESSENTIALS, ASL_STARTER } from '@/data/asl';
+import { ASL_ESSENTIALS, ASL_MORE, ASL_SIGNS, ASL_STARTER, SIGN_TOPICS } from '@/data/asl';
 import { commonsLetter } from '@/data/credit-sources';
 import { mediaFor, PLACEHOLDER, type MediaAsset } from '@/lib/card-media';
 import { PICTURE_DECK_IDS, PICTURE_DECKS } from '@/lib/picture-decks';
@@ -20,14 +20,24 @@ test('one ASL word deck: Hungry, Sleepy, Shower, Restroom, Water come first, in 
   const first = ['Hungry', 'Sleepy', 'Shower', 'Restroom', 'Water'];
   assert.deepEqual(ASL_STARTER.map((c) => c.word), first);
   assert.deepEqual(PICTURE_DECKS.asl.cards.slice(0, 5).map((c) => c.label), first);
-  assert.equal(PICTURE_DECKS.asl.cards.length, ASL_STARTER.length + ASL_ESSENTIALS.length);
+  assert.equal(PICTURE_DECKS.asl.cards.length, ASL_STARTER.length + ASL_ESSENTIALS.length + ASL_MORE.length);
 });
 
-test('the ASL deck has about 50 everyday signs after the first five, each once', () => {
-  assert.ok(ASL_ESSENTIALS.length >= 45 && ASL_ESSENTIALS.length <= 55, `${ASL_ESSENTIALS.length} signs`);
-  for (const w of ['Yes', 'No', 'More', 'Stop', 'Help', 'Please', 'Thank you', 'All done', 'Eat', 'Drink', 'Mom', 'Dad', 'Happy', 'Sad']) {
-    assert.ok(ASL_ESSENTIALS.some((c) => c.word === w), w);
-  }
+/** The deck before it grew to about 300 signs. Saved sets and practice notes point to these ids. */
+const FIRST_56 =
+  'hungry sleepy shower restroom water hello goodbye i-love-you name nice sorry more help stop please thank-you all-done yes no ' +
+  'want eat drink food milk play wait go sit stand slow happy sad angry tired scared good bad like dont-like ok me you my mom dad ' +
+  'friend what where who why how understand dont-understand dont-know red yellow';
+
+test('the ASL deck keeps its first 56 signs, in order, and adds the rest after them', () => {
+  assert.deepEqual(ASL_SIGNS.slice(0, 56).map((s) => s.id), FIRST_56.split(' '));
+  assert.ok(ASL_SIGNS.length >= 290 && ASL_SIGNS.length <= 320, `${ASL_SIGNS.length} signs`);
+  assert.equal(new Set(ASL_SIGNS.map((s) => s.word.toLowerCase())).size, ASL_SIGNS.length, 'each word once');
+});
+
+test('every topic has signs, and every sign has one of the topics', () => {
+  const topics = SIGN_TOPICS.map((t) => t.id);
+  assert.deepEqual([...new Set(ASL_SIGNS.map((s) => s.topic))].sort(), [...topics].sort());
 });
 
 test('the ASL alphabet deck has A to Z in order, each with its own real picture', () => {

@@ -21,7 +21,7 @@ a file and edit one line of the manifest. Art from a new source also needs that 
    water: { type: 'image', src: require('./water.jpg'), credit: signbank(1414, 'WATER'), commercial: false },
    'thank-you': { type: 'sequence', frames: [require('./thank-you-1.jpg'), require('./thank-you-2.jpg')], credit: signbank(1198, 'THANK-YOU'), commercial: false },
    hungry: { type: 'emoji', emoji: '😋' },        // a bundled Twemoji picture (see below)
-   ok: { type: 'placeholder' },                   // shows "Photo coming soon" + the word
+   'dont-understand': { type: 'placeholder' },    // shows "Photo coming soon" + the word
    ```
 
    Write each path as a plain `require('./file')` string. The app bundles the file at build time, so the path

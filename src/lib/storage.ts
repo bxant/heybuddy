@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import { ASK_STEPS, type AskStep } from '@/lib/exchange';
 import { sanitizeHands, type HandState } from '@/lib/hands';
 import { loadMySets } from '@/lib/my-sets';
 import { sanitizeMarks, type PracticeMark } from '@/lib/practice';
@@ -31,6 +32,8 @@ export type Settings = {
   shuffle: Record<string, boolean>;
   /** Hand size and current round per deck id, for decks studied a hand at a time (missing = not started). */
   hands?: Record<string, HandState>;
+  /** The step the Ask screen is on (missing = the first). */
+  askStep?: AskStep;
 };
 export const DEFAULT_SETTINGS: Settings = { shuffle: {} };
 
@@ -74,12 +77,16 @@ export async function saveSets(profileId: string, sets: MySet[]): Promise<void> 
 /** Defensive parse of saved settings. */
 export function sanitizeSettings(raw: unknown): Settings {
   const shuffle: Record<string, boolean> = {};
-  const saved = (raw as Partial<Settings> | null | undefined)?.shuffle;
+  const { shuffle: saved, askStep } = (raw as Partial<Settings> | null | undefined) ?? {};
   if (saved && typeof saved === 'object') {
     for (const [k, v] of Object.entries(saved)) if (v === true) shuffle[k] = true;
   }
   const hands = sanitizeHands((raw as Partial<Settings> | null | undefined)?.hands);
-  return { shuffle, ...(Object.keys(hands).length > 0 ? { hands } : {}) };
+  return {
+    shuffle,
+    ...(Object.keys(hands).length > 0 ? { hands } : {}),
+    ...(askStep && ASK_STEPS.includes(askStep) ? { askStep } : {}),
+  };
 }
 
 export async function loadSettings(profileId: string): Promise<Settings> {

@@ -6,9 +6,8 @@ import { test } from 'node:test';
 
 import { ASL_ESSENTIALS, ASL_STARTER } from '@/data/asl';
 import { commonsLetter } from '@/data/credit-sources';
-import { NOT_OKAY_BEHAVIORS, OKAY_BEHAVIORS } from '@/data/behavior';
 import { mediaFor, PLACEHOLDER, type MediaAsset } from '@/lib/card-media';
-import { PICTURE_DECK_IDS, PICTURE_DECKS, pictureBackText } from '@/lib/picture-decks';
+import { PICTURE_DECK_IDS, PICTURE_DECKS } from '@/lib/picture-decks';
 import { getEdition, isPictureAllowed, readClearance } from '../edition';
 import { loadManifests } from './manifests';
 
@@ -53,40 +52,6 @@ test('card ids are unique within each deck', () => {
   }
 });
 
-test('behavior decks: coping cards are okay behaviors; every not-okay card flips to an okay replacement', () => {
-  const okay = OKAY_BEHAVIORS.map((c) => c.label);
-  for (const l of ['Squeeze a pillow', 'Press hands together', 'Ask for a break']) assert.ok(okay.includes(l), l);
-  for (const c of NOT_OKAY_BEHAVIORS) {
-    assert.ok(OKAY_BEHAVIORS.some((o) => o.id === c.insteadId), `${c.id} -> ${c.insteadId}`);
-  }
-  for (const c of PICTURE_DECKS['not-okay-behaviors'].cards) assert.ok(c.instead, `${c.id} has a replacement`);
-  const insteadOf = (id: string) => PICTURE_DECKS['not-okay-behaviors'].cards.find((c) => c.id === id)?.instead?.label;
-  assert.equal(insteadOf('hitting'), 'Gentle hands');
-  assert.equal(insteadOf('yelling'), 'Quiet voice');
-  assert.equal(insteadOf('throwing'), 'Ask for a break');
-  // The okay deck stays a deck of its own.
-  assert.equal(PICTURE_DECKS['okay-behaviors'].cards.length, OKAY_BEHAVIORS.length);
-});
-
-test('no behavior card is about self-injury, blood or injury', () => {
-  const banned = /self|myself|head.?bang|bang.*head|blood|injur|wound|cut|scratch|hurt/i;
-  for (const c of [...OKAY_BEHAVIORS, ...NOT_OKAY_BEHAVIORS]) {
-    assert.ok(!banned.test(c.label) && !banned.test(c.id), c.label);
-  }
-});
-
-test('the back names the label, or the okay replacement', () => {
-  for (const id of PICTURE_DECK_IDS) {
-    for (const card of PICTURE_DECKS[id].cards) {
-      const back = pictureBackText(card);
-      if (card.instead) assert.ok(back.includes(card.instead.label.toLowerCase()), `${id}/${card.id} back`);
-      else assert.equal(back, card.label);
-    }
-  }
-  const pushing = PICTURE_DECKS['not-okay-behaviors'].cards.find((c) => c.id === 'pushing')!;
-  assert.equal(pictureBackText(pushing), 'Instead of pushing: gentle hands.');
-});
-
 test('a card missing from its manifest falls back to the placeholder', () => {
   assert.deepEqual(mediaFor({}, 'anything'), PLACEHOLDER);
   assert.deepEqual(mediaFor({ a: { type: 'emoji', emoji: '🙏' } }, 'a'), { type: 'emoji', emoji: '🙏' });
@@ -96,7 +61,7 @@ test('a card missing from its manifest falls back to the placeholder', () => {
 test('each deck manifest loads and has one entry per card', () => {
   const manifests = loadManifests('personal');
   for (const id of PICTURE_DECK_IDS) {
-    assert.deepEqual(Object.keys(manifests[id]).sort(), PICTURE_DECKS[id].cards.map((c) => c.id).sort(), `${id} manifest keys`);
+    assert.deepEqual(Object.keys(manifests[id]).sort(), [...PICTURE_DECKS[id].cards, ...(PICTURE_DECKS[id].notInDeck ?? [])].map((c) => c.id).sort(), `${id} manifest keys`);
   }
 });
 
@@ -121,7 +86,7 @@ test('clearance: only files whose every entry says commercial: true are cleared'
 
 test('personal has every picture; commercial has only the cleared ones', () => {
   const file = (f: string) => path.join(ROOT, 'assets', f);
-  const held = ['cards/asl/hello.mp4', 'cards/asl/hello.jpg', 'cards/okay-behaviors/share.png', 'cards/not-okay-behaviors/hitting.png'];
+  const held = ['cards/asl/hello.mp4', 'cards/asl/hello.jpg', 'cards/picture-cards/squeeze-pillow.png'];
   const cleared = ['cards/asl-alphabet/a.svg', 'cards/asl-alphabet/z.svg', 'emoji/1f64f.svg'];
   for (const f of [...held, ...cleared]) assert.ok(isPictureAllowed(file(f), 'personal'), f);
   for (const f of held) assert.ok(!isPictureAllowed(file(f), 'commercial'), f);

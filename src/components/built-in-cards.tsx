@@ -10,7 +10,7 @@ import { ChalkLetter } from '@/components/chalk-letter';
 import { CountPictures, PER_ROW, rowsOf } from '@/components/count-pictures';
 import { Emoji } from '@/components/emoji';
 import { setDeckCard } from '@/components/flip-card';
-import { BEHAVIOR, CHALK_FONT, letterColor, UI } from '@/constants/theme';
+import { CHALK_FONT, letterColor, UI } from '@/constants/theme';
 import { DECK_MEDIA } from '@/data/card-media';
 import { isPlaceholder, mediaFor } from '@/lib/card-media';
 import type { CatalogCard } from '@/lib/catalog';
@@ -18,6 +18,7 @@ import { answerText, equationText, problemText, signOf, type MathProblem } from 
 import { countPhrase, numberBackText, type NumberCard } from '@/lib/numbers';
 import { pictureBackText, type PictureCard, type PictureDeck } from '@/lib/picture-decks';
 import { LETTERS } from '@/lib/sets';
+import { fitFontSize } from '@/lib/word-sets';
 
 /** A built-in card, as its own deck shows it. */
 export function catalogDeckCard(card: CatalogCard, width: number, height: number): DeckCard {
@@ -34,14 +35,13 @@ export function catalogDeckCard(card: CatalogCard, width: number, height: number
   }
 }
 
-/** Front and back of one behavior, ASL sign or ASL letter card. */
+/** Front and back of one request, ASL sign or ASL letter card. */
 export function pictureCard(deck: PictureDeck, card: PictureCard, width: number, height: number): DeckCard {
   const media = mediaFor(DECK_MEDIA[deck.id], card.id);
   const placeholder = isPlaceholder(media);
   const letter = deck.kind === 'asl-letter';
-  const behavior = deck.kind === 'okay' || deck.kind === 'not-okay';
-  const colors = deck.kind === 'okay' ? BEHAVIOR.okay : BEHAVIOR.notOkay;
-  const what = behavior ? 'A picture of a behavior' : letter ? 'An A S L letter' : 'An A S L sign';
+  const request = deck.kind === 'request';
+  const what = request ? 'A picture' : letter ? 'An A S L letter' : 'An A S L sign';
   const box = { w: width - 56, h: height - 110 };
 
   return {
@@ -51,66 +51,37 @@ export function pictureCard(deck: PictureDeck, card: PictureCard, width: number,
       : `${what}. Tap to flip and see what it is.`,
     backLabel: `${pictureBackText(card)} Tap to flip back.`,
     clipSide: media.type === 'video' ? 'front' : undefined,
-    frontBackground: behavior ? colors.card : undefined,
-    // A not-okay card flips to its okay replacement, on a green card.
     // An ASL letter flips to the chalkboard, like the front of an ABC card.
-    backBackground: card.instead ? BEHAVIOR.okay.card : letter ? UI.board : undefined,
+    backBackground: letter ? UI.board : undefined,
     front: (
       <>
-        <CardMediaView media={media} width={box.w} height={box.h} word={card.label} plate={behavior || letter} />
+        <CardMediaView media={media} width={box.w} height={box.h} word={card.label} plate={request || letter} />
         <Text style={styles.hint}>tap to flip</Text>
       </>
     ),
-    back: card.instead ? (
-      <ReplacementBack card={card} instead={card.instead} width={width} height={height} />
-    ) : behavior ? (
-      <BehaviorBack card={card} width={width} height={height} />
-    ) : letter ? (
+    back: letter ? (
       <ChalkLetter
         letter={card.label}
         fontSize={height * 0.62}
         lineHeight={height * 0.8}
         color={letterColor(LETTERS.indexOf(card.label))}
       />
+    ) : card.sentence ? (
+      <SentenceBack label={card.label} sentence={card.sentence} width={width} height={height} />
     ) : (
       <SignBack card={card} width={width} height={height} />
     ),
   };
 }
 
-/** Back of an okay-behavior card: its label on paper. */
-function BehaviorBack({ card, width, height }: { card: PictureCard; width: number; height: number }) {
-  const labelSize = Math.min(height * 0.15, width / Math.max(card.label.length * 0.5, 5), 84);
+/** Back of a request card: its word, large, and the sentence that explains it. */
+function SentenceBack({ label, sentence, width, height }: { label: string; sentence: string; width: number; height: number }) {
+  const inner = width - 48;
+  const sentenceSize = fitFontSize(sentence, inner, height * 0.3, 36);
   return (
     <View style={styles.back}>
-      <View style={[styles.tag, { backgroundColor: BEHAVIOR.okay.card }]}>
-        <Text style={styles.tagText}>Okay</Text>
-      </View>
-      <Text style={[styles.label, { fontSize: labelSize, color: BEHAVIOR.okay.ink }]}>{card.label}</Text>
-    </View>
-  );
-}
-
-/** Back of a not-okay card: the okay behavior to do instead, with its picture, on a green card. */
-function ReplacementBack({
-  card,
-  instead,
-  width,
-  height,
-}: {
-  card: PictureCard;
-  instead: { id: string; label: string };
-  width: number;
-  height: number;
-}) {
-  const media = mediaFor(DECK_MEDIA['okay-behaviors'], instead.id);
-  const labelSize = Math.min(height * 0.12, width / Math.max(instead.label.length * 0.5, 5), 72);
-  const pic = Math.min(width - 80, height * 0.48);
-  return (
-    <View style={styles.back}>
-      <Text style={[styles.insteadOf, { fontSize: Math.min(26, width / 16) }]}>Instead of {card.label.toLowerCase()}:</Text>
-      {isPlaceholder(media) ? null : <CardMediaView media={media} width={pic} height={pic} word={instead.label} plate />}
-      <Text style={[styles.label, { fontSize: labelSize, color: UI.chalk }]}>{instead.label}</Text>
+      <Text style={[styles.label, { fontSize: fitFontSize(label, inner, height * 0.45, 112), color: UI.ink }]}>{label}</Text>
+      <Text style={[styles.sentence, { fontSize: sentenceSize, lineHeight: sentenceSize * 1.25 }]}>{sentence}</Text>
     </View>
   );
 }
@@ -213,10 +184,9 @@ export function mathCard(p: MathProblem, index: number, width: number, height: n
 const styles = StyleSheet.create({
   hint: { position: 'absolute', bottom: 12, color: UI.chalkDim, fontSize: 18 },
   back: { flex: 1, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center', gap: 18, padding: 16 },
-  tag: { borderRadius: 999, paddingHorizontal: 18, paddingVertical: 6 },
-  tagText: { color: '#FFFFFF', fontSize: 20, fontWeight: '700' },
   label: { fontFamily: CHALK_FONT, textAlign: 'center' },
-  insteadOf: { color: UI.chalk, textAlign: 'center' },
+
+  sentence: { color: UI.ink, textAlign: 'center' },
 
   numHint: { position: 'absolute', bottom: 12, color: UI.chalkDim, fontSize: 18 },
   numBack: { flex: 1, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center', gap: 8, padding: 10 },

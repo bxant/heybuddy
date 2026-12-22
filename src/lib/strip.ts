@@ -34,12 +34,14 @@ export type Strip = {
 const SCALE: Record<ItemSize, number> = { main: 1, normal: 0.88, quiet: 0.74 };
 /** Picture width as a part of the round button. */
 export const PICTURE = 0.7;
-const MIN_BUTTON = 132;
-const MAX_BUTTON = 440;
+const MIN_SPACE = 132;
+const MAX_SPACE = 440;
+/** The round button as a part of the space it has. The rest is room around it. */
+const BUTTON = 5 / 6;
 /** How far a button stands out, as a part of its size. Its label starts below that. */
 export const DEPTH = 0.045;
 export const LABEL_GAP = 4;
-/** Font size of a label as a part of the button, and the height kept for it in lines (two smaller ones fit). */
+/** Font size of a label as a part of the space of a button, and the height kept for it in lines (two smaller ones fit). */
 const LABEL = 0.125;
 const LABEL_LINES = 1.75;
 
@@ -57,16 +59,17 @@ export function layoutStrip(parts: StripPart[], viewW: number, viewH: number, te
   const byWidth = lanes === 2 ? viewW * 0.55 : viewW * 0.235;
   const room = (viewH - pad * 2 - (lanes - 1) * pad) / lanes;
   const byHeight = (lanes === 2 ? room : room * 0.95) / (1 + DEPTH + LABEL * LABEL_LINES * textScale) - LABEL_GAP;
-  const button = clamp(Math.min(byWidth, byHeight), MIN_BUTTON, MAX_BUTTON);
+  const space = clamp(Math.min(byWidth, byHeight), MIN_SPACE, MAX_SPACE);
+  const button = space * BUTTON;
 
-  const labelFont = clamp(button * LABEL, 20, 36);
+  const labelFont = clamp(space * LABEL, 20, 36);
   const labelHeight = Math.ceil(labelFont * LABEL_LINES * textScale + button * DEPTH + LABEL_GAP);
   const block = button + labelHeight;
   const needed = Math.floor(block * lanes + pad * (lanes + 1));
   const height = Math.max(viewH, needed);
   // Extra height is shared out around the lanes; a single row uses it to rise and fall.
   const free = height - block * lanes;
-  const high = lanes === 2 ? free / 3 : Math.max(pad, (free - button * 0.6) / 2);
+  const high = lanes === 2 ? free / 3 : Math.max(pad, (free - space * 0.6) / 2);
   const low = height - block - high;
 
   const places: Place[] = [];
@@ -76,24 +79,24 @@ export function layoutStrip(parts: StripPart[], viewW: number, viewH: number, te
   let lastLane = 0;
   const put = (place: Omit<Place, 'x' | 'y'>) => {
     // In two lanes, neighbours overlap sideways but never touch. In one lane they stand next to each other.
-    const step = lanes === 2 && lane !== lastLane ? button * 0.62 : ((last?.width ?? 0) + place.width) / 2 + gap;
+    const step = lanes === 2 && lane !== lastLane ? space * 0.62 : ((last?.width ?? 0) + place.width) / 2 + gap;
     const middle = last ? last.x + last.width / 2 + step : gap + place.width / 2;
-    last = { ...place, x: middle - place.width / 2, y: (lane ? low : high) + button - place.size };
+    last = { ...place, x: middle - place.width / 2, y: (lane ? low : high) + (place.title ? 0 : button - place.size) };
     lastLane = lane;
     lane = 1 - lane;
     places.push(last);
   };
   for (const part of parts) {
     lane = 0; // every part starts with its title up high
-    put({ key: `${part.id}/title`, partId: part.id, title: true, width: lanes === 2 ? button : button * 1.2, size: button });
+    put({ key: `${part.id}/title`, partId: part.id, title: true, width: lanes === 2 ? space : space * 1.2, size: space });
     starts.push({ id: part.id, x: last!.x - gap });
     for (const item of part.items) {
       const size = Math.round(button * SCALE[item.size]);
-      put({ key: item.key, partId: part.id, title: false, width: size, size });
+      put({ key: item.key, partId: part.id, title: false, width: space * SCALE[item.size], size });
     }
   }
   const end = Math.max(0, ...places.map((p) => p.x + p.width)) + gap;
-  return { places, starts, width: Math.max(viewW, Math.ceil(end)), height, titleFont: button * (lanes === 2 ? 0.235 : 0.28), labelFont, labelHeight };
+  return { places, starts, width: Math.max(viewW, Math.ceil(end)), height, titleFont: space * (lanes === 2 ? 0.235 : 0.28), labelFont, labelHeight };
 }
 
 /** The part being looked at when the strip is scrolled to `offset`. */

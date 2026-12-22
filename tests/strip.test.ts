@@ -56,10 +56,10 @@ test('the strip fills every screen without scrolling up and down', () => {
   }
 });
 
-test('pictures are two to three times the old 60 px on phones, and larger on a computer', () => {
+test('pictures are about twice the old 60 px on phones, and larger on a computer', () => {
   const picture = (name: string) => PICTURE * Math.max(...views.find((v) => v.name === name)!.strip.places.filter((p) => !p.title).map((p) => p.size));
-  assert.ok(picture('small') >= 115 && picture('phone') >= 120 && picture('phone') <= 180);
-  assert.ok(picture('desktop') > 200 && picture('desktop') < 812 / 3);
+  assert.ok(picture('small') >= 95 && picture('phone') >= 120 && picture('phone') <= 135);
+  assert.ok(picture('desktop') > 180 && picture('desktop') < 812 / 4);
 });
 
 test('only a few items are in view at once', () => {
@@ -74,8 +74,12 @@ test('only a few items are in view at once', () => {
 test('large text makes the buttons smaller, and the strip taller only when that is not enough', () => {
   const large = layoutStrip(home(), 320, 496, 2);
   assert.ok(large.labelHeight > views[1].strip.labelHeight * 1.4);
-  assert.ok(large.height > 496);
+  assert.ok(large.places[1].size < views[1].strip.places[1].size);
+  assert.equal(large.height, 496);
   assertFits(large, 'large text');
+  const short = layoutStrip(home(), 320, 420, 2);
+  assert.ok(short.height > 420);
+  assertFits(short, 'large text on a short screen');
   assert.equal(layoutStrip(home(), 390, 772, 2).height, 772);
 });
 

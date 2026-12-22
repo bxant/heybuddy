@@ -11,7 +11,8 @@ import { PICTURE_DECKS } from '@/lib/picture-decks';
 import { addPicture, createCustomSet, newId } from '@/lib/sets';
 import { setIcon } from '@/lib/set-icon';
 import { MAX_PICTURES, type CardSet, type MySet, type SetCard } from '@/lib/types';
-import { findSign, fitFontSize, searchSigns, signMeaning } from '@/lib/word-sets';
+import { findSign, fitFontSize, leavesOutMostSigns, searchSigns, signMeaning } from '@/lib/word-sets';
+import { loadManifests } from './manifests';
 
 /** Every sign has a clip, as in the personal edition. */
 const ALL: MediaManifest = Object.fromEntries(
@@ -198,6 +199,12 @@ test('the sign picker searches by word and offers only signs this edition has', 
   assert.equal(signMeaning('water!', sign('water')), undefined);
   assert.equal(signMeaning('don’t  know', sign('dont-know')), undefined);
   assert.equal(signMeaning('Apple', sign('eat')), 'Eat');
+});
+
+test('only the open-art edition is said to leave out most signs', () => {
+  assert.equal(leavesOutMostSigns(loadManifests('personal').asl), false);
+  assert.equal(leavesOutMostSigns(loadManifests('commercial').asl), true);
+  assert.equal(leavesOutMostSigns(NONE), true);
 });
 
 test('long phrases shrink to fit the card', () => {

@@ -12,6 +12,7 @@ import {
   createProfile,
   deleteProfile,
   loadProfiles,
+  MAX_ABOUT,
   MAX_PROFILE_NAME,
   replaceProfile,
   selectProfile,
@@ -124,16 +125,16 @@ test('a new device starts with one empty profile', async () => {
 
 test('profiles can be created, renamed, switched and deleted, and are remembered', async () => {
   await loadProfiles();
-  let list = await createProfile('  Sam ', '🐻');
+  let list = await createProfile({ name: '  Sam ', avatar: '🐻' });
   const sam = list.profiles[1];
   assert.deepEqual([sam.name, sam.avatar], ['Sam', '🐻']);
   assert.equal(list.currentId, FIRST_PROFILE_ID, 'making a profile does not switch to it');
-  list = await createProfile('   ', 'not a picture');
+  list = await createProfile({ name: '   ', avatar: 'not a picture' });
   assert.deepEqual([list.profiles[2].name, list.profiles[2].avatar], ['Learner 2', AVATARS[0].emoji]);
 
-  list = await updateProfile(sam.id, 'x'.repeat(99), '🦊');
+  list = await updateProfile(sam.id, { name: 'x'.repeat(99), avatar: '🦊' });
   assert.deepEqual(list.profiles[1], { id: sam.id, name: 'x'.repeat(MAX_PROFILE_NAME), avatar: '🦊' });
-  assert.equal((await updateProfile(sam.id, ' ', '🦊')).profiles[1].name, 'x'.repeat(MAX_PROFILE_NAME), 'a blank name keeps the old one');
+  assert.equal((await updateProfile(sam.id, { name: ' ', avatar: '🦊' })).profiles[1].name, 'x'.repeat(MAX_PROFILE_NAME), 'a blank name keeps the old one');
 
   list = await selectProfile(sam.id);
   assert.equal(list.currentId, sam.id);
@@ -144,7 +145,30 @@ test('profiles can be created, renamed, switched and deleted, and are remembered
   assert.equal(list.currentId, FIRST_PROFILE_ID, 'deleting the current profile moves to another');
   assert.deepEqual(await loadProfiles(), list);
   await assert.rejects(selectProfile(sam.id));
-  await assert.rejects(updateProfile(sam.id, 'Sam', '🐻'));
+  await assert.rejects(updateProfile(sam.id, { name: 'Sam', avatar: '🐻' }));
+});
+
+test('the optional texts about a learner are saved, cut to length and removed again', async () => {
+  await loadProfiles();
+  const about = { communicates: 'Points and signs', likes: 'Trains' };
+  let list = await createProfile({ name: 'Sam', avatar: '🐻', ...about, helps: '  ' });
+  const { id } = list.profiles[1];
+  assert.deepEqual(list.profiles[1], { id, name: 'Sam', avatar: '🐻', ...about }, 'an empty one is not kept');
+  assert.deepEqual(await loadProfiles(), list);
+
+  list = await updateProfile(id, { name: 'Sam', avatar: '🐻', likes: '', helps: ` ${'x'.repeat(999)}` });
+  assert.deepEqual(list.profiles[1], { id, name: 'Sam', avatar: '🐻', helps: 'x'.repeat(MAX_ABOUT) });
+  assert.deepEqual(await loadProfiles(), list);
+});
+
+test('saved profiles load without the optional texts, and with damaged ones', async () => {
+  const old = { id: 'first', name: 'Sam', avatar: '🐻' };
+  const damaged = { id: 'b', name: 'B', avatar: '🐱', communicates: 3, likes: { a: 1 }, helps: 'y'.repeat(999), other: 'z' };
+  disk.setItem('heybuddy.profiles.v1', JSON.stringify({ profiles: [old, damaged], currentId: 'b' }));
+  assert.deepEqual(await loadProfiles(), {
+    profiles: [old, { id: 'b', name: 'B', avatar: '🐱', helps: 'y'.repeat(MAX_ABOUT) }],
+    currentId: 'b',
+  });
 });
 
 test('each profile has its own sets and settings', async () => {
@@ -152,7 +176,7 @@ test('each profile has its own sets and settings', async () => {
   const a = [setWith('A', 'Ball')];
   await saveSets(first, a);
   await saveSettings(first, { shuffle: { asl: true } });
-  const b = (await createProfile('B', '🐱')).profiles[1].id;
+  const b = (await createProfile({ name: 'B', avatar: '🐱' })).profiles[1].id;
   assert.deepEqual(await loadSets(b), [], 'a new profile starts empty');
   assert.deepEqual(await loadSettings(b), { shuffle: {} });
 
@@ -187,7 +211,7 @@ test('deleting the only profile removes all its data and leaves a new empty one'
 test('a damaged profile list is rebuilt without losing any learner’s sets', async () => {
   const first = (await loadProfiles()).currentId;
   await saveSets(first, [setWith('A', 'Ball')]);
-  const b = (await createProfile('B', '🐱')).profiles[1].id;
+  const b = (await createProfile({ name: 'B', avatar: '🐱' })).profiles[1].id;
   await saveSets(b, [setWith('B', 'Cat')]);
   for (const bad of ['{"profiles":', '{"profiles":[]}', 'null', '{"profiles":[null,{"id":3}]}']) {
     disk.setItem('heybuddy.profiles.v1', bad);
@@ -224,7 +248,7 @@ test('a progress file brings a profile back exactly, photos included, as a new p
 test('a progress file can replace a profile, and only that one', async () => {
   disk.setItem('heybuddy.sets.v1', JSON.stringify([createCustomSet('Old', 'animals')]));
   const first = (await loadProfiles()).currentId;
-  const b = (await createProfile('B', '🐱')).profiles[1].id;
+  const b = (await createProfile({ name: 'B', avatar: '🐱' })).profiles[1].id;
   await saveSets(b, [setWith('B', 'Cat')]);
   const bSets = await loadSets(b);
   const sam = content();
@@ -236,6 +260,33 @@ test('a progress file can replace a profile, and only that one', async () => {
   assert.equal(disk.getItem('heybuddy.sets.v1'), null);
   assert.deepEqual(await loadSets(b), bSets);
   await assert.rejects(replaceProfile('gone', sam));
+});
+
+test('the optional texts travel in the progress file, and files without them still load', async () => {
+  const about = { communicates: 'Points and signs', helps: 'A quiet room' };
+  const parse = (text: string) => {
+    const result = parseBackup(text);
+    assert.ok(result.ok);
+    return result.backup.profile;
+  };
+  const plain = content();
+  const sam = { ...plain, ...about };
+  const { text } = await createBackup(sam, noPhotos);
+  assert.deepEqual(parse(text), sam);
+
+  const first = (await loadProfiles()).currentId;
+  const added = (await addRestoredProfile(parse(text))).profiles[1];
+  assert.deepEqual(added, { id: added.id, name: 'Sam', avatar: '🐻', ...about });
+  const replaced = (await replaceProfile(first, parse(text))).profiles[0];
+  assert.deepEqual(replaced, { id: first, name: 'Sam (2)', avatar: '🐻', ...about });
+
+  const old = parse((await createBackup(plain, noPhotos)).text);
+  assert.deepEqual(old, plain);
+  assert.deepEqual((await replaceProfile(first, old)).profiles[0], { id: first, name: 'Sam (2)', avatar: '🐻' }, 'nothing of the replaced learner stays');
+
+  const file = JSON.parse(text);
+  Object.assign(file.profile, { communicates: 3, likes: 'x'.repeat(999), other: 'z' });
+  assert.deepEqual(parse(JSON.stringify(file)), { ...plain, likes: 'x'.repeat(MAX_ABOUT), helps: about.helps });
 });
 
 test('a restore that does not fit changes nothing', async () => {
@@ -334,7 +385,7 @@ test('saves made in quick succession all work, and the last one counts', async (
 });
 
 test('stored data that can’t be read is an error, not an empty profile', async () => {
-  const { id } = (await createProfile('Sam', '🐻')).profiles[1];
+  const { id } = (await createProfile({ name: 'Sam', avatar: '🐻' })).profiles[1];
   const loads = [['sets.v2', loadSets], ['settings.v1', loadSettings], ['practice.v1', loadPractice]] as const;
   for (const [key, load] of loads) {
     disk.setItem(`heybuddy.${key}.${id}`, '[{"id":');
@@ -418,11 +469,12 @@ test('every profile picture is bundled', () => {
 });
 
 test('a blank nickname never repeats one already in use', async () => {
+  const blank = { name: '', avatar: '' };
   await loadProfiles();
-  const second = (await createProfile('', '')).profiles[1];
-  await createProfile('', '');
+  const second = (await createProfile(blank)).profiles[1];
+  await createProfile(blank);
   await deleteProfile(second.id);
-  const { profiles } = await createProfile('', '');
+  const { profiles } = await createProfile(blank);
   assert.deepEqual(profiles.map((p) => p.name), ['Learner 1', 'Learner 3', 'Learner 2']);
 });
 
@@ -445,5 +497,5 @@ test('a loaded profile never gets the name of another profile', async () => {
   assert.equal(shortened, `${'x'.repeat(MAX_PROFILE_NAME - 4)} (2)`);
 
   // A name an adult types is theirs to choose.
-  assert.equal(names(await createProfile('Learner 1', '🐻')).at(-1), 'Learner 1');
+  assert.equal(names(await createProfile({ name: 'Learner 1', avatar: '🐻' })).at(-1), 'Learner 1');
 });

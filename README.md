@@ -165,7 +165,7 @@ you reuse or sell anything.
   in chalk, like the previous / next arrows.
 - **Shuffle**: every deck (letters, colors, numbers, math, behavior, ASL and your own sets) has a **🔀 Shuffle** toggle that
   mixes up the card order. Turning it off goes back to the normal order. It is off by default and is
-  remembered for each deck. In the ASL deck it also deals a new hand each time (see above).
+  remembered for each deck. In the ASL deck it also changes how each hand is chosen (see *A hand of signs at a time*, above).
 - **Calm by design**: no timers, no scores, no red X. Slow ~600 ms card flip. The flip becomes an instant swap
   when the system's *reduce motion* setting is on. Nothing flashes.
 - **Accessible**: every control has an accessibility label, tap targets are at least 64 px, and colors are

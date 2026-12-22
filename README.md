@@ -7,7 +7,7 @@ caregivers, teachers and therapists who learn with them. It is free and open sou
 
 - **Letters, colors, numbers and math**, with big chalk letters and friendly pictures
 - **American Sign Language**: about 310 everyday signs shown in short clips, the ASL alphabet, and a talk board
-  for making short phrases sign by sign
+  with ready-made sentences and replies
 - **Picture cards** for asking: flashcards that explain each picture, and an *Ask* screen for giving one to someone
 - **Your own sets**, made from your own words and photos mixed with any built-in card
 - **A profile for each learner**, with its own sets, photos and practice notes, that you can move to another device in a file
@@ -144,12 +144,15 @@ you reuse or sell anything.
 - **ASL ABC deck**: the ASL alphabet, A to Z, separate from the word signs. The front shows a drawing of the
   handshape. The back shows the big chalk letter from the ABC decks. J
   and Z are signed with a movement, which the drawing shows.
-- **Talk board**: for making short phrases in ASL. Tap up to 5 signs (*Me*, *Want*, *Water*), then **Sign it**: each sign's
-  clip plays once, large, in order, with its word under it. **Undo** takes off the last sign, **Again** replays the phrase
-  and **Done** starts a new one. Choose a topic to see its
-  signs: the board has every sign of the ASL deck and opens with the ones for asking (`src/lib/phrase.ts`).
-  A sign without a clip shows its drawings or its "coming soon" card. It plays sign by sign, so it does not show how ASL grammar or facial
-  expression would change a sentence.
+- **Talk board**: choose a topic, then a sentence such as *How are you?* Each sign's clip plays once, large, in ASL order,
+  with its word under it and the whole order below, so it can be compared with the English. A sentence that invites an answer
+  then offers 2 to 4 replies, which play the same way: a short conversation of up to 4 turns. **Again** replays, **Done** goes
+  back to the sentences at any time. The sentences are plain data in `src/data/sentences.ts`.
+  - **Make your own** opens the signs by topic: tap up to 5 (*Me*, *Want*, *Water*), then **Sign it**. **Undo** takes off the
+    last one. A sign without a clip shows its drawings or its "coming soon" card.
+  - Only the clip that is playing is loaded. The edition without sign clips lists no sentences and says why.
+  - These are separate clips, so facial expression and flow are missing. ASL marks a question with the face as well as the
+    signs. No Deaf reviewer has checked the sentences yet ([help wanted](docs/HELP-WANTED.md#3-reviews-by-people-who-know)).
 - **Replaceable pictures**: every *Picture cards* and ASL picture comes from its deck's media manifest
   (`assets/cards/<deck>/manifest.ts`). Swapping in your own photos means adding a file, editing one line of
   the manifest, and adding who made them to the app's credits. A card can show a picture, 2-3 stills in order, an emoji or a short clip. See [docs/REPLACING-IMAGES.md](docs/REPLACING-IMAGES.md).
@@ -246,11 +249,12 @@ app checks a file before loading it, and changes nothing if the file is damaged 
 
 ```
 src/app/            screens (Expo Router): home, deck/[id], numbers, math, cards/[deck] (picture cards + ASL), ask (picture exchange),
-                    talk (ASL phrases), credits, profiles (learners, save and load progress), profile/[id] (edit a
-                    learner), practice (cards noted as needing practice), caregiver/ (sets list), caregiver/[id] (set editor)
+                    talk (ASL sentences), make-phrase (your own ASL phrase), credits, profiles (learners, save and load
+                    progress), profile/[id] (edit a learner), practice (cards noted as needing practice),
+                    caregiver/ (sets list), caregiver/[id] (set editor)
 src/components/     card deck + flipper, built-in card faces (built-in-cards.tsx), set cards and editors, buttons, emoji/picture rendering, screen shell
 src/data/           built-in themes, colors, picture card + ASL card words, ASL letters, credit sources, generated emoji asset map
-src/lib/            pure logic (sets and the built-in card catalog, picture exchange, talk board phrases, hands of cards, numbers, math problems, credits, storage,
+src/lib/            pure logic (sets and the built-in card catalog, picture exchange, talk board sentences and phrases, hands of cards, numbers, math problems, credits, storage,
                     profiles, practice notes, progress files, photo picking)
 src/state/          app state (current profile, sets, practice notes, shuffle, hand and Ask settings)
 assets/fonts/       Cabin Sketch (OFL), the chalk font

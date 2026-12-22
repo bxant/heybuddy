@@ -1,13 +1,18 @@
 import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { BigButton } from '@/components/big-button';
-import { SIGN_TOPICS, type SignTopicId } from '@/data/asl';
 
-/** One button per topic of ASL signs. On a small screen they are one row that scrolls, so the signs keep their space. */
-export function TopicChoice({ topic, onChange }: { topic: SignTopicId; onChange: (topic: SignTopicId) => void }) {
+type Props<Id extends string> = {
+  topics: readonly { id: Id; title: string }[];
+  topic: Id;
+  onChange: (topic: Id) => void;
+};
+
+/** One button per topic of ASL signs or sentences. On a small screen they are one row that scrolls, so the rest keeps its space. */
+export function TopicChoice<Id extends string>({ topics, topic, onChange }: Props<Id>) {
   const { width, height } = useWindowDimensions();
   const roomy = width >= 720 && height >= 900;
-  const buttons = SIGN_TOPICS.map((t) => (
+  const buttons = topics.map((t) => (
     <BigButton
       key={t.id}
       variant="quiet"

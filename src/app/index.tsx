@@ -180,9 +180,9 @@ export default function Home() {
           width={tileW}
           icon="🗣️"
           title="Talk"
-          subtitle="Make a phrase"
+          subtitle="Sign sentences"
           color={letterColor(7)}
-          a11y="Talk board: make a phrase in A S L"
+          a11y="Talk board: sentences in A S L"
           onPress={() => router.push('/talk')}
         />
       </Section>

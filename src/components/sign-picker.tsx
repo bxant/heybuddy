@@ -8,7 +8,7 @@ import { ClipPlayback } from '@/components/clip-view';
 import { PlayClipButton } from '@/components/deck-controls';
 import { TopicChoice } from '@/components/topic-choice';
 import { TAP, UI } from '@/constants/theme';
-import type { SignTopicId } from '@/data/asl';
+import { SIGN_TOPICS, type SignTopicId } from '@/data/asl';
 import { DECK_MEDIA } from '@/data/card-media';
 import { useReduceMotion } from '@/hooks/use-reduce-motion';
 import { isSearching, leavesOutMostSigns, pickerSigns, type Sign } from '@/lib/word-sets';
@@ -64,7 +64,7 @@ export function SignPicker({ onUse }: { onUse: (signId: string) => void }) {
         style={styles.input}
       />
       {/* A search looks in every topic, so there is no topic to choose then. */}
-      {searching ? null : <TopicChoice topic={topic} onChange={setTopic} />}
+      {searching ? null : <TopicChoice topics={SIGN_TOPICS} topic={topic} onChange={setTopic} />}
       {signs.length === 0 ? (
         <Text style={styles.label} accessibilityLiveRegion="polite">
           {searching

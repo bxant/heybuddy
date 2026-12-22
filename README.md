@@ -22,7 +22,7 @@ TypeScript) can be built for iOS and Android.
 
 ## Help wanted
 
-Some cards still say **Photo coming soon**, because they need a clip of a signer who has agreed to be shown.
+Two ASL signs still need a clip of a signer who has agreed to be shown.
 **[docs/HELP-WANTED.md](docs/HELP-WANTED.md)** lists those signs and everything else that needs people, such as reviews by
 Deaf, autistic and nonspeaking people. To take part, read [CONTRIBUTING.md](CONTRIBUTING.md) and the
 [Code of Conduct](CODE_OF_CONDUCT.md). Please never post a learner's information.

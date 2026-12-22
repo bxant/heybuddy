@@ -1,6 +1,6 @@
 // Media manifest for the "ASL" deck: one entry per card id (see src/data/asl.ts).
-// Each sign is a short silent clip plus a poster still, or a placeholder ("Photo coming soon") until there is a
-// clip of a signer who agreed to it. Sources and licenses: CREDITS.md.
+// Each sign is a short silent clip plus a poster still. Until there is a clip of a signer who agreed to it, a sign is
+// drawings in order or a placeholder ("Photo coming soon"). Sources and licenses: CREDITS.md.
 // To swap a sign: drop the clip and its poster in this folder, point the entry at them, set `credit` and `commercial`,
 // and update CREDITS.md. See docs/REPLACING-IMAGES.md.
 // commercial: false = left out of the open-art edition: most clips are licensed for non-commercial use only,

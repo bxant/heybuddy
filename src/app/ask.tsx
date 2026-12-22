@@ -11,16 +11,17 @@ import { SURFACE_RADIUS, UI } from '@/constants/theme';
 import { DECK_MEDIA } from '@/data/card-media';
 import {
   ASK_STEPS,
-  canAdd,
+  canGive,
+  canTap,
   CARD_RATIO,
   exchangeCards,
   fitCards,
   give,
-  MAX_CARDS,
   NOTHING_ASKED,
   stripText,
   tapCard,
   undo,
+  type Ask,
   type AskStep,
   type ExchangeCard,
 } from '@/lib/exchange';
@@ -29,6 +30,8 @@ import { useAppState } from '@/state/app-state';
 const GAP = 12;
 /** Kept free beside the cards for the web scroll bar. */
 const SCROLL_BAR = 16;
+/** Least height for the pictures. The page scrolls when the window is too low for it. */
+const MIN_PICTURE_HEIGHT = 200;
 
 /** Each step's button, and what the adult reads. */
 const STEPS: Record<AskStep, { name: string; help: string }> = {
@@ -37,7 +40,7 @@ const STEPS: Record<AskStep, { name: string; help: string }> = {
   sentence: { name: 'Sentence', help: 'The learner taps “I want” and a picture, then Give. Give them what it shows.' },
 };
 
-/** Picture exchange: the learner gives a picture, or a short strip of them, and it fills the screen for the other person. */
+/** Picture exchange: the learner gives a picture, or “I want” and a picture on a strip, and it fills the screen for the other person. */
 export default function AskScreen() {
   const { askStep: step, setAskStep } = useAppState();
   const narrow = useWindowDimensions().width < 480;
@@ -55,7 +58,7 @@ export default function AskScreen() {
     </Text>
   );
   return (
-    <Screen title="Ask" scroll={false} actions={<BackButton />}>
+    <Screen title="Ask" actions={<BackButton />}>
       <View style={styles.steps}>
         {ASK_STEPS.map((s, i) => (
           <BigButton
@@ -91,25 +94,44 @@ export default function AskScreen() {
           </View>
         </>
       ) : (
-        <Board cards={cards} help={help} strip={ask.strip} action={step === 'choose' ? 'Give this picture' : 'Put this card on the strip'} onTap={tap} />
+        <Board
+          cards={cards}
+          help={help}
+          canUse={(card) => canTap(step, ask, card)}
+          action={step === 'choose' ? 'Give this picture' : 'Put this card on the strip'}
+          onTap={tap}
+        />
       )}
-      {step === 'sentence' ? <Strip strip={ask.strip} onUndo={() => setAsk(undo)} onGive={() => setAsk(give)} /> : null}
+      {step === 'sentence' ? <Strip ask={ask} onUndo={() => setAsk(undo)} onGive={() => setAsk(give)} /> : null}
     </Screen>
   );
 }
 
-/** All the pictures. A card on the strip is faded until it is taken off. */
-function Board({ cards, help, strip, action, onTap }: { cards: ExchangeCard[]; help: ReactNode; strip: ExchangeCard[]; action: string; onTap: (card: ExchangeCard) => void }) {
-  const width = Math.min(useWindowDimensions().width, 960) - 40 - SCROLL_BAR;
+type BoardProps = {
+  cards: ExchangeCard[];
+  help: ReactNode;
+  canUse: (card: ExchangeCard) => boolean;
+  action: string;
+  onTap: (card: ExchangeCard) => void;
+};
+
+/** All the pictures. A card that can't be used next is faded. */
+function Board({ cards, help, canUse, action, onTap }: BoardProps) {
+  const [boardW, setBoardW] = useState(Math.min(useWindowDimensions().width, 960) - 40);
+  const width = boardW - SCROLL_BAR;
   const cols = Math.max(3, Math.floor(width / 170));
   const tile = Math.floor((width - GAP * (cols - 1)) / cols);
   return (
-    <ScrollView style={styles.board} contentContainerStyle={styles.boardContent}>
+    <ScrollView
+      nestedScrollEnabled
+      style={styles.board}
+      contentContainerStyle={styles.boardContent}
+      onLayout={(e) => setBoardW(e.nativeEvent.layout.width)}>
       {/* Inside, so it scrolls away and leaves the room to the pictures. */}
       {help}
       <View style={styles.grid}>
         {cards.map((card) => {
-          const off = !canAdd(strip, card);
+          const off = !canUse(card);
           return (
             <Pressable
               key={card.id}
@@ -128,13 +150,11 @@ function Board({ cards, help, strip, action, onTap }: { cards: ExchangeCard[]; h
   );
 }
 
-function Strip({ strip, onUndo, onGive }: { strip: ExchangeCard[]; onUndo: () => void; onGive: () => void }) {
-  const { width: winW, height: winH } = useWindowDimensions();
-  const wide = winW >= 720;
+function Strip({ ask, onUndo, onGive }: { ask: Ask; onUndo: () => void; onGive: () => void }) {
+  const { strip } = ask;
+  const wide = useWindowDimensions().width >= 720;
   const empty = strip.length === 0;
-  const stripW = Math.min(winW, 960) - 40 - (wide ? 340 : 0);
-  // Smaller on a low screen, so the board keeps most of the height.
-  const small = Math.floor(Math.min(96, winH * 0.14, (stripW - 24 - 8 * (MAX_CARDS - 1)) / MAX_CARDS));
+  const small = wide ? 96 : 72;
   return (
     <View style={[styles.bottom, wide && styles.bottomWide]}>
       <View
@@ -151,7 +171,7 @@ function Strip({ strip, onUndo, onGive }: { strip: ExchangeCard[]; onUndo: () =>
         <BigButton
           label="🤲 Give"
           accessibilityLabel="Give: show the strip large to the other person"
-          disabled={empty}
+          disabled={!canGive(ask)}
           onPress={onGive}
           style={styles.give}
         />
@@ -183,14 +203,16 @@ function Stage({ cards, children }: { cards: ExchangeCard[]; children: (message:
 function Given({ strip, onDone }: { strip: ExchangeCard[]; onDone: () => void }) {
   return (
     <SafeAreaView style={styles.given}>
-      <Stage cards={strip}>
-        {(message) => (
-          <View accessible accessibilityLabel={stripText(strip)} accessibilityLiveRegion="polite">
-            {message}
-          </View>
-        )}
-      </Stage>
-      <BigButton label="✓ Done" accessibilityLabel="Done: go back to ask again" onPress={onDone} style={styles.done} />
+      <ScrollView contentContainerStyle={styles.givenContent}>
+        <Stage cards={strip}>
+          {(message) => (
+            <View accessible accessibilityLabel={stripText(strip)} accessibilityLiveRegion="polite">
+              {message}
+            </View>
+          )}
+        </Stage>
+        <BigButton label="✓ Done" accessibilityLabel="Done: go back to ask again" onPress={onDone} style={styles.done} />
+      </ScrollView>
     </SafeAreaView>
   );
 }
@@ -198,7 +220,7 @@ function Given({ strip, onDone }: { strip: ExchangeCard[]; onDone: () => void })
 const styles = StyleSheet.create({
   steps: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   help: { color: UI.chalkDim, fontSize: 18 },
-  board: { flex: 1, minHeight: 0 },
+  board: { flexGrow: 1, flexShrink: 1, flexBasis: MIN_PICTURE_HEIGHT, minHeight: MIN_PICTURE_HEIGHT },
   boardContent: { gap: GAP },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: GAP },
   pressed: { opacity: 0.8 },
@@ -217,8 +239,16 @@ const styles = StyleSheet.create({
   stripWide: { flex: 1, minWidth: 0 },
   buttons: { flexDirection: 'row', gap: 12 },
   give: { flexGrow: 1, minWidth: 160, minHeight: 72 },
-  stage: { flex: 1, minHeight: 0, alignItems: 'center', justifyContent: 'center' },
+  stage: {
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: MIN_PICTURE_HEIGHT,
+    minHeight: MIN_PICTURE_HEIGHT,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   message: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: GAP },
-  given: { flex: 1, backgroundColor: UI.boardDeep, padding: 16, gap: 16 },
+  given: { flex: 1, backgroundColor: UI.boardDeep },
+  givenContent: { flexGrow: 1, padding: 16, gap: 16 },
   done: { minHeight: 80, minWidth: 240, alignSelf: 'center' },
 });

@@ -51,6 +51,7 @@ a file and edit one line of the manifest. Art from a new source also needs that 
   hands in the frame. Use even light and no text on clothing.
 - **Pictures and drawings (Picture cards):** PNG or SVG, square, about **500 x 500 px**, on a white or
   transparent background. They sit on a white rounded plate.
+  Use one still picture or an emoji: the *Ask* screen shows a camera in place of a sequence or clip.
 - **ASL letters:** PNG or SVG on a white or transparent background. They sit on the same white plate. J and Z must
   show the movement.
 - **Sequences:** 2-3 stills of the same size, framed the same way, taken from the same spot.

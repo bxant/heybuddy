@@ -24,6 +24,8 @@ export default function Profiles() {
   const [switching, setSwitching] = useState(false);
   /** Counts the profiles added, to give each new one an empty form. */
   const [added, setAdded] = useState(0);
+  /** True for a moment after adding, so a double tap does not add an empty profile too. */
+  const [justAdded, setJustAdded] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [found, setFound] = useState<Backup | null>(null);
@@ -172,9 +174,12 @@ export default function Profiles() {
         <ProfileForm
           key={added}
           submitLabel="➕ Add profile"
+          disabled={justAdded}
           onSubmit={async (info) => {
             await profileActions.add(info);
             setAdded((n) => n + 1);
+            setJustAdded(true);
+            setTimeout(() => setJustAdded(false), 1000);
           }}
         />
       </View>

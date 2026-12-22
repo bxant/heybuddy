@@ -10,9 +10,11 @@ export const NO_ROOM =
   'That didn’t work, and nothing was changed. This app’s storage on this device is probably full. Remove photos, sets or a profile you don’t need, then try again.';
 
 /** What an adult fills in about a learner, for a new profile or an existing one. */
-export function ProfileForm({ start = { name: '', avatar: AVATARS[0].emoji }, submitLabel, onSubmit, onCancel }: {
+export function ProfileForm({ start = { name: '', avatar: AVATARS[0].emoji }, submitLabel, disabled, onSubmit, onCancel }: {
   start?: ProfileInfo;
   submitLabel: string;
+  /** Keeps the submit button off. */
+  disabled?: boolean;
   /** Rejects when the profile could not be stored; the form then says so. */
   onSubmit: (info: ProfileInfo) => Promise<void>;
   onCancel?: () => void;
@@ -81,7 +83,7 @@ export function ProfileForm({ start = { name: '', avatar: AVATARS[0].emoji }, su
         </Text>
       ) : null}
       <View style={styles.row}>
-        <BigButton label={submitLabel} disabled={busy} onPress={submit} />
+        <BigButton label={submitLabel} disabled={busy || disabled} onPress={submit} />
         {onCancel ? <BigButton variant="quiet" label="Cancel" disabled={busy} onPress={onCancel} /> : null}
       </View>
     </View>

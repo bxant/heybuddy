@@ -96,9 +96,12 @@ you reuse or sell anything.
 
 **Learner view**
 
-- **Home screen**: the alphabet decks and Colors sit side by side under *Letters and colors*. Numbers and
-  Math sit under *Math*, followed by *Picture cards* (the flashcards and *Ask*) and *ASL* (signs, ABC and the talk board), and your own sets under *My sets*. Every section is a
-  plain chalk heading over the same row of tiles, with nothing boxing it.
+- **Home screen**: one strip that scrolls sideways and holds the whole app, always in the same order: *Letters & colors*,
+  *Numbers & math*, *Picture cards* (the flashcards and *Ask*), *Signs & Talk*, *My sets*, *Profile & more*. One board color flows into the next, and a
+  chalk line runs from one big round button to the next. Swipe, turn the mouse wheel, or use **←** / **→** or Tab. The bar at the bottom
+  shows which part you are in and jumps to any part; with a mouse it also has big previous / next arrows. Coming back from
+  a deck returns to the same place. The buttons fit themselves to the screen and to large text (`src/lib/strip.ts`). To add
+  something to home, add it to the list in `src/lib/home-parts.ts`.
 - **Alphabet decks**: a huge chalk-style letter, each in its own bright color, on a chalkboard. Tap to flip
   to 1-3 pictures, each with its word underneath (each word appears once). Built-in themes: **Animals** and **Food**.
   The font's capital J (a thin stroke with a tiny hook) and I (a bare bar that looks like l or 1) are
@@ -156,15 +159,15 @@ you reuse or sell anything.
 - **Replaceable pictures**: every *Picture cards* and ASL picture comes from its deck's media manifest
   (`assets/cards/<deck>/manifest.ts`). Swapping in your own photos means adding a file, editing one line of
   the manifest, and adding who made them to the app's credits. A card can show a picture, 2-3 stills in order, an emoji or a short clip. See [docs/REPLACING-IMAGES.md](docs/REPLACING-IMAGES.md).
-- **Credits**: a button on the home screen shows the credit and license of each art source and the font. It also links
+- **Credits**: a button at the end of the home strip shows the credit and license of each art source and the font. It also links
   every ARASAAC pictogram, ASL clip and alphabet drawing in this edition, read from the media manifests.
 - **No sound**: the app never speaks or plays sound, and clips are silent.
 - **Moving around**: big arrow buttons below the card go to the previous / next card.
   On a computer keyboard (web): **←** previous card, **→** next card, **Space** flips the card (and back). A **← Back** button on every screen goes to the
   previous screen.
-- **Look**: one borderless style everywhere (tokens in `src/constants/theme.ts`). Home tiles and every card
+- **Look**: one borderless style everywhere (tokens in `src/constants/theme.ts`). All cards
   (letters, colors, numbers, math, picture cards, ASL) are the same rounded board-green slab with a soft shadow and
-  no outline. A tile's deck color is carried only by its chalk title. Buttons are borderless rounded fills:
+  no outline. Buttons are borderless rounded fills:
   quiet ones in a lighter green, and a toggle that is on (Shuffle on, a math level or mode) lights up
   in chalk, like the previous / next arrows.
 - **Shuffle**: every deck (letters, colors, numbers, math, picture cards, ASL and your own sets) has a **🔀 Shuffle** toggle that
@@ -175,7 +178,7 @@ you reuse or sell anything.
 - **Accessible**: every control has an accessibility label, tap targets are at least 64 px, and colors are
   high contrast.
 
-**Make & edit sets** (always one tap away on the home screen; a therapist or caregiver can use the app together with
+**Make & edit sets** (**Edit sets**, at the end of the home strip; a therapist or caregiver can use the app together with
 a learner, so there is no lock)
 
 - Create, rename and delete named sets. A new set starts empty, and one set can mix any kind of card:
@@ -200,7 +203,7 @@ a learner, so there is no lock)
   this device. If a change can't be saved, for example because the storage is full, a message says so.
 - Custom sets show up under **My sets** on the home screen.
 
-**Profiles** (the button with the learner's picture and nickname on the home screen)
+**Profiles** (the button with the learner's picture and nickname at the end of the home strip)
 
 - Each learner on the device has a profile: a nickname and a picture chosen from the app's own (no photo of the learner is
   needed). Add, switch, edit and delete profiles there. Deleting asks first.

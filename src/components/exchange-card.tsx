@@ -21,7 +21,8 @@ export function ExchangeCardView({ card, width }: { card: ExchangeCard; width: n
         )}
       </View>
       <View style={styles.wordBox}>
-        <Text style={[styles.word, { fontSize, lineHeight: fontSize * 1.15 }]} numberOfLines={2}>
+        {/* Already sized to its card: the phone's text size would split or cut off the word. */}
+        <Text style={[styles.word, { fontSize, lineHeight: fontSize * 1.15 }]} numberOfLines={2} allowFontScaling={false}>
           {label}
         </Text>
       </View>

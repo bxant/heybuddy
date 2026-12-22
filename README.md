@@ -68,7 +68,7 @@ Most people want the **full edition**, which is the default. The other one is fo
 | Edition | What's in it | Name in commands | Address |
 | --- | --- | --- | --- |
 | **Full** (default) | Every deck, picture and clip | `personal` | http://localhost:8090 |
-| **Open-art** (optional) | The same app without art that isn't cleared for commercial use. Those cards, including every ASL word sign, show **Photo coming soon** | `commercial` | http://localhost:8091 |
+| **Open-art** (optional) | The same app without art that isn't cleared for commercial use. Those cards, including every ASL word sign except *OK*, show **Photo coming soon** | `commercial` | http://localhost:8091 |
 
 The names used in commands are older than the edition names. To build the open-art edition:
 
@@ -127,8 +127,8 @@ you reuse or sell anything.
 - **ASL deck** (American Sign Language): one deck of 56 everyday signs: needs, greetings, feelings, people, questions.
   The front shows a short clip of a signer. It repeats after a short rest. The back
   shows the English word, sometimes with a small picture. With the system's *reduce motion* setting on, the front
-  shows a still of the sign and a play button that plays the clip once. Two signs (*OK* and *Don't understand*) are waiting for a clip and show
-  **Photo coming soon**. Real signers vary: a learner's teacher or
+  shows a still of the sign and a play button that plays the clip once. Two signs are waiting for a clip: *OK* shows
+  drawings of the letters O and K, in order, and *Don't understand* shows **Photo coming soon**. Real signers vary: a learner's teacher or
   Deaf community may use a different sign for a word.
 - **ASL ABC deck**: the ASL alphabet, A to Z, separate from the word signs. The front shows a drawing of the
   handshape. The back shows the big chalk letter from the ABC decks. J
@@ -136,7 +136,7 @@ you reuse or sell anything.
 - **Talk board**: for making short phrases in ASL. Tap up to 5 signs (*Me*, *Want*, *Water*), then **Sign it**: each sign's
   clip plays once, large, in order, with its word under it. **Undo** takes off the last sign, **Again** replays the phrase
   and **Done** starts a new one. The board has every sign of the ASL deck, the ones for asking first (`src/lib/phrase.ts`).
-  A sign without a clip shows its "coming soon" card. It plays sign by sign, so it does not show how ASL grammar or facial
+  A sign without a clip shows its drawings or its "coming soon" card. It plays sign by sign, so it does not show how ASL grammar or facial
   expression would change a sentence. Inspired by the picture-exchange approach to communication.
 - **Replaceable pictures**: every behavior and ASL picture comes from its deck's media manifest
   (`assets/cards/<deck>/manifest.ts`). Swapping in your own photos means adding a file, editing one line of

@@ -68,7 +68,7 @@ look like biting oneself or show a mark on the skin.
 
 ## ASL sign clips (full edition only)
 
-Each card in the **ASL** deck, apart from two (see below), has a silent clip and a poster still taken from it: `assets/cards/asl/<card>.mp4` and
+Each card in the **ASL** deck, apart from two ([see below](#no-clip-yet-2-signs)), has a silent clip and a poster still taken from it: `assets/cards/asl/<card>.mp4` and
 `<card>.jpg`. The open-art edition leaves all of them out (`commercial: false`): most are licensed for
 non-commercial use only, and no signer has signed a release for this app. To fill those cards, replace them with
 clips of signers who have signed a release (see [docs/REPLACING-IMAGES.md](docs/REPLACING-IMAGES.md)).
@@ -160,14 +160,17 @@ https://aslsignbank.com. https://doi.org/10.6084/m9.figshare.9741788*
 
 ### No clip yet (2 signs)
 
-**OK** and **Don't understand** show "Photo coming soon" until there is a clip of a signer who has agreed to it. See
-[docs/HELP-WANTED.md](docs/HELP-WANTED.md).
+Both wait for a clip of a signer who has agreed to it. See [docs/HELP-WANTED.md](docs/HELP-WANTED.md).
+
+- **OK** shows two of the ASL alphabet drawings below, in order: Sign language O.svg, Sign language K.svg
+  (public domain, in both editions). The sign is usually fingerspelled O-K.
+- **Don't understand** shows "Photo coming soon".
 
 The small pictures on the back of ASL cards (💧, 🚿, 😴...) are Twemoji (CC-BY 4.0, see above).
 
 ## ASL alphabet drawings: Wikimedia Commons (public domain)
 
-The **ASL ABC** deck's 26 handshape drawings. They are cleared for commercial use.
+The **ASL ABC** deck's 26 handshape drawings. The **OK** card in the ASL deck also uses O and K. They are cleared for commercial use.
 
 - Source: [WPClipart, American ABCs](http://www.wpclipart.com/sign_language/American_ABCs/index.html), via Wikimedia
   Commons, [Category:ASL letters](https://commons.wikimedia.org/wiki/Category:ASL_letters). Uploaded to Commons by

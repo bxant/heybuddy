@@ -57,18 +57,23 @@ export function CardMediaView({ media, width, height, word, plate }: Props) {
     }
     case 'sequence': {
       const n = media.frames.length;
-      const frameW = Math.min((width - ARROW_W * (n - 1)) / n, height * FRAME_ASPECT);
+      const arrowW = Math.min(ARROW_W, width * 0.12);
+      const frameW = Math.min((width - arrowW * (n - 1)) / n, height * FRAME_ASPECT);
       const frameH = frameW / FRAME_ASPECT;
+      const pad = Math.min(12, frameW * 0.08);
       return (
         <View style={styles.row}>
           {media.frames.map((src, i) => (
             <View key={i} style={styles.row}>
               {i > 0 ? (
-                <Text style={styles.arrow} importantForAccessibility="no">
+                <Text style={[styles.arrow, { width: arrowW, fontSize: arrowW * 0.9 }]} importantForAccessibility="no">
                   →
                 </Text>
               ) : null}
-              <Still src={src} width={frameW} height={frameH} />
+              {/* White behind every frame: line drawings are black on transparent. */}
+              <View style={[styles.frame, { width: frameW, height: frameH, borderRadius: Math.min(16, frameW * 0.1) }]}>
+                <Still src={src} width={frameW - 2 * pad} height={frameH - 2 * pad} />
+              </View>
             </View>
           ))}
         </View>
@@ -107,7 +112,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   row: { flexDirection: 'row', alignItems: 'center' },
-  arrow: { width: ARROW_W, textAlign: 'center', color: UI.accent, fontSize: 40, fontWeight: '700' },
+  frame: { backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
+  arrow: { textAlign: 'center', color: UI.accent, fontWeight: '700' },
   // A soft chalk wash instead of a dashed rim, so it reads on board, green and navy cards alike.
   placeholder: {
     backgroundColor: 'rgba(247, 244, 234, 0.08)',

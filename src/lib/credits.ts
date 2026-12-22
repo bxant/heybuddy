@@ -17,7 +17,8 @@ const ALWAYS: CreditSourceId[] = ['twemoji', 'font'];
 export function creditSections(manifests: Record<PictureDeckId, MediaManifest>): CreditSection[] {
   const items = new Map<CreditSourceId, CreditItem[]>();
   for (const deck of PICTURE_DECK_IDS) {
-    for (const { id, label } of PICTURE_DECKS[deck].cards) {
+    const { cards, notInDeck = [] } = PICTURE_DECKS[deck];
+    for (const { id, label } of [...notInDeck, ...cards]) {
       const media = mediaFor(manifests[deck], id);
       if (!('credit' in media)) continue;
       const { source, title, url } = media.credit;

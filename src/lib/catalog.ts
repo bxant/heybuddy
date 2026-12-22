@@ -81,8 +81,7 @@ function build(): CatalogDeck[] {
       title: 'Math',
       cards: mathProblems().map((problem) => ({ deck: 'math', id: mathId(problem), label: mathLabel(problem), item: { kind: 'math' as const, problem } })),
     },
-    picture('okay-behaviors', 'Okay behaviors'),
-    picture('not-okay-behaviors', 'Not-okay behaviors'),
+    picture('picture-cards', 'Picture cards'),
     picture('asl', 'ASL signs'),
     picture('asl-alphabet', 'ASL ABC'),
   ];
@@ -91,9 +90,17 @@ function build(): CatalogDeck[] {
 export const CATALOG: CatalogDeck[] = build();
 const BY_KEY = new Map(CATALOG.flatMap((d) => d.cards.map((c) => [`${c.deck}/${c.id}`, c] as const)));
 
+/**
+ * Where a saved deck id is now. The coping cards of the old Okay deck moved to Picture cards with the same ids; sets and
+ * notes that name the old deck keep that address.
+ */
+export function currentDeck(deck: string): string {
+  return deck === 'okay-behaviors' ? 'picture-cards' : deck;
+}
+
 /** The built-in card a set points to, or undefined when the app no longer has it. */
 export function catalogCard(deck: string, id: string): CatalogCard | undefined {
-  return BY_KEY.get(`${deck}/${id}`);
+  return BY_KEY.get(`${currentDeck(deck)}/${id}`);
 }
 
 export function catalogDeck(id: string): CatalogDeck | undefined {

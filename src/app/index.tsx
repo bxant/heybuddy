@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-na
 import { Emoji } from '@/components/emoji';
 import { BigButton } from '@/components/big-button';
 import { Screen } from '@/components/screen';
-import { BEHAVIOR, CHALK_FONT, letterColor, SURFACE, UI } from '@/constants/theme';
+import { CHALK_FONT, letterColor, SURFACE, UI } from '@/constants/theme';
 import { resolveSet } from '@/lib/practice';
 import { setIcon } from '@/lib/set-icon';
 import type { CardSet } from '@/lib/types';
@@ -136,24 +136,24 @@ export default function Home() {
         />
       </Section>
 
-      <Section title="Behavior">
+      <Section title="Picture cards">
         <Tile
           width={tileW}
-          icon="🙏"
-          title="Okay"
-          subtitle="Green cards"
-          color={BEHAVIOR.okay.chalk}
-          a11y="Okay behaviors: green cards"
-          onPress={() => router.push('/cards/okay-behaviors')}
+          icon="🙋"
+          title="Pictures"
+          subtitle="Flashcards"
+          color={letterColor(4)}
+          a11y="Picture cards: flashcards of things to ask for"
+          onPress={() => router.push('/cards/picture-cards')}
         />
         <Tile
           width={tileW}
-          icon="✋"
-          title="Not okay"
-          subtitle="Navy cards"
-          color={BEHAVIOR.notOkay.chalk}
-          a11y="Not-okay behaviors: navy cards"
-          onPress={() => router.push('/cards/not-okay-behaviors')}
+          icon="🤲"
+          title="Ask"
+          subtitle="Give a picture"
+          color={letterColor(9)}
+          a11y="Ask: give a picture to ask for something"
+          onPress={() => router.push('/ask')}
         />
       </Section>
 

@@ -40,13 +40,13 @@ export function ArrowButton({ direction, disabled, onPress }: ArrowProps) {
   );
 }
 
-/** Takes the last sign off the talk board's phrase. */
-export function UndoButton({ onPress, disabled }: { onPress: () => void; disabled?: boolean }) {
+/** Takes the last sign or card off the phrase or strip being made. */
+export function UndoButton({ onPress, disabled, what = 'sign' }: { onPress: () => void; disabled?: boolean; what?: 'sign' | 'card' }) {
   return (
     <BigButton
       variant="quiet"
       label="Undo"
-      accessibilityLabel="Undo: take off the last sign"
+      accessibilityLabel={`Undo: take off the last ${what}`}
       disabled={disabled}
       onPress={onPress}
       style={styles.undo}

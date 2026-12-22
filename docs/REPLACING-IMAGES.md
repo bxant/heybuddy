@@ -1,12 +1,11 @@
-# Replacing behavior and ASL pictures
+# Replacing picture card and ASL pictures
 
-Every picture on a Behavior or ASL card comes from its deck's **media manifest**. To swap a picture, you add
+Every picture on a Picture cards or ASL card comes from its deck's **media manifest**. To swap a picture, you add
 a file and edit one line of the manifest. Art from a new source also needs that source added to the app's credits (step 3).
 
 | Deck | Folder (files + `manifest.ts`) | Card ids and words |
 | --- | --- | --- |
-| Okay behaviors | `assets/cards/okay-behaviors/` | `src/data/behavior.ts` (`OKAY_BEHAVIORS`) |
-| Not-okay behaviors | `assets/cards/not-okay-behaviors/` | `src/data/behavior.ts` (`NOT_OKAY_BEHAVIORS`) |
+| Picture cards | `assets/cards/picture-cards/` | `src/data/picture-cards.ts` (`REQUEST_CARDS`), with the sentence on the back. The *Ask* screen uses the same cards, and `I_WANT` |
 | ASL | `assets/cards/asl/` | `src/data/asl.ts` (`ASL_STARTER`, the first five, then `ASL_ESSENTIALS`) |
 | ASL ABC | `assets/cards/asl-alphabet/` | `src/data/asl-alphabet.ts` (ids `a` to `z`) |
 
@@ -22,7 +21,7 @@ a file and edit one line of the manifest. Art from a new source also needs that 
    water: { type: 'image', src: require('./water.jpg'), credit: signbank(1414, 'WATER'), commercial: false },
    'thank-you': { type: 'sequence', frames: [require('./thank-you-1.jpg'), require('./thank-you-2.jpg')], credit: signbank(1198, 'THANK-YOU'), commercial: false },
    hungry: { type: 'emoji', emoji: '😋' },        // a bundled Twemoji picture (see below)
-   biting: { type: 'placeholder' },               // shows "Photo coming soon" + the word
+   'dont-understand': { type: 'placeholder' },    // shows "Photo coming soon" + the word
    ```
 
    Write each path as a plain `require('./file')` string. The app bundles the file at build time, so the path
@@ -50,8 +49,9 @@ a file and edit one line of the manifest. Art from a new source also needs that 
 - **Photos (signs, real people):** JPG, portrait, about **3:4** (for example 600 x 800 px), under ~150 KB.
   Use a plain, calm, uncluttered background. Show the signer from about the waist up with the whole face and both
   hands in the frame. Use even light and no text on clothing.
-- **Pictures and drawings (behaviors):** PNG or SVG, square, about **500 x 500 px**, on a white or
-  transparent background. Behavior pictures sit on a white rounded plate.
+- **Pictures and drawings (Picture cards):** PNG or SVG, square, about **500 x 500 px**, on a white or
+  transparent background. They sit on a white rounded plate.
+  Use one still picture or an emoji: the *Ask* screen shows a camera in place of a sequence or clip.
 - **ASL letters:** PNG or SVG on a white or transparent background. They sit on the same white plate. J and Z must
   show the movement.
 - **Sequences:** 2-3 stills of the same size, framed the same way, taken from the same spot.

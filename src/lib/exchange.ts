@@ -67,7 +67,14 @@ export function fitCards(count: number, width: number, height: number, gap: numb
   return best;
 }
 
-/** The word's font size on a card of this width: at most two lines, in the same place at every card size. */
+/** Room for a line of the word, on a card 1000 wide. The card has 920: the rest is for wide fonts. */
+const LABEL_WIDTH = 850;
+/** Average letter width in the widest words ("More", "Bathroom") of a wide bold system font, such as DejaVu Sans or Verdana. */
+const WIDE_LETTER = 0.72;
+
+/** The word's font size on a card of this width: at most two lines and no word split, in the same place at every card size. */
 export function labelSize(label: string, width: number): number {
-  return (fitFontSize(label, 900, 380, 200) * width) / 1000;
+  const longest = Math.max(...label.split(' ').map((w) => w.length));
+  const size = Math.min(fitFontSize(label, LABEL_WIDTH, 380, 200), LABEL_WIDTH / (longest * WIDE_LETTER));
+  return (size * width) / 1000;
 }

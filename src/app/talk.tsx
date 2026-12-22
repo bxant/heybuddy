@@ -7,7 +7,9 @@ import { PlayIcon, UndoButton } from '@/components/deck-controls';
 import { PhrasePlayer } from '@/components/phrase-player';
 import { Screen } from '@/components/screen';
 import { SignStill } from '@/components/sign-still';
+import { TopicChoice } from '@/components/topic-choice';
 import { SURFACE_RADIUS, UI } from '@/constants/theme';
+import type { SignTopicId } from '@/data/asl';
 import { DECK_MEDIA } from '@/data/card-media';
 import { addSign, boardSigns, MAX_SIGNS, phraseText } from '@/lib/phrase';
 import type { Sign } from '@/lib/word-sets';
@@ -15,13 +17,13 @@ import type { Sign } from '@/lib/word-sets';
 const GAP = 10;
 /** Kept free beside the tiles for the web scroll bar. */
 const SCROLL_BAR = 16;
-const SIGNS = boardSigns(DECK_MEDIA.asl);
 
 /** Tap signs to build a short phrase, then play it in ASL. */
 export default function TalkBoard() {
   const { width: winW } = useWindowDimensions();
   const [phrase, setPhrase] = useState<Sign[]>([]);
   const [playing, setPlaying] = useState(false);
+  const [topic, setTopic] = useState<SignTopicId>('asking');
 
   if (playing) {
     return (
@@ -46,8 +48,10 @@ export default function TalkBoard() {
 
   return (
     <Screen title="Talk board" scroll={false} actions={<BackButton />}>
-      <ScrollView style={styles.board} contentContainerStyle={styles.grid}>
-        {SIGNS.map((sign) => (
+      <TopicChoice topic={topic} onChange={setTopic} />
+      {/* A new topic starts at its first sign, not where the last one was scrolled to. */}
+      <ScrollView key={topic} style={styles.board} contentContainerStyle={styles.grid}>
+        {boardSigns(DECK_MEDIA.asl, topic).map((sign) => (
           <Pressable
             key={sign.id}
             accessibilityRole="button"

@@ -11,7 +11,7 @@ import { PICTURE_DECKS } from '@/lib/picture-decks';
 import { addPicture, createCustomSet, newId } from '@/lib/sets';
 import { setIcon } from '@/lib/set-icon';
 import { MAX_PICTURES, type CardSet, type MySet, type SetCard } from '@/lib/types';
-import { findSign, fitFontSize, leavesOutMostSigns, searchSigns, signMeaning } from '@/lib/word-sets';
+import { findSign, fitFontSize, leavesOutMostSigns, pickerSigns, searchSigns, signMeaning } from '@/lib/word-sets';
 import { loadManifests } from './manifests';
 
 /** Every sign has a clip, as in the personal edition. */
@@ -205,6 +205,14 @@ test('only the open-art edition is said to leave out most signs', () => {
   assert.equal(leavesOutMostSigns(loadManifests('personal').asl), false);
   assert.equal(leavesOutMostSigns(loadManifests('commercial').asl), true);
   assert.equal(leavesOutMostSigns(NONE), true);
+});
+
+test('the sign picker lists one topic, and a search looks in all of them', () => {
+  const colors = pickerSigns(ALL, '', 'colors').map((s) => s.id);
+  assert.ok(colors.includes('red') && !colors.includes('water'));
+  assert.deepEqual(pickerSigns(ALL, '  ', 'colors').map((s) => s.id), colors);
+  assert.deepEqual(pickerSigns(ALL, 'water', 'colors').map((s) => s.id), ['water']);
+  assert.deepEqual(pickerSigns(NONE, '', 'colors'), []);
 });
 
 test('long phrases shrink to fit the card', () => {

@@ -1,5 +1,5 @@
 /** Talk board: ASL signs tapped one after another make a short phrase, which plays sign by sign. */
-import { ASL_SIGNS } from '@/data/asl';
+import { ASL_SIGNS, type SignTopicId } from '@/data/asl';
 import { mediaFor, type MediaManifest } from '@/lib/card-media';
 import type { Sign } from '@/lib/word-sets';
 
@@ -14,7 +14,7 @@ export const CLIP_LAYER = { position: 'absolute', top: 0, left: 0, zIndex: 1 } a
 /** Most signs in one phrase. */
 export const MAX_SIGNS = 5;
 
-/** The signs most useful for asking come first on the board. Every other sign follows, in the ASL deck's order. */
+/** The signs most useful for asking, first on the board whatever their topic. */
 const FIRST = [
   'me', 'want', 'more',
   'water', 'eat', 'drink',
@@ -23,10 +23,13 @@ const FIRST = [
   'yes', 'no', 'go',
 ];
 
-/** Every ASL word sign, with its clip or drawings, or the "coming soon" placeholder where this edition has neither. */
-export function boardSigns(manifest: MediaManifest): Sign[] {
-  const first = FIRST.flatMap((id) => ASL_SIGNS.filter((s) => s.id === id));
-  const rest = ASL_SIGNS.filter((s) => !FIRST.includes(s.id));
+/**
+ * One topic's signs, in the ASL deck's order, each with its clip or drawings, or the "coming soon" placeholder
+ * where this edition has neither. The Asking topic, which the board opens with, starts with the signs above.
+ */
+export function boardSigns(manifest: MediaManifest, topic: SignTopicId): Sign[] {
+  const first = topic === 'asking' ? FIRST.flatMap((id) => ASL_SIGNS.filter((s) => s.id === id)) : [];
+  const rest = ASL_SIGNS.filter((s) => s.topic === topic && !first.includes(s));
   return [...first, ...rest].map((s) => ({ ...s, media: mediaFor(manifest, s.id) }));
 }
 

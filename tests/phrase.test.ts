@@ -7,25 +7,38 @@ import { test, type TestContext } from 'node:test';
 import { createElement } from 'react';
 
 import { signbank } from '@/data/credit-sources';
-import { ASL_SIGNS } from '@/data/asl';
+import { ASL_SIGNS, SIGN_TOPICS } from '@/data/asl';
 import { isPlaceholder, type MediaManifest } from '@/lib/card-media';
 import { addSign, boardSigns, MAX_SIGNS, phraseText } from '@/lib/phrase';
 import type { Sign } from '@/lib/word-sets';
 
 const clips = (src: number): MediaManifest =>
   Object.fromEntries(ASL_SIGNS.map((s) => [s.id, { type: 'video', src, poster: src, credit: signbank(1, 'TEST'), commercial: false }]));
-const signs = boardSigns(clips(1));
+const board = (manifest: MediaManifest) => SIGN_TOPICS.flatMap((t) => boardSigns(manifest, t.id));
+const signs = board(clips(1));
 const sign = (id: string) => signs.find((s) => s.id === id)!;
 const build = (...ids: string[]) => ids.reduce<Sign[]>((p, id) => addSign(p, sign(id)), []);
 
-test('the talk board has every ASL word sign once, the signs for asking first', () => {
-  assert.deepEqual(signs.map((s) => s.id).sort(), ASL_SIGNS.map((s) => s.id).sort());
-  assert.deepEqual(signs.slice(0, 4).map((s) => s.word), ['Me', 'Want', 'More', 'Water']);
+test('the talk board opens with the signs for asking', () => {
+  const asking = boardSigns(clips(1), 'asking').map((s) => s.word);
+  assert.equal(SIGN_TOPICS[0].id, 'asking');
+  assert.deepEqual(asking.slice(0, 6), ['Me', 'Want', 'More', 'Water', 'Eat', 'Drink']);
+  assert.equal(new Set(asking).size, asking.length, 'no sign twice in a topic');
+});
+
+test('every ASL word sign is on the talk board, in its own topic', () => {
+  assert.deepEqual([...new Set(signs.map((s) => s.id))].sort(), ASL_SIGNS.map((s) => s.id).sort());
+  for (const { id } of SIGN_TOPICS) {
+    const own = ASL_SIGNS.filter((s) => s.topic === id).map((s) => s.id);
+    const shown = boardSigns(clips(1), id).map((s) => s.id);
+    assert.ok(own.length > 0 && own.every((s) => shown.includes(s)), id);
+    if (id !== 'asking') assert.deepEqual(shown, own);
+  }
   assert.ok(signs.every((s) => s.media.type === 'video'));
 });
 
 test('a sign without a clip stays on the board, with the coming-soon placeholder', () => {
-  const none = boardSigns(clips(null as unknown as number));
+  const none = board(clips(null as unknown as number));
   assert.equal(none.length, signs.length);
   assert.ok(none.every((s) => isPlaceholder(s.media)));
 });

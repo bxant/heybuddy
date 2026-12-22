@@ -1,4 +1,4 @@
-import { ASL_SIGNS, type SignCard } from '@/data/asl';
+import { ASL_SIGNS, type SignCard, type SignTopicId } from '@/data/asl';
 import { isPlaceholder, mediaFor, type CardMedia, type MediaManifest } from '@/lib/card-media';
 
 /** Longest word or phrase a card takes. */
@@ -17,6 +17,11 @@ export function searchSigns(manifest: MediaManifest, query = ''): Sign[] {
 /** Whether this edition can show fewer than half of the signs. */
 export function leavesOutMostSigns(manifest: MediaManifest): boolean {
   return searchSigns(manifest).length < ASL_SIGNS.length / 2;
+}
+
+/** What the sign picker lists: one topic's signs, or every match while there is a search. */
+export function pickerSigns(manifest: MediaManifest, query: string, topic: SignTopicId): Sign[] {
+  return plain(query) ? searchSigns(manifest, query) : searchSigns(manifest).filter((s) => s.topic === topic);
 }
 
 /** A card's sign, or undefined when none is chosen, it no longer exists, or this edition leaves it out. */

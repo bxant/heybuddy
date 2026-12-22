@@ -126,6 +126,22 @@ test('All is the whole deck, new cards first, and going back to 25 keeps the rou
   }
 });
 
+test('going back to 25 from any card of All gives a hand that can be started again', () => {
+  const ids = deck(56);
+  const rand = random(11);
+  const second = nextHand(openHand({}, ids, rand), ids, true, rand);
+  const all = resizeHand(second, ids, true, 'all', 0, rand).state;
+  for (let index = ids.length - 1; index >= 0; index -= 1) {
+    const back = resizeHand(all, ids, true, 25, index, rand);
+    assert.equal(back.state.hand![back.index], all.hand![index]);
+    const again = openHand(back.state, ids, rand);
+    assert.equal(again.hand!.length, 25);
+    assert.deepEqual(sorted(again.hand!), sorted(back.state.hand!), `from card ${index}`);
+    const round = [...again.dealt!, ...restOfRound(again, ids, rand).hands.flat()];
+    assert.deepEqual(sorted(round), sorted(ids), `from card ${index}`);
+  }
+});
+
 test('signs added or removed between visits join or leave the round', () => {
   const ids = deck(56);
   const rand = random(4);

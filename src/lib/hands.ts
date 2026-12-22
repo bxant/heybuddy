@@ -63,7 +63,8 @@ function fitHand(state: HandState, ids: string[], index: number, rand: Rand): { 
   hand.push(...mix(ids.filter((id) => !used.has(id)), rand).slice(0, size - hand.length));
   // The whole deck: what was already dealt this round comes last.
   if (whole) hand.push(...mix(dealt.filter((id) => !hand.includes(id)), rand));
-  return { state: { ...state, hand, dealt }, index: index - start };
+  const kept = new Set(hand);
+  return { state: { ...state, hand, dealt: whole ? dealt : dealt.filter((id) => !kept.has(id)) }, index: index - start };
 }
 
 /** The next shuffled hand. A new round starts with the cards that were not in the last hand, as far as they go. */

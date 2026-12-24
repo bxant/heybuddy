@@ -53,10 +53,25 @@ export const LINE_HEIGHT = 1.15;
 /** Smallest label as drawn, and the most lines of it. */
 const MIN_LABEL = 15;
 const MAX_LINES = 4;
-/** Width of a letter of a wide bold system font. */
+/** Average width of a letter of a wide bold system font. */
 const LETTER = 0.68;
 /** The same for a word by itself, which can have mostly wide letters (Numbers, Math). */
 const WORD_LETTER = 0.74;
+/** Letters that are clearly wider or narrower than the average, in DejaVu Sans Bold, the widest usual system font. */
+const LETTER_WIDTHS = new Map(
+  ([
+    [1.11, 'W%'],
+    [1.05, 'Mm@'],
+    [0.93, 'w'],
+    [0.875, '&'],
+    [0.85, 'DGHNOQU#+<=>~'],
+    [0.78, 'ABCKPRVXYZ'],
+    [0.72, 'STbdghnopqu'],
+    [0.6, 'csz?'],
+    [0.5, 'frt()[]-*:;!"'],
+    [0.38, " .,'/IJijl"],
+  ] as const).flatMap(([width, letters]) => [...letters].map((letter) => [letter, width] as const)),
+);
 const MIN_TARGET = 64;
 /** Width of a label as a part of its button, in a wide and in a tall window. */
 const LABEL_WIDTH = { wide: 1.12, tall: 1.25 };
@@ -179,17 +194,37 @@ export function screenOf(strip: Strip, key: string): number {
   return strip.screens.findIndex((s) => s.places.some((p) => p.key === key));
 }
 
-/** How many lines a text takes with room for `letters` on each. A word longer than a line is broken. */
-export function countLines(text: string, letters: number): number {
+/** Width of a letter at font size 1. An accent adds nothing; letters of other scripts can be as wide as they are high. */
+const letterWidth = (letter: string) => LETTER_WIDTHS.get(letter.normalize('NFD')[0]) ?? (letter > '\u024f' ? 1 : LETTER);
+const sumWidth = (text: string) => [...text].reduce((sum, letter) => sum + letterWidth(letter), 0);
+
+/**
+ * How many lines a text takes with `room` for each, as a multiple of its font size. Letters count as the average width,
+ * or as their own when a line has many wide ones (MOMMY). A word longer than a line is broken.
+ */
+export function countLines(text: string, room: number): number {
+  const fits = (count: number, width: number) => Math.max(count * LETTER, width) <= room;
+  const space = letterWidth(' ');
   let lines = 1;
-  let used = 0;
-  for (const { length } of text.trim().split(/\s+/)) {
-    if (used && used + 1 + length <= letters) used += 1 + length;
-    else {
-      if (used) lines++;
-      const full = Math.ceil(length / letters) - 1;
-      lines += Math.max(0, full);
-      used = length - Math.max(0, full) * letters;
+  // On the line so far.
+  let count = 0;
+  let width = 0;
+  for (const word of text.trim().split(/\s+/)) {
+    const wordWidth = sumWidth(word);
+    if (count && fits(count + 1 + word.length, width + space + wordWidth)) {
+      count += 1 + word.length;
+      width += space + wordWidth;
+      continue;
+    }
+    if (count) lines++;
+    count = width = 0;
+    for (const letter of word) {
+      if (count && !fits(count + letter.length, width + letterWidth(letter))) {
+        lines++;
+        count = width = 0;
+      }
+      count += letter.length;
+      width += letterWidth(letter);
     }
   }
   return lines;
@@ -211,12 +246,12 @@ type LabelRoom = {
  * extra height, then extra width. Only when all of it is not enough does `lines` cut the name off.
  */
 export function fitLabel(text: string, { width, maxWidth, height, extra, base, textScale = 1 }: LabelRoom) {
-  const longest = Math.max(...text.split(/\s+/).map((w) => w.length));
+  const longest = Math.max(...text.split(/\s+/).map((w) => Math.max(w.length * WORD_LETTER, sumWidth(w))));
   // Sizes as drawn: the device enlarges `font` by `textScale`.
   const at = (drawn: number, width: number, lines: number) => ({ font: drawn / textScale, lines, width, height: lines * drawn * LINE_HEIGHT });
   const linesIn = (drawn: number, width: number) => {
-    if (longest * drawn * WORD_LETTER > width) return Infinity;
-    return countLines(text, Math.floor(width / (drawn * LETTER)));
+    if (longest * drawn > width) return Infinity;
+    return countLines(text, width / drawn);
   };
   for (let drawn = base * textScale; drawn >= MIN_LABEL; drawn -= 0.25) {
     const lines = linesIn(drawn, width);
@@ -228,7 +263,7 @@ export function fitLabel(text: string, { width, maxWidth, height, extra, base, t
     const lines = linesIn(MIN_LABEL, wide);
     if (lines <= most) return at(MIN_LABEL, wide, lines);
   }
-  const broken = (wide: number) => countLines(text, Math.max(1, Math.floor(wide / (MIN_LABEL * LETTER))));
+  const broken = (wide: number) => countLines(text, wide / MIN_LABEL);
   for (let wide = twice; wide < maxWidth; wide += 4) {
     if (broken(wide) <= most) return at(MIN_LABEL, wide, broken(wide));
   }

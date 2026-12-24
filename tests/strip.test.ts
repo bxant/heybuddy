@@ -174,6 +174,32 @@ test('the widest short names are whole on their line, in any window and with lar
   }
 });
 
+test('names in capitals and with many wide letters are whole, in any window and with large text', () => {
+  // Widths at font size 1 in DejaVu Sans Bold, as measured in Chrome.
+  const widths: Record<string, number> = {
+    ' ': 0.348, A: 0.774, C: 0.734, D: 0.83, E: 0.683, G: 0.821, H: 0.837, I: 0.372, M: 0.995, N: 0.837, O: 0.85, P: 0.733, R: 0.77,
+    S: 0.72, T: 0.682, U: 0.812, W: 1.103, Y: 0.724, a: 0.675, d: 0.716, e: 0.678, m: 1.042, n: 0.712, o: 0.687, y: 0.652,
+  };
+  const widthOf = (s: string) => [...s].reduce((sum, letter) => sum + widths[letter], 0);
+  const names = ['MOMMY AND ME', 'mommy and me', 'GOOD MORNING WORDS', 'MORNING ROUTINE', 'SUMMER CAMP WITH GRANDMA AND SAM'];
+  for (const [w, h] of WINDOWS) for (const text of [1, 1.3, 2]) {
+    const strip = stripIn(w, h, { sets: names.length, text, name: (i) => names[i] });
+    for (const [i, name] of names.entries()) {
+      const { width, label } = strip.screens.flatMap((s) => s.places).find((p) => p.key === `s${i}`)!;
+      const room = width / (label!.font * text) + 1e-6;
+      const what = `${w}x${h}, text x${text}: ${name}`;
+      const lines = [''];
+      for (const word of name.split(' ')) {
+        assert.ok(widthOf(word) <= room, `${what}, ${word} is broken`);
+        const longer = `${lines.at(-1)} ${word}`.trim();
+        if (widthOf(longer) <= room) lines.splice(-1, 1, longer);
+        else lines.push(word);
+      }
+      assert.ok(lines.length <= label!.lines, what);
+    }
+  }
+});
+
 test('a long name shrinks only its own picture, and short names keep theirs', () => {
   const sizes = (name: (i: number) => string) =>
     stripIn(320, 568, { sets: 3, name }).screens.flatMap((s) => s.places).filter((p) => /^s\d$/.test(p.key)).map((p) => p.size);

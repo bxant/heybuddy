@@ -6,6 +6,8 @@ import { CONTROL_RADIUS, TAP, UI } from '@/constants/theme';
 
 type ArrowProps = {
   direction: 'previous' | 'next';
+  /** Spoken by screen readers; defaults to the next or previous card. */
+  label?: string;
   disabled?: boolean;
   onPress: () => void;
 };
@@ -14,12 +16,12 @@ type ArrowProps = {
  * Big arrow-only previous / next button: a crisp SVG arrow on a borderless chalk fill, the same shape as the
  * top-bar buttons. Disabled (first card) it drops back to the quiet raised fill, faded.
  */
-export function ArrowButton({ direction, disabled, onPress }: ArrowProps) {
+export function ArrowButton({ direction, label, disabled, onPress }: ArrowProps) {
   const color = disabled ? UI.chalkDim : UI.ink;
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={direction === 'next' ? 'Next card' : 'Previous card'}
+      accessibilityLabel={label ?? (direction === 'next' ? 'Next card' : 'Previous card')}
       accessibilityState={{ disabled: !!disabled }}
       disabled={disabled}
       onPress={onPress}

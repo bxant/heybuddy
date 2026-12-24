@@ -1,0 +1,18 @@
+/* Web only: what React Native styles can't say. */
+body {
+  background: #16291f; /* UI.boardDeep, beside the page when a phone lies on its side */
+}
+
+/* One clear ring for keyboard users, on the buttons of the home strip and its bar (src/components/home-strip.tsx). */
+#home [role='button']:focus-visible {
+  outline: 4px solid #ffd54f;
+  outline-offset: 4px;
+}
+
+#home #part-names [role='button']:focus-visible {
+  outline-width: 3px;
+  outline-offset: -3px;
+}
+#home #part-names [aria-current='true']:focus-visible {
+  outline-color: #1b1b1b; /* UI.ink */
+}

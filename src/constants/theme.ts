@@ -36,8 +36,8 @@ export function letterColor(index: number): string {
 }
 
 /**
- * One look for every surface: no outlines or rims. Cards and home tiles are board-colored slabs with a
- * soft shadow (SURFACE); every button is a borderless rounded fill (CONTROL_RADIUS).
+ * One look for every surface: no outlines or rims. Cards are board-colored slabs with a soft shadow (SURFACE); every
+ * button is a borderless rounded fill (CONTROL_RADIUS). Home has its own colors (src/lib/home-parts.ts).
  */
 export const SURFACE_RADIUS = 24;
 export const CONTROL_RADIUS = 18;

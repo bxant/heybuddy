@@ -74,7 +74,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 0,
     left: 0,
-    // Same borderless slab and soft shadow as the home tiles: no outline or frame.
+    // The app's borderless slab with a soft shadow: no outline or frame.
     ...SURFACE,
     alignItems: 'center',
     justifyContent: 'center',

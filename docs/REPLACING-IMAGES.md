@@ -99,7 +99,7 @@ Each real person who can be recognized in a **new** photo or video **must sign a
 add it. If the person is a child, a parent or guardian signs too. [HELP-WANTED.md](HELP-WANTED.md#consent-for-recordings-of-people)
 says what it must cover. Keep the signed forms safe and outside the repository.
 
-The 309 ASL clips from ASL Signbank and PopSign are used under those projects' sharing licenses. Their signers signed no
+The 498 ASL clips from ASL Signbank and PopSign are used under those projects' sharing licenses. Their signers signed no
 release for heyBuddy, and the maintainer accepts this. A clip is removed if its signer or the source asks. New recordings
 of people still need a signed release.
 

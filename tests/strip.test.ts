@@ -22,7 +22,7 @@ const home = (sets = 0, name = (i: number) => `Set ${i}`) =>
 /** Window sizes, among them phones on their side, Safari with its bars, and some in between. */
 const WINDOWS = [
   [390, 844], [390, 664], [320, 568], [844, 390], [768, 1024], [1280, 640], [1366, 768], [1440, 900], [1536, 730], [1920, 1080],
-  [2560, 1440], [360, 640], [412, 915], [430, 740], [540, 720], [599, 800], [601, 800], [667, 375], [700, 700], [900, 600], [1024, 768], [1100, 1300],
+  [2560, 1440], [360, 640], [412, 915], [430, 740], [540, 720], [599, 800], [601, 800], [667, 375], [700, 700], [568, 320], [900, 600], [1024, 768], [1100, 1300],
 ];
 /** The strip in a window: what the bar leaves of it. */
 const stripIn = (w: number, h: number, { sets = 0, text = 1, name = undefined as ((i: number) => string) | undefined } = {}) =>
@@ -148,8 +148,8 @@ const linesOf = (text: string, letters: number) => {
 };
 
 test('a name of 60 characters is whole, at 15 px or more and on four lines at most, also with large text', () => {
-  const required = longStrips.filter(({ w, h }) => (w === 320 && h === 568) || (w === 844 && h === 390) || (w === 390 && h === 844));
-  assert.equal(required.length, 18);
+  const required = longStrips.filter(({ w, h }) => (w === 320 && h === 568) || (w === 844 && h === 390) || (w === 390 && h === 844) || (w === 568 && h === 320));
+  assert.equal(required.length, 24);
   for (const { name, text, strip } of required) {
     for (const p of strip.screens.flatMap((s) => s.places)) {
       const at = /^s(\d)$/.exec(p.key);

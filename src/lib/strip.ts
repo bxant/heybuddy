@@ -98,8 +98,7 @@ export function layoutStrip(parts: StripPart[], viewW: number, viewH: number, te
   const boxOf = (item: StripPart['items'][number], maxWidth: number): Box => {
     const size = Math.round(button * SCALE[item.size]);
     const width = size * (tall ? LABEL_WIDTH.tall : LABEL_WIDTH.wide);
-    const most = Math.max(width, Math.min(maxWidth, width * 2));
-    const fit = fitLabel(item.label, { width, maxWidth: most, base: labelFont, height: labelHeight - underButton, extra: Math.max(0, size - MIN_TARGET), textScale });
+    const fit = fitLabel(item.label, { width, maxWidth: Math.max(width, maxWidth), base: labelFont, height: labelHeight - underButton, extra: Math.max(0, size - MIN_TARGET), textScale });
     const extra = Math.max(0, Math.ceil(fit.height + underButton - labelHeight));
     return {
       key: item.key, title: false, size: size - extra, width: fit.width,
@@ -222,9 +221,14 @@ export function fitLabel(text: string, { width, maxWidth, height, extra, base, t
     if (lines <= MAX_LINES && lines * drawn * LINE_HEIGHT <= height) return at(drawn, width, lines);
   }
   const most = Math.max(1, Math.min(MAX_LINES, Math.floor((height + extra) / (MIN_LABEL * LINE_HEIGHT))));
-  for (let wide = width; wide < maxWidth; wide += 4) {
+  const twice = Math.min(maxWidth, width * 2);
+  for (let wide = width; wide < twice; wide += 4) {
     const lines = linesIn(MIN_LABEL, wide);
     if (lines <= most) return at(MIN_LABEL, wide, lines);
   }
-  return at(MIN_LABEL, maxWidth, Math.min(most, countLines(text, Math.max(1, Math.floor(maxWidth / (MIN_LABEL * LETTER))))));
+  const broken = (wide: number) => countLines(text, Math.max(1, Math.floor(wide / (MIN_LABEL * LETTER))));
+  for (let wide = twice; wide < maxWidth; wide += 4) {
+    if (broken(wide) <= most) return at(MIN_LABEL, wide, broken(wide));
+  }
+  return at(MIN_LABEL, maxWidth, Math.min(most, broken(maxWidth)));
 }

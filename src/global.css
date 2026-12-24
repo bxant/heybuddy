@@ -8,3 +8,11 @@ body {
   outline: 4px solid #ffd54f;
   outline-offset: 4px;
 }
+
+#home #part-names [role='button']:focus-visible {
+  outline-width: 3px;
+  outline-offset: -3px;
+}
+#home #part-names [aria-current='true']:focus-visible {
+  outline-color: #1b1b1b; /* UI.ink */
+}

@@ -54,7 +54,7 @@ export function PartBar({ parts, current, screen, screens, width, textScale, onP
       )}
       <View style={styles.row}>
         {oneRow ? previous : null}
-        <ScrollView ref={scroller} horizontal showsHorizontalScrollIndicator={false} style={[styles.names, { width: room }]} contentContainerStyle={{ minWidth: room }}>
+        <ScrollView id="part-names" ref={scroller} horizontal showsHorizontalScrollIndicator={false} style={[styles.names, { width: room }]} contentContainerStyle={{ minWidth: room }}>
           {parts.map((part) => {
             const on = part.id === current;
             return (

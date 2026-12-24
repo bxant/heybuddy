@@ -98,9 +98,10 @@ you reuse or sell anything.
 
 - **Home screen**: one strip that scrolls sideways and holds the whole app, always in the same order: *Letters & colors*,
   *Numbers & math*, *Picture cards* (the flashcards and *Ask*), *Signs & Talk*, *My sets*, *Profile & more*. One board color flows into the next, and a
-  chalk line runs from one big round button to the next. Swipe, turn the mouse wheel, or use **←** / **→** or Tab. The bar at the bottom
-  shows which part you are in and jumps to any part; with a mouse it also has big previous / next arrows. Coming back from
-  a deck returns to the same place. The buttons fit themselves to the screen and to large text (`src/lib/strip.ts`). To add
+  chalk line runs from one big round button to the next. It moves one screen at a time and always stops with every picture and
+  name whole, never cut off at an edge. Swipe, turn the mouse wheel, or use **←** / **→** or Tab. The bar at the bottom has
+  previous / next arrows, shows which part you are in and jumps to any part. Coming back from a deck returns to the same
+  place. How many buttons a screen holds follows from its size and from large text (`src/lib/strip.ts`). To add
   something to home, add it to the list in `src/lib/home-parts.ts`.
 - **Alphabet decks**: a huge chalk-style letter, each in its own bright color, on a chalkboard. Tap to flip
   to 1-3 pictures, each with its word underneath (each word appears once). Built-in themes: **Animals** and **Food**.

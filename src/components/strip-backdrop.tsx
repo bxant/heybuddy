@@ -12,10 +12,11 @@ import type { Strip } from '@/lib/strip';
  */
 export function StripBackdrop({ parts, strip }: { parts: HomePart[]; strip: Strip }) {
   const id = `board-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
-  const { width, height, starts, places, titleFont } = strip;
-  const stops = parts.flatMap((part, i) => {
-    const from = starts[i].x;
-    const length = (starts[i + 1]?.x ?? width) - from;
+  const { screens, screenWidth, height, titleFont } = strip;
+  const width = screens.length * screenWidth;
+  const stops = parts.flatMap((part) => {
+    const from = screens.findIndex((s) => s.partId === part.id) * screenWidth;
+    const length = screens.filter((s) => s.partId === part.id).length * screenWidth;
     return [0.3, 0.72].map((at) => <Stop key={`${part.id}${at}`} offset={(from + length * at) / width} stopColor={part.board} />);
   });
 
@@ -26,20 +27,25 @@ export function StripBackdrop({ parts, strip }: { parts: HomePart[]; strip: Stri
     const bend = (nextX - x) * 0.55;
     const middle = (y + nextY) / 2;
     if (!line) line = `M${nextX},${nextY}`;
-    // Between two lanes the line drops beside the upper button, clear of the label below it.
+    // Right below the title: hang from its underline.
+    else if (nextX < x) line += ` M${nextX},${y} L${nextX},${nextY}`;
+    // Between a high and a low button the line drops beside the upper one, clear of the label below it.
     else if (Math.abs(nextY - y) > nextX - x) {
       line += nextY > y ? ` C${nextX},${y} ${nextX},${middle} ${nextX},${nextY}` : ` C${x},${middle} ${x},${nextY} ${nextX},${nextY}`;
     } else line += ` C${x + bend},${y} ${nextX - bend},${nextY} ${nextX},${nextY}`;
     x = nextX;
     y = nextY;
   };
-  for (const p of places) {
-    if (p.title) {
-      const under = p.y + p.size / 2 + titleFont * (line ? 1.25 : 1.95); // the first title has the name of the app above it
-      if (!line) to(0, under);
-      to(p.x, under);
-      to(p.x + p.width * 0.8, under);
-    } else to(p.x + p.width / 2, p.y + p.size / 2);
+  for (const [i, screen] of screens.entries()) {
+    for (const p of screen.places) {
+      const left = i * screenWidth + p.x;
+      if (p.title) {
+        const under = p.y + p.size - titleFont * 0.1;
+        if (!line) to(0, under);
+        to(left, under);
+        to(left + p.width * 0.8, under);
+      } else to(left + p.width / 2, p.y + p.size / 2);
+    }
   }
 
   return (

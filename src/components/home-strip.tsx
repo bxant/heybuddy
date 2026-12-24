@@ -1,5 +1,5 @@
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Platform, ScrollView, StyleSheet, Text, useWindowDimensions, View, type HostInstance, type ScrollViewInstance } from 'react-native';
 
 import { PartBar } from '@/components/part-bar';
@@ -10,55 +10,46 @@ import { useReduceMotion } from '@/hooks/use-reduce-motion';
 import { useTextScale } from '@/hooks/use-text-scale';
 import { isEditableTarget } from '@/lib/deck-keys';
 import type { HomePart } from '@/lib/home-parts';
-import { anchorAt, centerOn, layoutStrip, offsetOf, pageOffset, partAt, type Anchor } from '@/lib/strip';
+import { layoutStrip, screenAt, screenOf } from '@/lib/strip';
 
 const web = Platform.OS === 'web';
-/** Where the strip was left. Kept outside the screen, so coming back from any other screen returns to it. */
-let left: { anchor: Anchor; opened?: string } | null = null;
+/** Wheel movement that turns to the next screen, and the least time between two turns. */
+const WHEEL_TURN = 50;
+const TURN_MS = 400;
 
-/** True where a finger is the main way to point, so the strip can be swiped. */
-function useTouch(): boolean {
-  const [touch, setTouch] = useState(true);
-  useEffect(() => {
-    if (!web) return;
-    const query = window.matchMedia('(pointer: coarse)');
-    const update = () => setTouch(query.matches);
-    update();
-    query.addEventListener('change', update);
-    return () => query.removeEventListener('change', update);
-  }, []);
-  return touch;
-}
+/**
+ * Where the strip was left: a title or item on the screen that was showing, and the item opened from it. Kept outside the
+ * screen, so coming back from anywhere returns to it.
+ */
+let left: { key: string; opened?: string } | null = null;
 
-/** Home: every part of the app on one strip that scrolls sideways, with a bar below to jump along it. */
+/** Home: every part of the app on one strip that scrolls sideways and rests one window at a time, with a bar below to move along it. */
 export function HomeStrip({ parts }: { parts: HomePart[] }) {
   const win = useWindowDimensions();
   const [view, setView] = useState({ width: win.width, height: win.height - 72 });
   const { scale: textScale, probe } = useTextScale();
   const animated = !useReduceMotion();
-  const touch = useTouch();
   const strip = useMemo(() => layoutStrip(parts, view.width, view.height, textScale), [parts, view, textScale]);
+  const { screens, screenWidth } = strip;
 
   const scroller = useRef<ScrollViewInstance>(null);
   const buttons = useRef(new Map<string, HostInstance>());
-  const offset = useRef(0);
   const focused = useRef(false);
-  const [seen, setSeen] = useState({ part: parts[0].id, atStart: true, atEnd: false });
+  const [seen, setSeen] = useState(0);
+  const current = Math.min(seen, screens.length - 1);
 
-  const look = (x: number) => {
-    offset.current = x;
-    const next = { part: partAt(strip, x, view.width), atStart: x < 8, atEnd: x > strip.width - view.width - 8 };
-    setSeen((was) => (was.part === next.part && was.atStart === next.atStart && was.atEnd === next.atEnd ? was : next));
+  const goTo = (screen: number, smooth = animated) => {
+    const to = Math.max(0, Math.min(screens.length - 1, screen));
+    scroller.current?.scrollTo({ x: to * screenWidth, y: 0, animated: smooth });
   };
-  const scrollTo = (x: number, smooth = animated) => scroller.current?.scrollTo({ x, y: 0, animated: smooth });
   const restore = () => {
-    const x = left ? offsetOf(strip, left.anchor, view.width) : 0;
-    scrollTo(x, false);
-    look(x);
+    const screen = Math.max(0, left ? screenOf(strip, left.key) : 0);
+    goTo(screen, false);
+    setSeen(screen);
   };
   // The latest version of what the listeners below need.
-  const live = useRef({ strip, view, scrollTo, restore, animated });
-  live.current = { strip, view, scrollTo, restore, animated };
+  const live = useRef({ strip, current, goTo, restore });
+  live.current = { strip, current, goTo, restore };
 
   // A turned phone, larger text or a new set moves everything: stay at the same place.
   useLayoutEffect(() => {
@@ -74,9 +65,10 @@ export function HomeStrip({ parts }: { parts: HomePart[] }) {
 
       const onKey = (e: KeyboardEvent) => {
         if (e.ctrlKey || e.altKey || e.metaKey || e.shiftKey || isEditableTarget(e.target)) return;
-        const keys = live.current.strip.places.filter((p) => !p.title);
-        const at = keys.findIndex((p) => (buttons.current.get(p.key) as unknown) === document.activeElement);
-        const inView = keys.findIndex((p) => p.x >= offset.current);
+        const { strip, current } = live.current;
+        const keys = strip.screens.flatMap((s) => s.places.filter((p) => !p.title).map((p) => p.key));
+        const at = keys.findIndex((key) => (buttons.current.get(key) as unknown) === document.activeElement);
+        const inView = keys.findIndex((key) => screenOf(strip, key) === current);
         const to = {
           ArrowRight: at < 0 ? inView : at + 1,
           ArrowLeft: at < 0 ? inView - 1 : at - 1,
@@ -86,25 +78,33 @@ export function HomeStrip({ parts }: { parts: HomePart[] }) {
         if (to === undefined) return;
         e.preventDefault();
         const next = keys[Math.max(0, Math.min(keys.length - 1, to))];
-        (buttons.current.get(next.key) as unknown as HTMLElement)?.focus({ preventScroll: true });
+        (buttons.current.get(next) as unknown as HTMLElement)?.focus({ preventScroll: true });
       };
 
-      // An ordinary mouse wheel turns up and down: move the strip with it. Sideways scrolling is left to the browser.
+      // A mouse wheel turns up and down: go one screen along for each turn. Sideways scrolling is left to the browser, which
+      // settles on a screen by itself.
       const node = scroller.current?.getScrollableNode() as HTMLElement | undefined;
-      let target = 0;
-      let lastTurn = 0;
+      let sum = 0;
+      let last = { time: 0, size: 0 };
+      let turned = 0;
       const onWheel = (e: WheelEvent) => {
-        if (e.ctrlKey || e.shiftKey || !node || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
-        if (node.scrollHeight > node.clientHeight + 1) return; // large text: up and down are needed
+        const sideways = Math.abs(e.deltaX) > Math.abs(e.deltaY);
+        if (e.ctrlKey || !node || (sideways && !e.shiftKey)) return;
+        if (!e.shiftKey && node.scrollHeight > node.clientHeight + 1) return; // very large text: up and down are needed
         e.preventDefault();
-        const { strip, view, animated } = live.current;
-        const delta = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? view.width : 1);
-        // A wheel turns in steps, which glide. A trackpad sends many small moves, which are followed as they are.
-        const glide = animated && Math.abs(delta) >= 50;
-        const from = glide && e.timeStamp - lastTurn < 250 ? target : node.scrollLeft;
-        target = Math.max(0, Math.min(strip.width - view.width, from + delta));
-        lastTurn = e.timeStamp;
-        live.current.scrollTo(target, glide);
+        const delta = (sideways ? e.deltaX : e.deltaY) * (e.deltaMode ? 40 : 1);
+        const again = e.timeStamp - last.time < 150;
+        // A trackpad goes on by itself for a while, ever weaker: that is still the same swipe.
+        const fading = again && Math.abs(delta) < last.size;
+        last = { time: e.timeStamp, size: Math.abs(delta) };
+        if (!again) sum = 0;
+        if (e.timeStamp - turned < TURN_MS) sum = 0;
+        else if (!fading || !turned) sum += delta;
+        if (Math.abs(sum) < WHEEL_TURN) return;
+        const { strip, goTo } = live.current;
+        goTo(screenAt(strip, node.scrollLeft) + Math.sign(sum));
+        sum = 0;
+        turned = e.timeStamp;
       };
       window.addEventListener('keydown', onKey);
       node?.addEventListener('wheel', onWheel, { passive: false });
@@ -116,9 +116,10 @@ export function HomeStrip({ parts }: { parts: HomePart[] }) {
     }, []),
   );
 
-  const places = new Map(strip.places.map((p) => [p.key, p]));
   // Titles are large already: they stay as they are when the device enlarges text.
   const titleFont = strip.titleFont / textScale;
+  const partOf = (id: string) => parts.find((p) => p.id === id)!;
+  const part = partOf(screens[current].partId);
 
   return (
     <View style={styles.root}>
@@ -126,10 +127,11 @@ export function HomeStrip({ parts }: { parts: HomePart[] }) {
       <ScrollView
         ref={scroller}
         horizontal
+        pagingEnabled
         showsHorizontalScrollIndicator={false}
         scrollEventThrottle={16}
-        style={[styles.strip, { backgroundColor: parts.find((p) => p.id === seen.part)?.board }]}
-        contentContainerStyle={{ width: strip.width, height: strip.height }}
+        style={[styles.strip, { backgroundColor: part.board }]}
+        contentContainerStyle={{ height: strip.height }}
         onLayout={(e) => {
           const { width, height } = e.nativeEvent.layout;
           if (width && height && (width !== view.width || height !== view.height)) setView({ width, height });
@@ -137,54 +139,65 @@ export function HomeStrip({ parts }: { parts: HomePart[] }) {
         onScroll={(e) => {
           // A hidden screen reports 0.
           if (!focused.current) return;
-          const { x } = e.nativeEvent.contentOffset;
-          look(x);
-          left = { anchor: anchorAt(strip, x, view.width), opened: left?.opened };
+          const screen = screenAt(strip, e.nativeEvent.contentOffset.x);
+          setSeen(screen);
+          // The key is kept while it is in view, so turning a phone there and back returns to the same screen.
+          if (!left || screenOf(strip, left.key) !== screen) left = { key: screens[screen].places[0].key, opened: left?.opened };
         }}>
         <StripBackdrop parts={parts} strip={strip} />
-        {parts.map((part, i) => {
-          const title = places.get(`${part.id}/title`)!;
+        {screens.map(({ partId, places }, i) => {
+          const part = partOf(partId);
           return (
-            <View key={part.id} role="group" aria-label={part.title.join(' ')}>
-              <View style={[styles.title, { left: title.x, top: title.y, height: title.size, width: title.width * 1.3 }]}>
-                {i === 0 ? (
-                  <Text role="heading" aria-level={1} numberOfLines={1} style={[styles.brand, { fontSize: titleFont * 1.05, lineHeight: titleFont * 1.4 }]}>
-                    heyBuddy!
-                  </Text>
-                ) : null}
-                <Text role="heading" aria-level={2} style={[styles.titleText, { color: part.tint, fontSize: titleFont, lineHeight: titleFont * 1.05 }]}>
-                  {part.title.join('\n')}
-                </Text>
-              </View>
-              {part.items.map((item) => (
-                <StripButton
-                  key={item.key}
-                  ref={(node) => void (node ? buttons.current.set(item.key, node) : buttons.current.delete(item.key))}
-                  item={item}
-                  place={places.get(item.key)!}
-                  strip={strip}
-                  tint={part.tint}
-                  textScale={textScale}
-                  onPress={() => {
-                    left = { anchor: anchorAt(strip, offset.current, view.width), opened: item.key };
-                    router.push(item.href);
-                  }}
-                  onFocus={(target) => {
-                    // Only for the keyboard: a tap must not move the button away from under the finger.
-                    if (web && (target as unknown as HTMLElement).matches(':focus-visible') && focused.current) scrollTo(centerOn(strip, item.key, view.width));
-                  }}
-                />
-              ))}
+            <View key={places[0].key} role="group" aria-label={part.title.join(' ')} style={{ width: screenWidth, height: strip.height }}>
+              {places.map((place) => {
+                if (place.title) {
+                  return (
+                    <View key={place.key} style={[styles.title, { left: place.x, top: place.y, width: place.width, height: place.size }]}>
+                      {i === 0 ? (
+                        <Text role="heading" aria-level={1} numberOfLines={1} style={[styles.brand, { fontSize: titleFont * 1.05, lineHeight: titleFont * 1.4 }]}>
+                          heyBuddy!
+                        </Text>
+                      ) : null}
+                      <Text role="heading" aria-level={2} style={[styles.titleText, { color: part.tint, fontSize: titleFont, lineHeight: titleFont * 1.05 }]}>
+                        {part.title.join('\n')}
+                      </Text>
+                    </View>
+                  );
+                }
+                const item = part.items.find((it) => it.key === place.key)!;
+                return (
+                  <StripButton
+                    key={item.key}
+                    ref={(node) => void (node ? buttons.current.set(item.key, node) : buttons.current.delete(item.key))}
+                    item={item}
+                    place={place}
+                    strip={strip}
+                    tint={part.tint}
+                    textScale={textScale}
+                    onPress={() => {
+                      left = { key: item.key, opened: item.key };
+                      router.push(item.href);
+                    }}
+                    onFocus={(target) => {
+                      // Only for the keyboard: a tapped button is in view already.
+                      if (web && (target as unknown as HTMLElement).matches(':focus-visible') && focused.current) goTo(i);
+                    }}
+                  />
+                );
+              })}
             </View>
           );
         })}
       </ScrollView>
       <PartBar
-        large={view.width >= 900}
         parts={parts}
-        current={seen.part}
-        onPart={(id) => scrollTo(strip.starts.find((s) => s.id === id)!.x)}
-        arrows={touch ? undefined : { atStart: seen.atStart, atEnd: seen.atEnd, onPage: (d) => scrollTo(pageOffset(strip, offset.current, view.width, d)) }}
+        current={part.id}
+        screen={current}
+        screens={screens.length}
+        width={view.width}
+        textScale={textScale}
+        onPart={(id) => goTo(screens.findIndex((s) => s.partId === id))}
+        onScreen={(screen) => goTo(screen)}
       />
     </View>
   );
@@ -192,10 +205,10 @@ export function HomeStrip({ parts }: { parts: HomePart[] }) {
 
 const styles = StyleSheet.create({
   root: { flex: 1, overflow: 'hidden', backgroundColor: UI.boardDeep },
-  // Up and down only ever scrolls when large text makes the strip taller than the screen. The edge of the strip never
+  // Up and down only ever scrolls when very large text makes the strip taller than the window. The end of the strip never
   // turns into the browser's "back" for a trackpad.
   strip: { flex: 1, ...(web ? ({ overflowY: 'auto', overscrollBehaviorX: 'contain', scrollbarWidth: 'none' } as object) : null) },
-  title: { position: 'absolute', justifyContent: 'center' },
+  title: { position: 'absolute' },
   titleText: { fontFamily: CHALK_FONT },
   brand: { fontFamily: CHALK_FONT, color: UI.chalk },
 });

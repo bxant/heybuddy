@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import { mix } from '@/lib/color';
 import { homeParts } from '@/lib/home-parts';
 import { builtInSets } from '@/lib/sets';
-import { anchorAt, centerOn, fitLabel, layoutStrip, offsetOf, pageOffset, partAt, PICTURE, type Strip } from '@/lib/strip';
+import { ARROW_ROW, fitLabel, layoutStrip, PICTURE, screenAt, screenOf, WIDE_BAR, type Strip } from '@/lib/strip';
 import type { MySet } from '@/lib/types';
 
 // Read as text: the theme itself needs React Native.
@@ -19,9 +19,17 @@ const home = (sets = 0) =>
     customSets: Array.from({ length: sets }, (_, i): MySet => ({ id: `s${i}`, name: `Set ${i}`, cards: [], updatedAt: 0 })),
     profile: { id: 'p', name: 'Learner 1', avatar: '🌟' },
   });
-/** The strip's view at each screen size: the screen without the bar. */
-const VIEWS = { phone: [390, 772], small: [320, 496], side: [844, 318], tablet: [768, 952], desktop: [1440, 812], wide: [2560, 1352] };
-const views = Object.entries(VIEWS).map(([name, [w, h]]) => ({ name, w, h, strip: layoutStrip(home(), w, h) }));
+/** Window sizes, among them phones on their side, Safari with its bars, and some in between. */
+const WINDOWS = [
+  [390, 844], [390, 664], [320, 568], [844, 390], [768, 1024], [1280, 640], [1366, 768], [1440, 900], [1536, 730], [1920, 1080],
+  [2560, 1440], [360, 640], [412, 915], [430, 740], [540, 720], [599, 800], [601, 800], [667, 375], [700, 700], [900, 600], [1024, 768], [1100, 1300],
+];
+/** The strip in a window: what the bar leaves of it. */
+const stripIn = (w: number, h: number, { sets = 0, text = 1 } = {}) =>
+  layoutStrip(home(sets), w, h - (w < WIDE_BAR ? 72 + ARROW_ROW : w < 900 ? 80 : 88), text);
+const everyStrip = WINDOWS.flatMap(([w, h]) =>
+  [0, 1, 2, 3, 7, 20].flatMap((sets) => [1, 1.3, 2].map((text) => ({ name: `${w}x${h}, ${sets} sets, text x${text}`, w, h, text, strip: stripIn(w, h, { sets, text }) }))),
+);
 
 const luminance = (hex: string) =>
   [0.2126, 0.7152, 0.0722].reduce((sum, k, i) => {
@@ -33,90 +41,82 @@ const contrast = (a: string, b: string) => {
   return (light + 0.05) / (dark + 0.05);
 };
 
-/** Every place, its label included, is on the strip, and no two buttons touch. */
-function assertFits(strip: Strip, name: string) {
-  const buttons = strip.places.filter((p) => !p.title);
-  for (const p of strip.places) {
-    assert.ok(p.x >= 0 && p.x + p.width <= strip.width, `${name}: ${p.key} sideways`);
-    assert.ok(p.y >= 0 && p.y + p.size + (p.title ? 0 : strip.labelHeight) <= strip.height, `${name}: ${p.key} up and down`);
-  }
-  for (const [i, a] of buttons.entries()) {
-    for (const b of buttons.slice(i + 1)) {
-      const apart = Math.hypot(a.x + a.width / 2 - b.x - b.width / 2, a.y + a.size / 2 - b.y - b.size / 2);
-      assert.ok(apart > (a.size + b.size) / 2 + 6, `${name}: ${a.key} and ${b.key} touch`);
-    }
-  }
-}
-
-test('the strip fills every screen without scrolling up and down', () => {
-  for (const { name, w, h, strip } of views) {
-    assert.equal(strip.height, h, name);
-    assert.ok(strip.width > w, name);
-    assertFits(strip, name);
-  }
+/** The most a place covers: a button with its label, or a title. */
+const boxOf = (strip: Strip, p: Strip['screens'][number]['places'][number]) => ({
+  left: p.x, right: p.x + p.width, top: p.y, bottom: p.y + p.size + (p.title ? 0 : strip.labelHeight),
 });
 
-test('pictures are about twice the old 60 px on phones, and larger on a computer', () => {
-  const picture = (name: string) => PICTURE * Math.max(...views.find((v) => v.name === name)!.strip.places.filter((p) => !p.title).map((p) => p.size));
-  assert.ok(picture('small') >= 95 && picture('phone') >= 120 && picture('phone') <= 135);
-  assert.ok(picture('desktop') > 180 && picture('desktop') < 812 / 4);
-});
-
-test('only a few items are in view at once', () => {
-  for (const { name, w, strip } of views) {
-    for (let x = 0; x <= strip.width - w; x += 20) {
-      const whole = strip.places.filter((p) => !p.title && p.x >= x && p.x + p.width <= x + w).length;
-      assert.ok(whole <= 4, `${name}: ${whole} at ${x}`);
-    }
-  }
-});
-
-test('large text makes the buttons smaller, and the strip taller only when that is not enough', () => {
-  const large = layoutStrip(home(), 320, 496, 2);
-  assert.ok(large.labelHeight > views[1].strip.labelHeight * 1.4);
-  assert.ok(large.places[1].size < views[1].strip.places[1].size);
-  assert.equal(large.height, 496);
-  assertFits(large, 'large text');
-  const short = layoutStrip(home(), 320, 420, 2);
-  assert.ok(short.height > 420);
-  assertFits(short, 'large text on a short screen');
-  assert.equal(layoutStrip(home(), 390, 772, 2).height, 772);
-});
-
-test('the bar can reach every part, and lights it up', () => {
-  for (const { name, w, strip } of views) {
-    for (const { id, x } of strip.starts) assert.equal(partAt(strip, Math.min(x, strip.width - w), w), id, `${name}: ${id}`);
-    assert.equal(partAt(strip, 0, w), 'letters');
-  }
-});
-
-test('next and previous reach both ends, and skip nothing', () => {
-  for (const { name, w, strip } of [...views, { name: 'many sets', w: 1440, strip: layoutStrip(home(20), 1440, 812) }]) {
-    for (const [from, end, direction] of [[0, strip.width - w, 1], [strip.width - w, 0, -1]] as const) {
-      let x: number = from;
-      for (let n = 0; x !== end; n++) {
-        const next = pageOffset(strip, x, w, direction);
-        assert.ok(n < 60 && (next - x) * direction > 0 && Math.abs(next - x) <= w * 1.2, name);
-        x = next;
+test('at rest nothing is cut off and nothing overlaps, in any window, with large text and many sets', () => {
+  for (const { name, w, strip } of everyStrip) {
+    for (const [i, { places }] of strip.screens.entries()) {
+      const boxes = places.map((p) => boxOf(strip, p));
+      for (const [n, a] of boxes.entries()) {
+        const what = `${name}: ${places[n].key} on screen ${i + 1}`;
+        assert.ok(a.left >= 8 && a.right <= w - 8, `${what} sideways`);
+        assert.ok(a.top >= 8 && a.bottom <= strip.height - 8, `${what} up and down`);
+        for (const b of boxes.slice(n + 1)) {
+          assert.ok(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top, `${what} overlaps`);
+        }
       }
     }
   }
 });
 
-test('a place on the strip survives turning the phone and adding a set', () => {
-  const [phone, , side] = views;
-  for (const p of phone.strip.places) {
-    const x = centerOn(phone.strip, p.key, phone.w);
-    const anchor = anchorAt(phone.strip, x, phone.w);
-    assert.equal(offsetOf(phone.strip, anchor, phone.w), x);
-    const turned = offsetOf(side.strip, anchor, side.w);
-    const there = side.strip.places.find((q) => q.key === anchor.key)!;
-    assert.ok(there.x + there.width > turned && there.x < turned + side.w, p.key);
+test('the strip never needs to scroll up and down', () => {
+  for (const [w, h] of WINDOWS) {
+    const bar = w < WIDE_BAR ? 72 + ARROW_ROW : w < 900 ? 80 : 88;
+    assert.equal(stripIn(w, h).height, h - bar, `${w}x${h}`);
   }
-  // The place can be gone, such as a deleted set.
-  const gone = anchorAt(layoutStrip(home(3), 390, 772), 2200, 390);
-  const x = offsetOf(phone.strip, { ...gone, key: 'deleted' }, 390);
-  assert.ok(x >= 0 && x <= phone.strip.width - 390);
+  // A window too small for one item with large text: that is the only time.
+  assert.ok(layoutStrip(home(), 320, 200, 2).height > 200);
+});
+
+test('every item is on the strip once and in order, and every part starts on a new screen with its title', () => {
+  for (const { name, strip } of everyStrip) {
+    const parts = home(Number(/, (\d+) sets/.exec(name)![1]));
+    const keys = strip.screens.flatMap((s) => s.places.map((p) => p.key));
+    assert.deepEqual(keys, parts.flatMap((p) => [`${p.id}/title`, ...p.items.map((i) => i.key)]), name);
+    for (const { id } of parts) assert.ok(strip.screens.some((s) => s.partId === id && s.places[0].key === `${id}/title`), name);
+  }
+});
+
+test('room is shared evenly across a wide screen', () => {
+  for (const [w, h] of [[844, 390], [1280, 640], [1440, 900], [1920, 1080]]) {
+    for (const { places } of stripIn(w, h).screens) {
+      const edges = [0, ...places.flatMap((p) => [p.x, p.x + p.width]), w];
+      const gaps = edges.filter((_, i) => i % 2).map((x, i) => x - edges[i * 2]);
+      assert.ok(Math.max(...gaps) - Math.min(...gaps) < 1, `${w}x${h}: ${gaps}`);
+    }
+  }
+});
+
+test('pictures keep their size, and every button is a 64 px target', () => {
+  const main = (w: number, h: number) => PICTURE * stripIn(w, h).screens[0].places[1].size;
+  for (const [w, h, size] of [[390, 844, 125], [320, 568, 97], [844, 390, 115], [768, 1024, 188], [1440, 900, 197], [2560, 1440, 257]]) {
+    assert.ok(main(w, h) <= size + 1.5, `${w}x${h}: ${main(w, h)} is larger than ${size}`);
+    assert.ok(main(w, h) >= size * 0.98, `${w}x${h}: ${main(w, h)} is smaller than ${size}`);
+  }
+  for (const { name, strip } of everyStrip) for (const s of strip.screens) for (const p of s.places) assert.ok(p.title || p.size >= 64, name);
+});
+
+test('no screen is left with a single item when its part could be shared out more evenly', () => {
+  const counts = (sets: number) => stripIn(390, 844, { sets }).screens.filter((s) => s.partId === 'sets').map((s) => s.places.length);
+  assert.deepEqual(counts(3), [2, 2]);
+  assert.deepEqual(counts(2), [3]);
+  assert.ok(counts(7).every((n) => n >= 2));
+});
+
+test('a place on the strip is found again in another window, and a moving strip is on the nearest screen', () => {
+  for (const { name, w, strip } of everyStrip) {
+    for (const [i, s] of strip.screens.entries()) {
+      for (const p of s.places) assert.equal(screenOf(strip, p.key), i, name);
+      assert.equal(screenAt(strip, i * w), i);
+      assert.equal(screenAt(strip, i * w + w * 0.4), i);
+    }
+    assert.equal(screenAt(strip, -50), 0);
+    assert.equal(screenAt(strip, 1e6), strip.screens.length - 1);
+  }
+  assert.equal(screenOf(stripIn(390, 844), 'deleted'), -1);
 });
 
 test('names shrink to fit instead of being cut off', () => {

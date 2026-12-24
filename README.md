@@ -97,9 +97,10 @@ you reuse or sell anything.
 **Learner view**
 
 - **Home screen**: one strip that scrolls sideways and holds the whole app, always in the same order: *Letters & colors*,
-  *Numbers & math*, *Picture cards* (the flashcards and *Ask*), *Signs & Talk*, *My sets*, *Profile & more*. One board color flows into the next, and a
+  *Numbers & math*, *Picture cards* (the flashcards and *Ask*), *Signs & Talk*, *My sets* (once you have made one), *Profile & more*. One board color flows into the next, and a
   chalk line runs from one big round button to the next. It moves one screen at a time and always stops with every picture and
-  name whole, never cut off at an edge. Swipe, turn the mouse wheel, or use **←** / **→** or Tab. The bar at the bottom has
+  name whole, never cut off at an edge. A long set name wraps to as many as four lines under a smaller picture; only an
+  extremely long one, well over 60 characters, ends in "…". Swipe, turn the mouse wheel, or use **←** / **→** or Tab. The bar at the bottom has
   previous / next arrows, shows which part you are in and jumps to any part. Coming back from a deck returns to the same
   place. How many buttons a screen holds follows from its size and from large text (`src/lib/strip.ts`). To add
   something to home, add it to the list in `src/lib/home-parts.ts`.

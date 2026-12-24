@@ -3,8 +3,8 @@ body {
   background: #16291f; /* UI.boardDeep, beside the page when a phone lies on its side */
 }
 
-/* One clear ring for keyboard users, on every screen. */
-:focus-visible {
+/* One clear ring for keyboard users, on the buttons of the home strip and its bar (src/components/home-strip.tsx). */
+#home [role='button']:focus-visible {
   outline: 4px solid #ffd54f;
   outline-offset: 4px;
 }

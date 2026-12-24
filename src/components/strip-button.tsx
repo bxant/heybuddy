@@ -5,25 +5,23 @@ import { Emoji } from '@/components/emoji';
 import { UI } from '@/constants/theme';
 import { mix } from '@/lib/color';
 import type { HomeItem } from '@/lib/home-parts';
-import { DEPTH, fitLabel, LABEL_GAP, PICTURE, type Place, type Strip } from '@/lib/strip';
+import { DEPTH, LABEL_GAP, LINE_HEIGHT, PICTURE, type Label, type Place } from '@/lib/strip';
 
 type Props = {
   ref?: Ref<HostInstance>;
   item: HomeItem;
   place: Place;
-  strip: Strip;
+  label: Label;
   tint: string;
-  textScale: number;
   onPress: () => void;
   onFocus: (target: unknown) => void;
 };
 
 /** One thing to open from home: a big round switch with its picture on top and one short label. It sinks when pressed. */
-export function StripButton({ ref, item, place, strip, tint, textScale, onPress, onFocus }: Props) {
+export function StripButton({ ref, item, place, label, tint, onPress, onFocus }: Props) {
   const { size, width } = place;
   const depth = Math.round(size * DEPTH);
   const side = mix(tint, '#000000', 0.32);
-  const font = fitLabel(item.label, width, strip.labelFont, textScale);
   return (
     <Pressable
       ref={ref}
@@ -31,7 +29,7 @@ export function StripButton({ ref, item, place, strip, tint, textScale, onPress,
       accessibilityLabel={item.a11y}
       onPress={onPress}
       onFocus={(e) => onFocus(e.target)}
-      style={[styles.place, { left: place.x, top: place.y, width, height: size + strip.labelHeight }]}>
+      style={[styles.place, { left: place.x, top: place.y, width, height: size + label.height }]}>
       {({ pressed }) => (
         <>
           <View
@@ -52,7 +50,7 @@ export function StripButton({ ref, item, place, strip, tint, textScale, onPress,
               <Emoji char={item.icon} size={Math.round(size * PICTURE)} />
             </View>
           </View>
-          <Text numberOfLines={2} style={[styles.label, { width, marginTop: depth + LABEL_GAP, fontSize: font, lineHeight: font * 1.2 }]}>
+          <Text numberOfLines={label.lines} style={[styles.label, { width, marginTop: depth + LABEL_GAP, fontSize: label.font, lineHeight: label.font * LINE_HEIGHT }]}>
             {item.label}
           </Text>
         </>

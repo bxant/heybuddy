@@ -6,17 +6,17 @@ import { test } from 'node:test';
 import { mix } from '@/lib/color';
 import { homeParts } from '@/lib/home-parts';
 import { builtInSets } from '@/lib/sets';
-import { ARROW_ROW, fitLabel, layoutStrip, PICTURE, screenAt, screenOf, WIDE_BAR, type Strip } from '@/lib/strip';
+import { ARROW_ROW, layoutStrip, LINE_HEIGHT, PICTURE, screenAt, screenOf, WIDE_BAR, type Strip } from '@/lib/strip';
 import type { MySet } from '@/lib/types';
 
 // Read as text: the theme itself needs React Native.
 const theme = readFileSync('src/constants/theme.ts', 'utf8');
 const themeColor = (name: string) => new RegExp(`${name}: '(#\\w{6})'`).exec(theme)![1];
 
-const home = (sets = 0) =>
+const home = (sets = 0, name = (i: number) => `Set ${i}`) =>
   homeParts({
     builtIn: builtInSets(),
-    customSets: Array.from({ length: sets }, (_, i): MySet => ({ id: `s${i}`, name: `Set ${i}`, cards: [], updatedAt: 0 })),
+    customSets: Array.from({ length: sets }, (_, i): MySet => ({ id: `s${i}`, name: name(i), cards: [], updatedAt: 0 })),
     profile: { id: 'p', name: 'Learner 1', avatar: '🌟' },
   });
 /** Window sizes, among them phones on their side, Safari with its bars, and some in between. */
@@ -25,8 +25,8 @@ const WINDOWS = [
   [2560, 1440], [360, 640], [412, 915], [430, 740], [540, 720], [599, 800], [601, 800], [667, 375], [700, 700], [900, 600], [1024, 768], [1100, 1300],
 ];
 /** The strip in a window: what the bar leaves of it. */
-const stripIn = (w: number, h: number, { sets = 0, text = 1 } = {}) =>
-  layoutStrip(home(sets), w, h - (w < WIDE_BAR ? 72 + ARROW_ROW : w < 900 ? 80 : 88), text);
+const stripIn = (w: number, h: number, { sets = 0, text = 1, name = undefined as ((i: number) => string) | undefined } = {}) =>
+  layoutStrip(home(sets, name), w, h - (w < WIDE_BAR ? 72 + ARROW_ROW : w < 900 ? 80 : 88), text);
 const everyStrip = WINDOWS.flatMap(([w, h]) =>
   [0, 1, 2, 3, 7, 20].flatMap((sets) => [1, 1.3, 2].map((text) => ({ name: `${w}x${h}, ${sets} sets, text x${text}`, w, h, text, strip: stripIn(w, h, { sets, text }) }))),
 );
@@ -42,14 +42,28 @@ const contrast = (a: string, b: string) => {
 };
 
 /** The most a place covers: a button with its label, or a title. */
-const boxOf = (strip: Strip, p: Strip['screens'][number]['places'][number]) => ({
-  left: p.x, right: p.x + p.width, top: p.y, bottom: p.y + p.size + (p.title ? 0 : strip.labelHeight),
+const boxOf = (p: Strip['screens'][number]['places'][number]) => ({
+  left: p.x, right: p.x + p.width, top: p.y, bottom: p.y + p.size + (p.label?.height ?? 0),
 });
 
-test('at rest nothing is cut off and nothing overlaps, in any window, with large text and many sets', () => {
-  for (const { name, w, strip } of everyStrip) {
+/** Names of 60 characters, as short and long words, and one without any space. */
+const LONG_NAMES = [
+  'Things we need to pack in the bag for the morning at school!',
+  'Grandmother, grandfather, neighbours, babysitters, therapist',
+  'Communication Transportation Congratulations Responsibility!',
+  'a'.repeat(60),
+];
+const longStrips = WINDOWS.flatMap(([w, h]) =>
+  [1, 4].flatMap((sets) => [1, 1.3, 2].map((text) => ({
+    name: `${w}x${h}, ${sets} long sets, text x${text}`, w, h, text,
+    strip: stripIn(w, h, { sets, text, name: (i) => LONG_NAMES[i] }),
+  }))),
+);
+
+test('at rest nothing is cut off and nothing overlaps, in any window, with large text, long names and many sets', () => {
+  for (const { name, w, strip } of [...everyStrip, ...longStrips]) {
     for (const [i, { places }] of strip.screens.entries()) {
-      const boxes = places.map((p) => boxOf(strip, p));
+      const boxes = places.map((p) => boxOf(p));
       for (const [n, a] of boxes.entries()) {
         const what = `${name}: ${places[n].key} on screen ${i + 1}`;
         assert.ok(a.left >= 8 && a.right <= w - 8, `${what} sideways`);
@@ -96,7 +110,7 @@ test('pictures keep their size, and every button is a 64 px target', () => {
     assert.ok(main(w, h) <= size + 1.5, `${w}x${h}: ${main(w, h)} is larger than ${size}`);
     assert.ok(main(w, h) >= size * 0.98, `${w}x${h}: ${main(w, h)} is smaller than ${size}`);
   }
-  for (const { name, strip } of everyStrip) for (const s of strip.screens) for (const p of s.places) assert.ok(p.title || p.size >= 64, name);
+  for (const { name, strip } of [...everyStrip, ...longStrips]) for (const s of strip.screens) for (const p of s.places) assert.ok(p.title || p.size >= 64, name);
 });
 
 test('no screen is left with a single item when its part could be shared out more evenly', () => {
@@ -119,25 +133,64 @@ test('a place on the strip is found again in another window, and a moving strip 
   assert.equal(screenOf(stripIn(390, 844), 'deleted'), -1);
 });
 
-test('names shrink to fit instead of being cut off', () => {
-  assert.equal(fitLabel('Math', 180, 30), 30);
-  assert.ok(fitLabel('Things for the morning', 180, 30) < 30);
-  assert.ok(fitLabel('Math', 180, 30, 2) * 2 >= 30);
+/** Lines a name takes in a wide bold font (0.68 of the font size per letter), a word longer than a line being broken. */
+const linesOf = (text: string, letters: number) => {
+  const lines = [''];
+  for (let word of text.split(' ')) {
+    if (lines.at(-1) && lines.at(-1)!.length + 1 + word.length <= letters) lines.push(`${lines.pop()} ${word}`);
+    else {
+      if (lines.at(-1)) lines.push('');
+      for (; word.length > letters; word = word.slice(letters)) lines.splice(-1, 1, word.slice(0, letters), '');
+      lines.splice(-1, 1, word);
+    }
+  }
+  return lines.length;
+};
+
+test('a name of 60 characters is whole, at 15 px or more and on four lines at most, also with large text', () => {
+  const required = longStrips.filter(({ w, h }) => (w === 320 && h === 568) || (w === 844 && h === 390) || (w === 390 && h === 844));
+  assert.equal(required.length, 18);
+  for (const { name, text, strip } of required) {
+    for (const p of strip.screens.flatMap((s) => s.places)) {
+      const at = /^s(\d)$/.exec(p.key);
+      if (!at) continue;
+      const { font, lines, height } = p.label!;
+      const drawn = font * text;
+      const what = `${name}: ${LONG_NAMES[Number(at[1])]}`;
+      assert.ok(drawn >= 15 - 1e-6 && lines <= 4, what);
+      assert.ok(linesOf(LONG_NAMES[Number(at[1])], Math.floor(p.width / (drawn * 0.68) + 1e-6)) <= lines, what);
+      assert.ok(lines * drawn * LINE_HEIGHT <= height, what);
+    }
+  }
 });
 
-test('home always has the same parts, and an empty My sets offers to make one', () => {
-  const ids = ['letters', 'numbers', 'cards', 'signs', 'sets', 'profile'];
-  assert.deepEqual(home().map((p) => p.id), ids);
-  assert.deepEqual(home(2).map((p) => p.id), ids);
-  assert.deepEqual(home()[4].items.map((i) => i.href), ['/caregiver']);
+test('a long name shrinks only its own picture, and short names keep theirs', () => {
+  const sizes = (name: (i: number) => string) =>
+    stripIn(320, 568, { sets: 3, name }).screens.flatMap((s) => s.places).filter((p) => /^s\d$/.test(p.key)).map((p) => p.size);
+  const short = sizes((i) => `Set ${i}`);
+  const mixed = sizes((i) => (i === 1 ? LONG_NAMES[0] : `Set ${i}`));
+  assert.ok(mixed[1] < short[1]);
+  assert.deepEqual([mixed[0], mixed[2]], [short[0], short[2]]);
+});
+
+test('an extremely long name still leaves everything else whole', () => {
+  for (const [w, h] of WINDOWS) {
+    const strip = stripIn(w, h, { sets: 1, name: () => 'word '.repeat(200) });
+    const place = strip.screens.flatMap((s) => s.places).find((p) => p.key === 's0')!;
+    assert.ok(place.size >= 64 && place.label!.lines <= 4 && place.x >= 8 && place.x + place.width <= w - 8, `${w}x${h}`);
+  }
+});
+
+test('home keeps the order of its parts, and leaves out My sets when there are none', () => {
+  assert.deepEqual(home().map((p) => p.id), ['letters', 'numbers', 'cards', 'signs', 'profile']);
+  assert.deepEqual(home(2).map((p) => p.id), ['letters', 'numbers', 'cards', 'signs', 'sets', 'profile']);
   assert.deepEqual(home(2)[4].items.map((i) => i.label), ['Set 0', 'Set 1']);
   const keys = home(2).flatMap((p) => p.items.map((i) => i.key));
   assert.equal(new Set(keys).size, keys.length);
 });
 
 test('text is readable (WCAG AA) on every board color and where two of them meet', () => {
-  const parts = home();
-  for (const [i, part] of parts.entries()) {
+  for (const parts of [home(), home(1)]) for (const [i, part] of parts.entries()) {
     assert.ok(contrast(part.tint, part.board) >= 4.5, `${part.id} title`);
     assert.ok(contrast(themeColor('ink'), part.tint) >= 4.5, `${part.id} in the bar`);
     for (const amount of [0, 0.25, 0.5, 0.75]) {

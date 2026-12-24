@@ -7,7 +7,10 @@
 /** How big an item is next to the others: the main one of its part, an ordinary one, or a quiet one for adults. */
 export type ItemSize = 'main' | 'normal' | 'quiet';
 
-export type StripPart = { id: string; items: { key: string; size: ItemSize }[] };
+export type StripPart = { id: string; items: { key: string; label: string; size: ItemSize }[] };
+
+/** How a label is drawn: its font size, the lines it may take and the height kept for it below the button. */
+export type Label = { font: number; lines: number; height: number };
 
 export type Place = {
   key: string;
@@ -18,6 +21,8 @@ export type Place = {
   width: number;
   /** Diameter of the round button. For a title, its height. */
   size: number;
+  /** Not for a title. */
+  label?: Label;
 };
 
 export type StripScreen = { partId: string; places: Place[] };
@@ -28,8 +33,6 @@ export type Strip = {
   screenWidth: number;
   height: number;
   titleFont: number;
-  labelFont: number;
-  labelHeight: number;
 };
 
 const SCALE: Record<ItemSize, number> = { main: 1, normal: 0.88, quiet: 0.74 };
@@ -46,6 +49,13 @@ export const LABEL_GAP = 4;
 /** Font size of a label as a part of the space of a button, and the height kept for it in lines (two smaller ones fit). */
 const LABEL = 0.125;
 const LABEL_LINES = 1.75;
+export const LINE_HEIGHT = 1.15;
+/** Smallest label as drawn, and the most lines of it. */
+const MIN_LABEL = 15;
+const MAX_LINES = 4;
+/** Width of a letter of a wide bold system font. */
+const LETTER = 0.68;
+const MIN_TARGET = 64;
 /** Width of a label as a part of its button, in a wide and in a tall window. */
 const LABEL_WIDTH = { wide: 1.12, tall: 1.25 };
 /** Least room between things, and to the edges. */
@@ -74,7 +84,8 @@ export function layoutStrip(parts: StripPart[], viewW: number, viewH: number, te
   const space = clamp(fits, MIN_SPACE, MAX_SPACE);
   const button = space * BUTTON;
   const labelFont = clamp(space * LABEL, 20, 36);
-  const labelHeight = Math.ceil(labelFont * LABEL_LINES * textScale + button * DEPTH + LABEL_GAP);
+  const underButton = button * DEPTH + LABEL_GAP;
+  const labelHeight = Math.ceil(labelFont * LABEL_LINES * textScale + underButton);
   const block = button + labelHeight;
   const titleFont = space * (tall ? 0.235 : 0.262);
   /** The first title has the name of the app above it. */
@@ -82,14 +93,24 @@ export function layoutStrip(parts: StripPart[], viewW: number, viewH: number, te
   const needed = block + GAP * 2 + (tall ? titleSize(true).height + GAP : 0);
   const height = needed > viewH + 1 ? Math.ceil(needed) : viewH;
 
+  type Box = Omit<Place, 'x' | 'y'>;
+  /** An item with its whole label. A long name takes more lines and width, and its button gives up the height for them. */
+  const boxOf = (item: StripPart['items'][number], maxWidth: number): Box => {
+    const size = Math.round(button * SCALE[item.size]);
+    const width = size * (tall ? LABEL_WIDTH.tall : LABEL_WIDTH.wide);
+    const most = Math.max(width, Math.min(maxWidth, width * 2));
+    const fit = fitLabel(item.label, { width, maxWidth: most, base: labelFont, height: labelHeight - underButton, extra: Math.max(0, size - MIN_TARGET), textScale });
+    const extra = Math.max(0, Math.ceil(fit.height + underButton - labelHeight));
+    return {
+      key: item.key, title: false, size: size - extra, width: fit.width,
+      label: { font: fit.font, lines: fit.lines, height: labelHeight + extra },
+    };
+  };
+
   /** One screen with these items, or null when they don't all fit whole. */
-  const arrange = (items: StripPart['items'], title?: { key: string; first: boolean }): Place[] | null => {
+  const arrange = (boxes: Box[], title?: { key: string; first: boolean }): Place[] | null => {
     const head = title && titleSize(title.first);
-    const boxes = items.map((item) => {
-      const size = Math.round(button * SCALE[item.size]);
-      return { key: item.key, title: false, size, width: size * (tall ? LABEL_WIDTH.tall : LABEL_WIDTH.wide) };
-    });
-    const row = !tall && head ? [{ key: title.key, title: true, size: head.height, width: head.width }, ...boxes] : boxes;
+    const row: Box[] = !tall && head ? [{ key: title.key, title: true, size: head.height, width: head.width }, ...boxes] : boxes;
 
     // Side by side with equal room between. When that is too narrow, a high and a low item can share the width.
     const free = (viewW - row.reduce((sum, b) => sum + b.width, 0)) / (row.length + 1);
@@ -112,7 +133,7 @@ export function layoutStrip(parts: StripPart[], viewW: number, viewH: number, te
     const places = row.map((box, i): Place => {
       const left = beside ? x : i === 0 ? GAP : viewW - GAP - box.width;
       x += box.width + free;
-      const y = box.title ? Math.max(GAP, top + (space - box.size) / 2) : top + (i % 2 ? drop : 0) + button - box.size;
+      const y = box.title ? Math.max(GAP, top + (space - box.size) / 2) : top + (i % 2 ? drop : 0) + block - box.size - box.label!.height;
       return { ...box, x: left, y };
     });
     if (headH) places.unshift({ key: title!.key, title: true, x: Math.max(GAP, viewW * 0.05), y: gap, width: head!.width, size: headH });
@@ -121,27 +142,30 @@ export function layoutStrip(parts: StripPart[], viewW: number, viewH: number, te
 
   const screens = parts.flatMap((part, i): StripScreen[] => {
     const title = { key: `${part.id}/title`, first: i === 0 };
+    // Any item can be next to the title, so none is wider than the room there.
+    const room = tall ? viewW - GAP * 2 : viewW - titleSize(title.first).width - GAP * 3 - 1;
+    const boxes = part.items.map((item) => boxOf(item, room));
     /** As many as fit on each screen, after `start` of them next to the title. */
     const split = (start: number) => {
-      const screens = [arrange(part.items.slice(0, start), title)];
-      for (let at = start; at < part.items.length && screens.at(-1); ) {
+      const screens = [arrange(boxes.slice(0, start), title)];
+      for (let at = start; at < boxes.length && screens.at(-1); ) {
         let n = 1;
-        while (at + n < part.items.length && arrange(part.items.slice(at, at + n + 1))) n++;
-        screens.push(arrange(part.items.slice(at, at + n)));
+        while (at + n < boxes.length && arrange(boxes.slice(at, at + n + 1))) n++;
+        screens.push(arrange(boxes.slice(at, at + n)));
         at += n;
       }
       return screens;
     };
     // The fewest screens, and of those the most even ones, so no screen is left with a single item without need.
     const cost = (screens: Place[][]) => screens.length * 1000 + screens.reduce((sum, s) => sum + s.length ** 2, 0);
-    const best = part.items
+    const best = boxes
       .map((_, n) => split(n + 1))
       .filter((screens): screens is Place[][] => screens.every((s) => s !== null))
       .sort((a, b) => cost(a) - cost(b))[0];
     return best.map((places) => ({ partId: part.id, places }));
   });
 
-  return { screens, screenWidth: viewW, height, titleFont, labelFont, labelHeight };
+  return { screens, screenWidth: viewW, height, titleFont };
 }
 
 /** The screen showing, or the nearest one while the strip moves. */
@@ -154,13 +178,53 @@ export function screenOf(strip: Strip, key: string): number {
   return strip.screens.findIndex((s) => s.places.some((p) => p.key === key));
 }
 
-/** The largest font size, up to `base`, at which a name fits `width` on two lines (one, at `base`). */
-export function fitLabel(text: string, width: number, base: number, textScale = 1): number {
-  const char = 0.68 * textScale; // width of a letter of a wide bold system font
-  if (text.length * char * base <= width) return base;
+/** How many lines a text takes with room for `letters` on each. A word longer than a line is broken. */
+export function countLines(text: string, letters: number): number {
+  let lines = 1;
+  let used = 0;
+  for (const { length } of text.trim().split(/\s+/)) {
+    if (used && used + 1 + length <= letters) used += 1 + length;
+    else {
+      if (used) lines++;
+      const full = Math.ceil(length / letters) - 1;
+      lines += Math.max(0, full);
+      used = length - Math.max(0, full) * letters;
+    }
+  }
+  return lines;
+}
+
+type LabelRoom = {
+  width: number;
+  /** A long name may be this wide, and `extra` higher than `height`. */
+  maxWidth: number;
+  height: number;
+  extra: number;
+  /** Font size of a short name. */
+  base: number;
+  textScale?: number;
+};
+
+/**
+ * The largest font at which a name fits `width` and `height`. A name that is too long for that at the smallest font takes
+ * extra height, then extra width. Only when all of it is not enough does `lines` cut the name off.
+ */
+export function fitLabel(text: string, { width, maxWidth, height, extra, base, textScale = 1 }: LabelRoom) {
   const longest = Math.max(...text.split(/\s+/).map((w) => w.length));
-  const twoLines = base * 0.7;
-  const oneLine = width / (text.length * char);
-  const wrapped = Math.min(twoLines, width / (longest * char), (width * 1.7) / (text.length * char));
-  return Math.max(11 / textScale, oneLine, wrapped);
+  // Sizes as drawn: the device enlarges `font` by `textScale`.
+  const at = (drawn: number, width: number, lines: number) => ({ font: drawn / textScale, lines, width, height: lines * drawn * LINE_HEIGHT });
+  const linesIn = (drawn: number, width: number) => {
+    const letters = Math.floor(width / (drawn * LETTER));
+    return longest <= letters ? countLines(text, letters) : Infinity;
+  };
+  for (let drawn = base * textScale; drawn >= MIN_LABEL; drawn -= 0.25) {
+    const lines = linesIn(drawn, width);
+    if (lines <= MAX_LINES && lines * drawn * LINE_HEIGHT <= height) return at(drawn, width, lines);
+  }
+  const most = Math.max(1, Math.min(MAX_LINES, Math.floor((height + extra) / (MIN_LABEL * LINE_HEIGHT))));
+  for (let wide = width; wide < maxWidth; wide += 4) {
+    const lines = linesIn(MIN_LABEL, wide);
+    if (lines <= most) return at(MIN_LABEL, wide, lines);
+  }
+  return at(MIN_LABEL, maxWidth, Math.min(most, countLines(text, Math.max(1, Math.floor(maxWidth / (MIN_LABEL * LETTER))))));
 }

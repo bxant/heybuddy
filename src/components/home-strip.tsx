@@ -1,6 +1,7 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Platform, ScrollView, StyleSheet, Text, useWindowDimensions, View, type HostInstance, type ScrollViewInstance } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PartBar } from '@/components/part-bar';
 import { StripBackdrop } from '@/components/strip-backdrop';
@@ -122,73 +123,74 @@ export function HomeStrip({ parts }: { parts: HomePart[] }) {
   const part = partOf(screens[current].partId);
 
   return (
-    <View style={styles.root}>
+    <View id="home" style={styles.root}>
       {probe}
-      <ScrollView
-        ref={scroller}
-        horizontal
-        pagingEnabled
-        showsHorizontalScrollIndicator={false}
-        scrollEventThrottle={16}
-        style={[styles.strip, { backgroundColor: part.board }]}
-        contentContainerStyle={{ height: strip.height }}
-        onLayout={(e) => {
-          const { width, height } = e.nativeEvent.layout;
-          if (width && height && (width !== view.width || height !== view.height)) setView({ width, height });
-        }}
-        onScroll={(e) => {
-          // A hidden screen reports 0.
-          if (!focused.current) return;
-          const screen = screenAt(strip, e.nativeEvent.contentOffset.x);
-          setSeen(screen);
-          // The key is kept while it is in view, so turning a phone there and back returns to the same screen.
-          if (!left || screenOf(strip, left.key) !== screen) left = { key: screens[screen].places[0].key, opened: left?.opened };
-        }}>
-        <StripBackdrop parts={parts} strip={strip} />
-        {screens.map(({ partId, places }, i) => {
-          const part = partOf(partId);
-          return (
-            <View key={places[0].key} role="group" aria-label={part.title.join(' ')} style={{ width: screenWidth, height: strip.height }}>
-              {places.map((place) => {
-                if (place.title) {
-                  return (
-                    <View key={place.key} style={[styles.title, { left: place.x, top: place.y, width: place.width, height: place.size }]}>
-                      {i === 0 ? (
-                        <Text role="heading" aria-level={1} numberOfLines={1} style={[styles.brand, { fontSize: titleFont * 1.05, lineHeight: titleFont * 1.4 }]}>
-                          heyBuddy!
+      <SafeAreaView edges={['top', 'left', 'right']} style={[styles.safe, { backgroundColor: part.board }]}>
+        <ScrollView
+          ref={scroller}
+          horizontal
+          pagingEnabled
+          showsHorizontalScrollIndicator={false}
+          scrollEventThrottle={16}
+          style={styles.strip}
+          contentContainerStyle={{ height: strip.height }}
+          onLayout={(e) => {
+            const { width, height } = e.nativeEvent.layout;
+            if (width && height && (width !== view.width || height !== view.height)) setView({ width, height });
+          }}
+          onScroll={(e) => {
+            // A hidden screen reports 0.
+            if (!focused.current) return;
+            const screen = screenAt(strip, e.nativeEvent.contentOffset.x);
+            setSeen(screen);
+            // The key is kept while it is in view, so turning a phone there and back returns to the same screen.
+            if (!left || screenOf(strip, left.key) !== screen) left = { key: screens[screen].places[0].key, opened: left?.opened };
+          }}>
+          <StripBackdrop parts={parts} strip={strip} />
+          {screens.map(({ partId, places }, i) => {
+            const part = partOf(partId);
+            return (
+              <View key={places[0].key} role="group" aria-label={part.title.join(' ')} style={{ width: screenWidth, height: strip.height }}>
+                {places.map((place) => {
+                  if (!place.label) {
+                    return (
+                      <View key={place.key} style={[styles.title, { left: place.x, top: place.y, width: place.width, height: place.size }]}>
+                        {i === 0 ? (
+                          <Text role="heading" aria-level={1} numberOfLines={1} style={[styles.brand, { fontSize: titleFont * 1.05, lineHeight: titleFont * 1.4 }]}>
+                            heyBuddy!
+                          </Text>
+                        ) : null}
+                        <Text role="heading" aria-level={2} style={[styles.titleText, { color: part.tint, fontSize: titleFont, lineHeight: titleFont * 1.05 }]}>
+                          {part.title.join('\n')}
                         </Text>
-                      ) : null}
-                      <Text role="heading" aria-level={2} style={[styles.titleText, { color: part.tint, fontSize: titleFont, lineHeight: titleFont * 1.05 }]}>
-                        {part.title.join('\n')}
-                      </Text>
-                    </View>
+                      </View>
+                    );
+                  }
+                  const item = part.items.find((it) => it.key === place.key)!;
+                  return (
+                    <StripButton
+                      key={item.key}
+                      ref={(node) => void (node ? buttons.current.set(item.key, node) : buttons.current.delete(item.key))}
+                      item={item}
+                      place={place}
+                      label={place.label}
+                      tint={part.tint}
+                      onPress={() => {
+                        left = { key: item.key, opened: item.key };
+                        router.push(item.href);
+                      }}
+                      onFocus={(target) => {
+                        // Only for the keyboard: a tapped button is in view already.
+                        if (web && (target as unknown as HTMLElement).matches(':focus-visible') && focused.current) goTo(i);
+                      }}
+                    />
                   );
-                }
-                const item = part.items.find((it) => it.key === place.key)!;
-                return (
-                  <StripButton
-                    key={item.key}
-                    ref={(node) => void (node ? buttons.current.set(item.key, node) : buttons.current.delete(item.key))}
-                    item={item}
-                    place={place}
-                    strip={strip}
-                    tint={part.tint}
-                    textScale={textScale}
-                    onPress={() => {
-                      left = { key: item.key, opened: item.key };
-                      router.push(item.href);
-                    }}
-                    onFocus={(target) => {
-                      // Only for the keyboard: a tapped button is in view already.
-                      if (web && (target as unknown as HTMLElement).matches(':focus-visible') && focused.current) goTo(i);
-                    }}
-                  />
-                );
-              })}
-            </View>
-          );
-        })}
-      </ScrollView>
+                })}
+              </View>
+            );
+          })}
+        </ScrollView>
+      </SafeAreaView>
       <PartBar
         parts={parts}
         current={part.id}
@@ -205,6 +207,7 @@ export function HomeStrip({ parts }: { parts: HomePart[] }) {
 
 const styles = StyleSheet.create({
   root: { flex: 1, overflow: 'hidden', backgroundColor: UI.boardDeep },
+  safe: { flex: 1 },
   // Up and down only ever scrolls when very large text makes the strip taller than the window. The end of the strip never
   // turns into the browser's "back" for a trackpad.
   strip: { flex: 1, ...(web ? ({ overflowY: 'auto', overscrollBehaviorX: 'contain', scrollbarWidth: 'none' } as object) : null) },

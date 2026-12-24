@@ -74,10 +74,7 @@ export function homeParts({ builtIn, customSets, profile }: { builtIn: CardSet[]
         item('talk', '🗣️', 'Talk', 'Talk board: sentences in A S L', '/talk'),
       ],
     },
-    {
-      id: 'sets', name: 'My sets', icon: '⭐', title: ['My', 'sets'], board: '#7E2C48', tint: '#FFE0E6',
-      items: sets.length ? sets : [item('new-set', '➕', 'Make a set', 'Make your first card set', '/caregiver')],
-    },
+    ...(sets.length ? [{ id: 'sets', name: 'My sets', icon: '⭐', title: ['My', 'sets'], board: '#7E2C48', tint: '#FFE0E6', items: sets }] : []),
     {
       id: 'profile', name: 'Profile', icon: profile.avatar, title: ['Profile', '& more'], board: '#2C3F52', tint: '#F7F4EA',
       items: [

@@ -164,6 +164,16 @@ test('a name of 60 characters is whole, at 15 px or more and on four lines at mo
   }
 });
 
+test('the widest short names are whole on their line, in any window and with large text', () => {
+  // Width at font size 1 in DejaVu Sans Bold, the widest usual system font, as measured in Chrome.
+  const widths: Record<string, number> = { numbers: 5.073, math: 2.86 };
+  for (const { name, text, strip } of everyStrip) {
+    for (const p of strip.screens.flatMap((s) => s.places)) {
+      if (p.key in widths) assert.ok(widths[p.key] * p.label!.font * text <= p.width, `${name}: ${p.key}`);
+    }
+  }
+});
+
 test('a long name shrinks only its own picture, and short names keep theirs', () => {
   const sizes = (name: (i: number) => string) =>
     stripIn(320, 568, { sets: 3, name }).screens.flatMap((s) => s.places).filter((p) => /^s\d$/.test(p.key)).map((p) => p.size);

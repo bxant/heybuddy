@@ -55,6 +55,8 @@ const MIN_LABEL = 15;
 const MAX_LINES = 4;
 /** Width of a letter of a wide bold system font. */
 const LETTER = 0.68;
+/** The same for a word by itself, which can have mostly wide letters (Numbers, Math). */
+const WORD_LETTER = 0.74;
 const MIN_TARGET = 64;
 /** Width of a label as a part of its button, in a wide and in a tall window. */
 const LABEL_WIDTH = { wide: 1.12, tall: 1.25 };
@@ -213,8 +215,8 @@ export function fitLabel(text: string, { width, maxWidth, height, extra, base, t
   // Sizes as drawn: the device enlarges `font` by `textScale`.
   const at = (drawn: number, width: number, lines: number) => ({ font: drawn / textScale, lines, width, height: lines * drawn * LINE_HEIGHT });
   const linesIn = (drawn: number, width: number) => {
-    const letters = Math.floor(width / (drawn * LETTER));
-    return longest <= letters ? countLines(text, letters) : Infinity;
+    if (longest * drawn * WORD_LETTER > width) return Infinity;
+    return countLines(text, Math.floor(width / (drawn * LETTER)));
   };
   for (let drawn = base * textScale; drawn >= MIN_LABEL; drawn -= 0.25) {
     const lines = linesIn(drawn, width);

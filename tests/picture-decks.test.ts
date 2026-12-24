@@ -137,6 +137,18 @@ test('a fingerspelled sign without a clip shows its letters in order, in both ed
   }
 });
 
+function mp4Boxes(file: Buffer): string[] {
+  const boxes: string[] = [];
+  let at = 0;
+  while (at < file.length) {
+    const size = at + 8 <= file.length ? file.readUInt32BE(at) : 0;
+    if (size < 8 || at + size > file.length) return [...boxes, `broken at byte ${at}`];
+    boxes.push(file.toString('latin1', at + 4, at + 8));
+    at += size;
+  }
+  return boxes;
+}
+
 test('every ASL word has its own small, silent clip and poster, or is a known card without one', () => {
   const dir = path.join(ROOT, 'assets/cards/asl');
   const manifest = loadManifests('personal').asl;
@@ -152,6 +164,7 @@ test('every ASL word has its own small, silent clip and poster, or is a known ca
     for (const f of [src, poster]) assert.ok(!isPictureAllowed(f, 'commercial'), f);
     const clip = fs.readFileSync(src);
     assert.ok(clip.length < 300 * 1024, `${id}.mp4 is ${clip.length} bytes`);
+    assert.deepEqual(mp4Boxes(clip), ['ftyp', 'moov', 'free', 'mdat'], `${id}.mp4 is a whole MP4`);
     assert.ok(clip.includes('avc1'), `${id}.mp4 is H.264`);
     assert.ok(!clip.includes('mp4a') && !clip.includes('soun'), `${id}.mp4 has no sound track`);
     return clip.toString('base64');

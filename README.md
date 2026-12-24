@@ -6,8 +6,8 @@ A calm, picture-first flashcard app made for **nonspeaking, autistic and neurodi
 caregivers, teachers and therapists who learn with them. It is free and open source.
 
 - **Letters, colors, numbers and math**, with big chalk letters and friendly pictures
-- **American Sign Language**: 500 everyday signs shown in short clips, the ASL alphabet, and a talk board
-  with ready-made sentences and replies
+- **American Sign Language**: 500 everyday signs, nearly all shown in short clips, the ASL alphabet, and a
+  talk board with ready-made sentences and replies
 - **Picture cards** for asking: flashcards that explain each picture, and an *Ask* screen for giving one to someone
 - **Your own sets**, made from your own words and photos mixed with any built-in card
 - **A profile for each learner**, with its own sets, photos and practice notes, that you can move to another device in a file

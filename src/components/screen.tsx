@@ -7,11 +7,14 @@ import { CHALK_FONT, UI } from '@/constants/theme';
 /** Chalkboard page shell with a big title and optional header actions. */
 export function Screen({
   title,
+  titleSize = 44,
   actions,
   children,
   scroll = true,
 }: {
   title: string;
+  /** Smaller for a title that is a whole sentence. */
+  titleSize?: number;
   actions?: ReactNode;
   children: ReactNode;
   scroll?: boolean;
@@ -19,7 +22,7 @@ export function Screen({
   const body = (
     <>
       <View style={styles.header}>
-        <Text style={styles.title} accessibilityRole="header">
+        <Text style={[styles.title, { fontSize: titleSize }]} accessibilityRole="header">
           {title}
         </Text>
         {actions ? <View style={styles.actions}>{actions}</View> : null}
@@ -44,6 +47,6 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   grow: { flexGrow: 1 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 },
-  title: { fontFamily: CHALK_FONT, fontSize: 44, color: UI.chalk },
+  title: { fontFamily: CHALK_FONT, color: UI.chalk },
   actions: { flexDirection: 'row', gap: 12, flexWrap: 'wrap', flexShrink: 1, maxWidth: '100%' },
 });

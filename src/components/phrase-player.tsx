@@ -2,15 +2,15 @@ import { useEventListener } from 'expo';
 import { Image } from 'expo-image';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { BigButton } from '@/components/big-button';
 import { CardMediaView } from '@/components/card-media-view';
 import { Screen } from '@/components/screen';
-import { SignStill } from '@/components/sign-still';
 import { CHALK_FONT, SURFACE_RADIUS, UI } from '@/constants/theme';
 import type { MediaAsset } from '@/lib/card-media';
 import { CLIP_LAYER, phraseText, POSTER_LAYER } from '@/lib/phrase';
+import type { PlayableSentence } from '@/lib/sentences';
 import type { Sign } from '@/lib/word-sets';
 
 /** A still moment before each sign, so one sign does not run into the next. */
@@ -22,43 +22,67 @@ const STUCK_MS = 12000;
 
 type Size = { width: number; height: number };
 
+type Props = {
+  title: string;
+  phrase: Sign[];
+  /** What the other person could answer. */
+  replies?: PlayableSentence[];
+  onReply?: (reply: PlayableSentence) => void;
+  onDone: () => void;
+};
+
 /**
- * A phrase in ASL: each sign's clip once, in order, large, with its word under it. It stops on the last sign.
- * Pressing Sign it asked for this movement, so it also plays with reduce motion on; nothing repeats by itself.
+ * A phrase in ASL: each sign's clip once, in order, large, with its word under it. Then it offers the replies, or
+ * stops on the last sign when there are none. Only the clip that is playing is loaded.
+ * The learner asked for this movement, so it also plays with reduce motion on; nothing repeats by itself.
  */
-export function PhrasePlayer({ phrase, onDone }: { phrase: Sign[]; onDone: () => void }) {
+export function PhrasePlayer({ title, phrase, replies = [], onReply, onDone }: Props) {
   const [step, setStep] = useState(0);
   const [round, setRound] = useState(0);
   const [area, setArea] = useState<Size | null>(null);
-  const sign = phrase[step];
-  const next = () => setStep((s) => Math.min(s + 1, phrase.length - 1));
+  const answering = step === phrase.length && replies.length > 0;
+  const shown = Math.min(step, phrase.length - 1);
+  const sign = phrase[shown];
+  // One step past the last sign means that the phrase has ended.
+  const next = () => setStep((s) => Math.min(s + 1, phrase.length));
 
   const height = area ? Math.min(area.height - WORD_H, (area.width * 3) / 4, 540) : 0;
   const box = { width: (height * 4) / 3, height };
-  const still = Math.min(88, area ? (area.width - 8 * (phrase.length - 1)) / phrase.length : 0);
+  // adjustsFontSizeToFit does nothing on web, where "Understand" was cut off on a small phone.
+  const wordSize = area ? Math.min(56, area.width / (sign.word.length * 0.55)) : 56;
 
   return (
-    <Screen title="Talk board" scroll={false}>
+    <Screen title={title} titleSize={32} scroll={false}>
       <View style={styles.stage} onLayout={(e) => setArea(e.nativeEvent.layout)}>
-        {height > 0 ? (
+        {answering ? (
+          <ScrollView style={styles.answers} contentContainerStyle={styles.answerList}>
+            <Text style={styles.prompt} accessibilityLiveRegion="polite">
+              Choose an answer
+            </Text>
+            {replies.map((r) => (
+              <BigButton key={r.id} label={r.english} onPress={() => onReply?.(r)} />
+            ))}
+          </ScrollView>
+        ) : height > 0 ? (
           <>
             {sign.media.type === 'video' ? (
-              <ClipOnce key={`${round}-${step}`} src={sign.media.src} poster={sign.media.poster} {...box} onEnd={next} />
+              <ClipOnce key={`${round}-${shown}`} src={sign.media.src} poster={sign.media.poster} {...box} onEnd={next} />
             ) : (
-              <StillOnce key={`${round}-${step}`} sign={sign} {...box} onEnd={next} />
+              <StillOnce key={`${round}-${shown}`} sign={sign} {...box} onEnd={next} />
             )}
-            <Text style={styles.word} accessibilityLiveRegion="polite" numberOfLines={1} adjustsFontSizeToFit>
+            <Text style={[styles.word, { fontSize: wordSize }]} accessibilityLiveRegion="polite" numberOfLines={1} adjustsFontSizeToFit>
               {sign.word}
             </Text>
           </>
         ) : null}
       </View>
       {phrase.length > 1 ? (
-        <View style={styles.row} accessible accessibilityLabel={phraseText(phrase)}>
+        // The signs in ASL order, so they can be compared with the English above.
+        <View style={styles.order} accessible accessibilityLabel={`Signs in order: ${phraseText(phrase)}`}>
           {phrase.map((s, i) => (
-            <View key={i} style={i === step ? null : styles.waiting}>
-              <SignStill sign={s} width={still} />
-            </View>
+            <Text key={i} style={[styles.sign, i === shown && !answering && styles.current]}>
+              {s.word}
+            </Text>
           ))}
         </View>
       ) : null}
@@ -73,7 +97,7 @@ export function PhrasePlayer({ phrase, onDone }: { phrase: Sign[]; onDone: () =>
           }}
           style={styles.button}
         />
-        <BigButton label="✓ Done" accessibilityLabel="Done: start a new phrase" onPress={onDone} style={styles.button} />
+        <BigButton label="✓ Done" accessibilityLabel="Done: go back" onPress={onDone} style={styles.button} />
       </View>
     </Screen>
   );
@@ -139,8 +163,13 @@ const WORD_H = 84;
 const styles = StyleSheet.create({
   stage: { flex: 1, minHeight: 0, alignItems: 'center', justifyContent: 'center' },
   clip: { borderRadius: SURFACE_RADIUS, overflow: 'hidden' },
-  word: { fontFamily: CHALK_FONT, color: UI.chalk, fontSize: 56, lineHeight: WORD_H, height: WORD_H, textAlign: 'center' },
+  word: { fontFamily: CHALK_FONT, color: UI.chalk, lineHeight: WORD_H, height: WORD_H, textAlign: 'center' },
   row: { flexDirection: 'row', justifyContent: 'center', gap: 8 },
-  waiting: { opacity: 0.4 },
+  answers: { alignSelf: 'stretch' },
+  answerList: { flexGrow: 1, justifyContent: 'center', alignItems: 'stretch', gap: 10, width: '100%', maxWidth: 560, alignSelf: 'center' },
+  prompt: { color: UI.chalkDim, fontSize: 22, textAlign: 'center' },
+  order: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6 },
+  sign: { color: UI.chalkDim, fontSize: 18, fontWeight: '700', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 10, backgroundColor: UI.raised },
+  current: { color: UI.ink, backgroundColor: UI.chalk },
   button: { minHeight: 80, flexGrow: 1, maxWidth: 280 },
 });

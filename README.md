@@ -167,7 +167,8 @@ you reuse or sell anything.
 - **Moving around**: big arrow buttons below the card go to the previous / next card.
   On a computer keyboard (web): **←** previous card, **→** next card, **Space** flips the card (and back). A **← Back** button on every screen goes to the
   previous screen.
-- **Look**: one borderless style everywhere (tokens in `src/constants/theme.ts`). All cards
+- **Look**: one borderless style on every screen after home (tokens in `src/constants/theme.ts`); home has its own board
+  colors and round buttons. All cards
   (letters, colors, numbers, math, picture cards, ASL) are the same rounded board-green slab with a soft shadow and
   no outline. Buttons are borderless rounded fills:
   quiet ones in a lighter green, and a toggle that is on (Shuffle on, a math level or mode) lights up
@@ -257,9 +258,9 @@ src/app/            screens (Expo Router): home, deck/[id], numbers, math, cards
                     talk (ASL sentences), make-phrase (your own ASL phrase), credits, profiles (learners, save and load
                     progress), profile/[id] (edit a learner), practice (cards noted as needing practice),
                     caregiver/ (sets list), caregiver/[id] (set editor)
-src/components/     card deck + flipper, built-in card faces (built-in-cards.tsx), set cards and editors, buttons, emoji/picture rendering, screen shell
+src/components/     home strip and its bar, card deck + flipper, built-in card faces (built-in-cards.tsx), set cards and editors, buttons, emoji/picture rendering, screen shell
 src/data/           built-in themes, colors, picture card + ASL card words, talk board sentences, ASL letters, credit sources, generated emoji asset map
-src/lib/            pure logic (sets and the built-in card catalog, picture exchange, talk board sentences and phrases, hands of cards, numbers, math problems, credits, storage,
+src/lib/            pure logic (what is on home and its layout, sets and the built-in card catalog, picture exchange, talk board sentences and phrases, hands of cards, numbers, math problems, credits, storage,
                     profiles, practice notes, progress files, photo picking)
 src/state/          app state (current profile, sets, practice notes, shuffle, hand and Ask settings)
 assets/fonts/       Cabin Sketch (OFL), the chalk font

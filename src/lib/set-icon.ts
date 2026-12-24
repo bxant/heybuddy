@@ -10,7 +10,7 @@ const DECK_ICONS: Record<string, string> = {
   'asl-alphabet': '🔤',
 };
 
-/** The home tile picture of a set: the first emoji picture among its cards, or a picture of its first deck. */
+/** The picture of a set on its home button: the first emoji picture among its cards, or a picture of its first deck. */
 export function setIcon(set: MySet): string {
   for (const c of set.cards) {
     if (c.type === 'own') {

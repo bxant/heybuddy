@@ -1,5 +1,6 @@
 /// <reference types="node" />
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
@@ -23,7 +24,7 @@ test('one ASL word deck: Hungry, Sleepy, Shower, Restroom, Water come first, in 
   assert.equal(PICTURE_DECKS.asl.cards.length, ASL_STARTER.length + ASL_ESSENTIALS.length + ASL_MORE.length);
 });
 
-/** The deck before it grew to about 300 signs. Saved sets and practice notes point to these ids. */
+/** The deck before it grew. Saved sets and practice notes point to these ids. */
 const FIRST_56 =
   'hungry sleepy shower restroom water hello goodbye i-love-you name nice sorry more help stop please thank-you all-done yes no ' +
   'want eat drink food milk play wait go sit stand slow happy sad angry tired scared good bad like dont-like ok me you my mom dad ' +
@@ -31,7 +32,10 @@ const FIRST_56 =
 
 test('the ASL deck keeps its first 56 signs, in order, and adds the rest after them', () => {
   assert.deepEqual(ASL_SIGNS.slice(0, 56).map((s) => s.id), FIRST_56.split(' '));
-  assert.ok(ASL_SIGNS.length >= 290 && ASL_SIGNS.length <= 320, `${ASL_SIGNS.length} signs`);
+  assert.equal(ASL_SIGNS.length, 500);
+  // The deck had 311 signs, from Hungry to Not, before the last 189 were added after them.
+  assert.equal(ASL_SIGNS[310].id, 'not');
+  assert.equal(createHash('sha256').update(ASL_SIGNS.slice(0, 311).map((s) => s.id).join(' ')).digest('hex').slice(0, 16), '6aea8c142d02da93');
   assert.equal(new Set(ASL_SIGNS.map((s) => s.word.toLowerCase())).size, ASL_SIGNS.length, 'each word once');
 });
 

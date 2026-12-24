@@ -48,6 +48,8 @@ export function PhrasePlayer({ title, phrase, replies = [], onReply, onDone }: P
 
   const height = area ? Math.min(area.height - WORD_H, (area.width * 3) / 4, 540) : 0;
   const box = { width: (height * 4) / 3, height };
+  // adjustsFontSizeToFit does nothing on web, where "Understand" was cut off on a small phone.
+  const wordSize = area ? Math.min(56, area.width / (sign.word.length * 0.55)) : 56;
 
   return (
     <Screen title={title} titleSize={32} scroll={false}>
@@ -68,7 +70,7 @@ export function PhrasePlayer({ title, phrase, replies = [], onReply, onDone }: P
             ) : (
               <StillOnce key={`${round}-${shown}`} sign={sign} {...box} onEnd={next} />
             )}
-            <Text style={styles.word} accessibilityLiveRegion="polite" numberOfLines={1} adjustsFontSizeToFit>
+            <Text style={[styles.word, { fontSize: wordSize }]} accessibilityLiveRegion="polite" numberOfLines={1} adjustsFontSizeToFit>
               {sign.word}
             </Text>
           </>
@@ -161,7 +163,7 @@ const WORD_H = 84;
 const styles = StyleSheet.create({
   stage: { flex: 1, minHeight: 0, alignItems: 'center', justifyContent: 'center' },
   clip: { borderRadius: SURFACE_RADIUS, overflow: 'hidden' },
-  word: { fontFamily: CHALK_FONT, color: UI.chalk, fontSize: 56, lineHeight: WORD_H, height: WORD_H, textAlign: 'center' },
+  word: { fontFamily: CHALK_FONT, color: UI.chalk, lineHeight: WORD_H, height: WORD_H, textAlign: 'center' },
   row: { flexDirection: 'row', justifyContent: 'center', gap: 8 },
   answers: { alignSelf: 'stretch' },
   answerList: { flexGrow: 1, justifyContent: 'center', alignItems: 'stretch', gap: 10, width: '100%', maxWidth: 560, alignSelf: 'center' },

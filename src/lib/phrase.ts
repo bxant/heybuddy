@@ -1,4 +1,4 @@
-/** Talk board: ASL signs tapped one after another make a short phrase, which plays sign by sign. */
+/** Make your own (on the talk board): ASL signs tapped one after another make a short phrase, which plays sign by sign. */
 import { ASL_SIGNS, type SignTopicId } from '@/data/asl';
 import { mediaFor, type MediaManifest } from '@/lib/card-media';
 import type { Sign } from '@/lib/word-sets';

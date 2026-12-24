@@ -253,7 +253,7 @@ src/app/            screens (Expo Router): home, deck/[id], numbers, math, cards
                     progress), profile/[id] (edit a learner), practice (cards noted as needing practice),
                     caregiver/ (sets list), caregiver/[id] (set editor)
 src/components/     card deck + flipper, built-in card faces (built-in-cards.tsx), set cards and editors, buttons, emoji/picture rendering, screen shell
-src/data/           built-in themes, colors, picture card + ASL card words, ASL letters, credit sources, generated emoji asset map
+src/data/           built-in themes, colors, picture card + ASL card words, talk board sentences, ASL letters, credit sources, generated emoji asset map
 src/lib/            pure logic (sets and the built-in card catalog, picture exchange, talk board sentences and phrases, hands of cards, numbers, math problems, credits, storage,
                     profiles, practice notes, progress files, photo picking)
 src/state/          app state (current profile, sets, practice notes, shuffle, hand and Ask settings)

@@ -3,6 +3,7 @@ import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Platform, ScrollView, StyleSheet, Text, useWindowDimensions, View, type HostInstance, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { HomeMenu } from '@/components/home-menu';
 import { PartBar } from '@/components/part-bar';
 import { StripBackdrop } from '@/components/strip-backdrop';
 import { StripButton } from '@/components/strip-button';
@@ -10,10 +11,12 @@ import { CHALK_FONT, UI } from '@/constants/theme';
 import { useReduceMotion } from '@/hooks/use-reduce-motion';
 import { useTextScale } from '@/hooks/use-text-scale';
 import { isEditableTarget } from '@/lib/deck-keys';
-import type { HomePart } from '@/lib/home-parts';
+import type { HomeItem, HomePart } from '@/lib/home-parts';
 import { layoutStrip, screenAt, screenOf } from '@/lib/strip';
 
 const web = Platform.OS === 'web';
+/** The menu button, among the keys of the items. */
+const MENU = 'menu';
 /** Wheel movement that turns to the next screen, and the least time between two turns. */
 const WHEEL_TURN = 50;
 const TURN_MS = 400;
@@ -24,8 +27,11 @@ const TURN_MS = 400;
  */
 let left: { key: string; opened?: string } | null = null;
 
-/** Home: every part of the app on one strip that scrolls sideways and rests one window at a time, with a bar below to move along it. */
-export function HomeStrip({ parts }: { parts: HomePart[] }) {
+/**
+ * Home: every part of the app on one strip that scrolls sideways and rests one window at a time, with a bar below to move
+ * along it. The items of `menu`, on a phone, are behind a button in the corner of the bar.
+ */
+export function HomeStrip({ parts, menu }: { parts: HomePart[]; menu?: HomeItem[] }) {
   const win = useWindowDimensions();
   const [view, setView] = useState({ width: win.width, height: win.height - 72 });
   const { scale: textScale, probe } = useTextScale();
@@ -38,6 +44,7 @@ export function HomeStrip({ parts }: { parts: HomePart[] }) {
   const focused = useRef(false);
   const [seen, setSeen] = useState(0);
   const current = Math.min(seen, screens.length - 1);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const goTo = (screen: number, smooth = animated) => {
     const to = Math.max(0, Math.min(screens.length - 1, screen));
@@ -49,8 +56,8 @@ export function HomeStrip({ parts }: { parts: HomePart[] }) {
     setSeen(screen);
   };
   // The latest version of what the listeners below need.
-  const live = useRef({ strip, current, goTo, restore });
-  live.current = { strip, current, goTo, restore };
+  const live = useRef({ strip, current, menuOpen, goTo, restore });
+  live.current = { strip, current, menuOpen, goTo, restore };
 
   // A turned phone, larger text or a new set moves everything: stay at the same place.
   useLayoutEffect(() => {
@@ -62,11 +69,16 @@ export function HomeStrip({ parts }: { parts: HomePart[] }) {
       live.current.restore();
       if (web && left?.opened) (buttons.current.get(left.opened) as unknown as HTMLElement)?.focus({ preventScroll: true });
       focused.current = true; // from here on, focus moves the strip
-      if (!web) return () => void (focused.current = false);
+      const leave = () => {
+        focused.current = false;
+        setMenuOpen(false);
+      };
+      if (!web) return leave;
 
       const onKey = (e: KeyboardEvent) => {
         if (e.ctrlKey || e.altKey || e.metaKey || e.shiftKey || isEditableTarget(e.target)) return;
-        const { strip, current } = live.current;
+        const { strip, current, menuOpen } = live.current;
+        if (menuOpen) return;
         const keys = strip.screens.flatMap((s) => s.places.filter((p) => !p.title).map((p) => p.key));
         const at = keys.findIndex((key) => (buttons.current.get(key) as unknown) === document.activeElement);
         const inView = keys.findIndex((key) => screenOf(strip, key) === current);
@@ -110,7 +122,7 @@ export function HomeStrip({ parts }: { parts: HomePart[] }) {
       window.addEventListener('keydown', onKey);
       node?.addEventListener('wheel', onWheel, { passive: false });
       return () => {
-        focused.current = false;
+        leave();
         window.removeEventListener('keydown', onKey);
         node?.removeEventListener('wheel', onWheel);
       };
@@ -200,6 +212,22 @@ export function HomeStrip({ parts }: { parts: HomePart[] }) {
         textScale={textScale}
         onPart={(id) => goTo(screens.findIndex((s) => s.partId === id))}
         onScreen={(screen) => goTo(screen)}
+        menu={
+          menu && (
+            <HomeMenu
+              ref={(node) => void (node ? buttons.current.set(MENU, node) : buttons.current.delete(MENU))}
+              items={menu}
+              open={menuOpen}
+              onOpen={() => setMenuOpen(true)}
+              onClose={() => setMenuOpen(false)}
+              onChoose={(item) => {
+                left = { key: left?.key ?? screens[current].places[0].key, opened: MENU };
+                setMenuOpen(false);
+                router.push(item.href);
+              }}
+            />
+          )
+        }
       />
     </View>
   );

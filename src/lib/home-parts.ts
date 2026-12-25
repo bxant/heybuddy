@@ -13,6 +13,8 @@ export type HomeItem = {
   label: string;
   /** Spoken by screen readers. */
   a11y: string;
+  /** A line above the label in the menu, where the label alone doesn't say what it opens. */
+  menuTitle?: string;
   href: Href;
   size: ItemSize;
 };
@@ -34,11 +36,27 @@ export type HomePart = {
 
 const THEME_ICONS: Record<string, string> = { animals: '🐶', food: '🍎' };
 
+const item = (key: string, icon: string, label: string, a11y: string, href: Href, size: ItemSize = 'normal'): HomeItem => ({
+  key, icon, label, a11y, href, size,
+});
+
+/** A phone, upright or on its side: its shorter side is under this. */
+const PHONE = 600;
+export const isPhone = (width: number, height: number) => Math.min(width, height) < PHONE;
+
+/** What is not a learning activity: the last part of the strip, or on a phone the menu (src/components/home-menu.tsx). */
+export function moreItems(profile: Profile): HomeItem[] {
+  return [
+    { ...item('profile', profile.avatar, profile.name, `Profile: ${profile.name}. Change learner`, '/profiles'), menuTitle: 'Profile' },
+    item('edit-sets', '✏️', 'Edit sets', 'Make and edit card sets', '/caregiver', 'quiet'),
+    item('credits', '❤️', 'Credits', 'Credits: who made the pictures, clips and app', '/credits', 'quiet'),
+  ];
+}
+
+type Home = { builtIn: CardSet[]; customSets: MySet[]; profile: Profile; phone: boolean };
+
 /** Everything on the home strip, in order. To add something to home, add an item (or a part) here. */
-export function homeParts({ builtIn, customSets, profile }: { builtIn: CardSet[]; customSets: MySet[]; profile: Profile }): HomePart[] {
-  const item = (key: string, icon: string, label: string, a11y: string, href: Href, size: ItemSize = 'normal'): HomeItem => ({
-    key, icon, label, a11y, href, size,
-  });
+export function homeParts({ builtIn, customSets, profile, phone }: Home): HomePart[] {
   const letters = builtIn.map((s, i) => {
     const theme = s.name.replace('ABC · ', '');
     return s.kind === 'colors'
@@ -75,13 +93,6 @@ export function homeParts({ builtIn, customSets, profile }: { builtIn: CardSet[]
       ],
     },
     ...(sets.length ? [{ id: 'sets', name: 'My sets', icon: '⭐', title: ['My', 'sets'], board: '#7E2C48', tint: '#FFE0E6', items: sets }] : []),
-    {
-      id: 'profile', name: 'Profile', icon: profile.avatar, title: ['Profile', '& more'], board: '#2C3F52', tint: '#F7F4EA',
-      items: [
-        item('profile', profile.avatar, profile.name, `Profile: ${profile.name}. Change learner`, '/profiles'),
-        item('edit-sets', '✏️', 'Edit sets', 'Make and edit card sets', '/caregiver', 'quiet'),
-        item('credits', '❤️', 'Credits', 'Credits: who made the pictures, clips and app', '/credits', 'quiet'),
-      ],
-    },
+    ...(phone ? [] : [{ id: 'profile', name: 'Profile', icon: profile.avatar, title: ['Profile', '& more'], board: '#2C3F52', tint: '#F7F4EA', items: moreItems(profile) }]),
   ];
 }

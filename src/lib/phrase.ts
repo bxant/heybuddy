@@ -41,3 +41,32 @@ export function addSign(phrase: Sign[], sign: Sign): Sign[] {
 export function phraseText(phrase: Sign[]): string {
   return phrase.map((s) => s.word).join(', ');
 }
+
+/**
+ * Where a phrase is while it plays. `step` is the place of the sign that plays; one past the last sign means that the
+ * phrase has ended. `play` goes up with every start or jump, so the same sign can play again from its start and a clip
+ * that was left can no longer move the phrase on.
+ */
+export type Playback = { step: number; play: number };
+
+export const PHRASE_START: Playback = { step: 0, play: 0 };
+
+/** Plays the sign at this place from its start. The phrase then goes on from there. */
+export function playFrom(at: Playback, step: number): Playback {
+  return { step, play: at.play + 1 };
+}
+
+/** The sign that played at `ended` is over. Only the sign that plays now moves the phrase on, and only once. */
+export function signEnded(at: Playback, ended: Playback, count: number): Playback {
+  if (at.step !== ended.step || at.play !== ended.play || at.step >= count) return at;
+  return { ...at, step: at.step + 1 };
+}
+
+/**
+ * The scroll position that shows a whole box in a sideways row, moved as little as possible: a word tapped at the edge
+ * stays under the finger, so a second tap does not land on its neighbor.
+ */
+export function scrollToShow(box: { x: number; width: number }, viewWidth: number, scrolled: number): number {
+  if (box.x < scrolled || box.width > viewWidth) return box.x;
+  return Math.max(scrolled, box.x + box.width - viewWidth);
+}

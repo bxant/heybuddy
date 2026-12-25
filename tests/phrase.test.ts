@@ -9,7 +9,7 @@ import { createElement } from 'react';
 import { signbank } from '@/data/credit-sources';
 import { ASL_SIGNS, SIGN_TOPICS } from '@/data/asl';
 import { isPlaceholder, type MediaManifest } from '@/lib/card-media';
-import { addSign, boardSigns, MAX_SIGNS, phraseText } from '@/lib/phrase';
+import { addSign, boardSigns, MAX_SIGNS, PHRASE_START, phraseText, playFrom, scrollToShow, signEnded, type Playback } from '@/lib/phrase';
 import type { Sign } from '@/lib/word-sets';
 
 const clips = (src: number): MediaManifest =>
@@ -52,6 +52,45 @@ test('a phrase stays short', () => {
   const full = build('me', 'want', 'more', 'water', 'please');
   assert.equal(full.length, MAX_SIGNS);
   assert.equal(addSign(full, sign('help')), full);
+});
+
+/** The signs that play from here until the phrase ends. */
+function playOut(from: Playback, count: number): number[] {
+  const steps: number[] = [];
+  for (let at = from; at.step < count; at = signEnded(at, at, count)) steps.push(at.step);
+  return steps;
+}
+
+test('a phrase plays each sign once, in order, and then has ended', () => {
+  assert.deepEqual(playOut(PHRASE_START, 4), [0, 1, 2, 3]);
+});
+
+test('a tapped word plays from its start, and the phrase goes on from there', () => {
+  const third = { step: 2, play: 0 };
+  assert.deepEqual(playOut(playFrom(third, 0), 4), [0, 1, 2, 3], 'an earlier word');
+  assert.deepEqual(playOut(playFrom(third, 3), 4), [3], 'a later word');
+  assert.deepEqual(playOut(playFrom({ step: 4, play: 0 }, 1), 4), [1, 2, 3], 'after the phrase has ended');
+  const again = playFrom(third, 2);
+  assert.equal(again.step, 2);
+  assert.notEqual(again.play, third.play, 'the word that plays now starts again');
+});
+
+test('a sign moves the phrase on only once, and only while it plays', () => {
+  const next = signEnded(PHRASE_START, PHRASE_START, 3);
+  assert.equal(next.step, 1);
+  assert.equal(signEnded(next, PHRASE_START, 3), next, 'a second end of the same clip');
+  const jumped = playFrom(playFrom(PHRASE_START, 0), 0);
+  assert.equal(signEnded(jumped, PHRASE_START, 3), jumped, 'the end of a clip that was left, at the same place');
+  const ended = { step: 3, play: 0 };
+  assert.equal(signEnded(ended, ended, 3), ended, 'nothing after the end');
+});
+
+test('the row of words moves only as far as the current word needs', () => {
+  const box = { x: 300, width: 100 };
+  assert.equal(scrollToShow(box, 280, 0), 120, 'past the right edge');
+  assert.equal(scrollToShow(box, 280, 350), 300, 'past the left edge');
+  assert.equal(scrollToShow(box, 280, 200), 200, 'already in view');
+  assert.equal(scrollToShow({ x: 300, width: 400 }, 280, 0), 300, 'a word wider than the row shows its start');
 });
 
 type Layer = { position?: string; zIndex?: number };

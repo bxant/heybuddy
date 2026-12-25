@@ -23,6 +23,7 @@ type Props = {
 export function SignOrder({ phrase, current, play, room, onPlay }: Props) {
   const row = useRef<ScrollViewInstance>(null);
   const scrolled = useRef(0);
+  const [wrapW, setWrapW] = useState(0);
   const [boxes, setBoxes] = useState<WordBox[]>([]);
   const measured = phrase.every((_, i) => boxes[i]);
   const cut = measured ? cutHeight(boxes, room + RING) : null;
@@ -31,7 +32,7 @@ export function SignOrder({ phrase, current, play, room, onPlay }: Props) {
     if (current === null || cut === null) return;
     const y = scrollToShow(boxes, current, cut, scrolled.current);
     // At once: words that glide would move beside the sign the learner is watching.
-    if (y !== scrolled.current) row.current?.scrollTo({ y, animated: false });
+    row.current?.scrollTo({ y, animated: false });
   }, [current, play, boxes, cut]);
 
   return (
@@ -41,6 +42,7 @@ export function SignOrder({ phrase, current, play, room, onPlay }: Props) {
       persistentScrollbar
       role="group"
       accessibilityLabel={`Signs in order: ${phraseText(phrase)}`}
+      onContentSizeChange={setWrapW}
       onScroll={(e) => {
         scrolled.current = e.nativeEvent.contentOffset.y;
       }}
@@ -51,7 +53,8 @@ export function SignOrder({ phrase, current, play, room, onPlay }: Props) {
         const lit = i === current;
         return (
           <Pressable
-            key={i}
+            // On web onLayout reports a new size but not a new place, so another width mounts the boxes again.
+            key={`${wrapW}-${i}`}
             accessibilityRole="button"
             accessibilityLabel={`Play the sign for ${sign.word}`}
             accessibilityState={{ selected: lit }}

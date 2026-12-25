@@ -54,7 +54,7 @@ export function PhrasePlayer({ title, phrase, replies = [], onReply, onDone }: P
   const clipMin = body && !beside ? WORD_H + GAP + Math.min(body.height * CLIP_SHARE, (body.width * 3) / 4, CLIP_MAX_H) : 0;
   const room = body ? body.height - clipMin - GAP - BUTTON_H : 0;
 
-  const height = area ? Math.min(area.height - WORD_H, (area.width * 3) / 4, CLIP_MAX_H) : 0;
+  const height = area ? Math.max(0, Math.min(area.height - WORD_H, (area.width * 3) / 4, CLIP_MAX_H)) : 0;
   const box = { width: (height * 4) / 3, height };
   // adjustsFontSizeToFit does nothing on web, where "Understand" was cut off on a small phone.
   const wordSize = area ? Math.min(56, area.width / (sign.word.length * 0.55)) : 56;
@@ -72,7 +72,7 @@ export function PhrasePlayer({ title, phrase, replies = [], onReply, onDone }: P
                 <BigButton key={r.id} label={r.english} onPress={() => onReply?.(r)} />
               ))}
             </ScrollView>
-          ) : height > 0 ? (
+          ) : area ? (
             <>
               {sign.media.type === 'video' ? (
                 <ClipOnce key={`${at.play}-${shown}`} src={sign.media.src} poster={sign.media.poster} {...box} onEnd={next} />

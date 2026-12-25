@@ -8,7 +8,7 @@ import { BigButton } from '@/components/big-button';
 import { CardMediaView } from '@/components/card-media-view';
 import { Screen } from '@/components/screen';
 import { SignOrder } from '@/components/sign-order';
-import { CHALK_FONT, SURFACE_RADIUS, TAP, UI } from '@/constants/theme';
+import { CHALK_FONT, SURFACE_RADIUS, UI } from '@/constants/theme';
 import type { MediaAsset } from '@/lib/card-media';
 import { CLIP_LAYER, PHRASE_START, playFrom, POSTER_LAYER, signEnded } from '@/lib/phrase';
 import type { PlayableSentence } from '@/lib/sentences';
@@ -52,7 +52,7 @@ export function PhrasePlayer({ title, phrase, replies = [], onReply, onDone }: P
 
   // Under the clip, the words may take its height down to CLIP_SHARE of the player.
   const clipMin = body && !beside ? WORD_H + GAP + Math.min(body.height * CLIP_SHARE, (body.width * 3) / 4, CLIP_MAX_H) : 0;
-  const room = body ? Math.max(TAP, body.height - clipMin - GAP - BUTTON_H) : 0;
+  const room = body ? body.height - clipMin - GAP - BUTTON_H : 0;
 
   const height = area ? Math.min(area.height - WORD_H, (area.width * 3) / 4, CLIP_MAX_H) : 0;
   const box = { width: (height * 4) / 3, height };

@@ -11,7 +11,7 @@ type Props = {
   current: number | null;
   /** Changes with every start or jump, so the current word comes back into view even when it is the same one. */
   play: number;
-  /** The most height the words may take. */
+  /** The height the words may take. They take more only to show one line and a part of the next. */
   room: number;
   onPlay: (index: number) => void;
 };
@@ -29,7 +29,7 @@ export function SignOrder({ phrase, current, play, room, onPlay }: Props) {
 
   useEffect(() => {
     if (current === null || cut === null) return;
-    const y = scrollToShow(boxes[current], cut, scrolled.current);
+    const y = scrollToShow(boxes, current, cut, scrolled.current);
     // At once: words that glide would move beside the sign the learner is watching.
     if (y !== scrolled.current) row.current?.scrollTo({ y, animated: false });
   }, [current, play, boxes, cut]);

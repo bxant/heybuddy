@@ -65,22 +65,29 @@ export function signEnded(at: Playback, ended: Playback, count: number): Playbac
 /** Where a word's box is in the wrapped words, from their top. */
 export type WordBox = { y: number; height: number };
 
+/** The least of a neighboring line that shows while the words scroll, so it is clear that there is more. */
+export const PEEK = 24;
+
 /**
  * The height for the words when their lines need more than `room`, or null when they all fit. It ends halfway through
- * a line where it can, so it is clear that there is more.
+ * a line where it can. It is never less than the first line and PEEK of the second, even when `room` is.
  */
 export function cutHeight(boxes: WordBox[], room: number): number | null {
-  if (boxes.every((b) => b.y + b.height <= room)) return null;
-  const cuts = boxes.filter((b) => b.y > boxes[0].y).map((b) => b.y + b.height / 2);
-  const fitting = cuts.filter((cut) => cut <= room);
-  return fitting.length > 0 ? Math.max(...fitting) : room;
+  const below = boxes.filter((b) => b.y > boxes[0].y);
+  if (below.length === 0 || boxes.every((b) => b.y + b.height <= room)) return null;
+  const fitting = below.map((b) => b.y + b.height / 2).filter((cut) => cut <= room);
+  return Math.max(below[0].y + PEEK, fitting.length > 0 ? Math.max(...fitting) : room);
 }
 
 /**
- * The scroll position that shows a whole box. A box in view does not move, so a second tap does not land on its
- * neighbor. Another one goes to the middle, with a part of the lines above and below it.
+ * The scroll position that shows a whole box and at least PEEK of a line next to it. When both are in view nothing
+ * moves, so a second tap does not land on a neighbor. Otherwise the box's line goes to the top, or as near as the end allows.
  */
-export function scrollToShow(box: WordBox, viewHeight: number, scrolled: number): number {
-  if (box.y >= scrolled && box.y + box.height <= scrolled + viewHeight) return scrolled;
-  return Math.max(0, box.y + box.height / 2 - viewHeight / 2);
+export function scrollToShow(boxes: WordBox[], index: number, viewHeight: number, scrolled: number): number {
+  const box = boxes[index];
+  const inView = (b: WordBox) => Math.min(b.y + b.height, scrolled + viewHeight) - Math.max(b.y, scrolled);
+  if (inView(box) >= box.height && boxes.some((b) => b.y !== box.y && inView(b) >= PEEK)) return scrolled;
+  const edge = boxes[0].y;
+  const last = boxes[boxes.length - 1];
+  return Math.min(box.y - edge, last.y + last.height + edge - viewHeight);
 }

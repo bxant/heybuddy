@@ -9,7 +9,7 @@ import { createElement } from 'react';
 import { signbank } from '@/data/credit-sources';
 import { ASL_SIGNS, SIGN_TOPICS } from '@/data/asl';
 import { isPlaceholder, type MediaManifest } from '@/lib/card-media';
-import { addSign, boardSigns, cutHeight, MAX_SIGNS, PHRASE_START, phraseText, playFrom, scrollToShow, signEnded, type Playback } from '@/lib/phrase';
+import { addSign, boardSigns, cutHeight, MAX_SIGNS, PEEK, PHRASE_START, phraseText, playFrom, scrollToShow, signEnded, type Playback, type WordBox } from '@/lib/phrase';
 import type { Sign } from '@/lib/word-sets';
 
 const clips = (src: number): MediaManifest =>
@@ -85,20 +85,46 @@ test('a sign moves the phrase on only once, and only while it plays', () => {
   assert.equal(signEnded(ended, ended, 3), ended, 'nothing after the end');
 });
 
-const lines = [0, 0, 70, 70, 140].map((y) => ({ y, height: 64 }));
+/** Lines of two words, 64 high and 6 apart, with 4 around them all, as the player draws them. */
+const EDGE = 4;
+const wordLines = (count: number): WordBox[] =>
+  Array.from({ length: count * 2 }, (_, i) => ({ y: EDGE + Math.floor(i / 2) * 70, height: 64 }));
 
-test('the words scroll only when their lines do not fit, and then a line is cut', () => {
-  assert.equal(cutHeight(lines, 204), null, 'just enough room');
-  assert.equal(cutHeight(lines, 203), 172, 'halfway through the third line');
-  assert.equal(cutHeight(lines, 140), 102, 'not between two lines');
-  assert.equal(cutHeight(lines, 95), 95, 'less than half of the second line fits');
+test('the words scroll only when their lines do not fit', () => {
+  const three = wordLines(3);
+  assert.equal(cutHeight(three, 208), null, 'just enough room');
+  assert.equal(cutHeight(three, 207), 176, 'halfway through the third line');
+  assert.equal(cutHeight(three, 144), 106, 'not between two lines');
+  assert.equal(cutHeight(three, 10), 98, 'one line and a part of the next, however little room there is');
+  assert.equal(cutHeight(wordLines(1), 10), null, 'one line never scrolls');
 });
 
-test('the words scroll only when the current one is not whole in view', () => {
-  assert.equal(scrollToShow(lines[0], 102, 0), 0, 'already in view');
-  assert.equal(scrollToShow(lines[2], 102, 60), 60, 'in view after a scroll by hand');
-  assert.equal(scrollToShow(lines[2], 102, 0), 51, 'below: in the middle, between two cut lines');
-  assert.equal(scrollToShow(lines[0], 102, 51), 0, 'above, at the top');
+test('while the words scroll, the current one is whole and a part of a line next to it shows', () => {
+  for (const count of [2, 3, 4, 5]) {
+    const boxes = wordLines(count);
+    const content = boxes[boxes.length - 1].y + 64 + EDGE;
+    for (let room = -50; room < content; room++) {
+      const view = cutHeight(boxes, room);
+      if (view === null) continue;
+      for (let from = 0; from <= content - view; from++) {
+        boxes.forEach((box, i) => {
+          const y = scrollToShow(boxes, i, view, from);
+          const seen = (b: WordBox) => Math.min(b.y + b.height, y + view) - Math.max(b.y, y);
+          const where = `${count} lines, room ${room}, word ${i}, scrolled ${from}`;
+          assert.ok(y >= 0 && y <= content - view, `${where}: a position that exists`);
+          assert.equal(seen(box), 64, `${where}: the current word`);
+          assert.ok(boxes.some((b) => Math.abs(b.y - box.y) === 70 && seen(b) >= PEEK), `${where}: a line next to it`);
+        });
+      }
+    }
+  }
+});
+
+test('the words do not move when the current one and a line next to it are in view', () => {
+  const three = wordLines(3);
+  assert.equal(scrollToShow(three, 0, 106, 0), 0);
+  assert.equal(scrollToShow(three, 2, 106, 65), 65, 'after a scroll by hand');
+  assert.equal(scrollToShow(three, 2, 106, 0), 70, 'the second line goes to the top');
 });
 
 type Layer = { position?: string; zIndex?: number };

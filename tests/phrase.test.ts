@@ -9,7 +9,7 @@ import { createElement } from 'react';
 import { signbank } from '@/data/credit-sources';
 import { ASL_SIGNS, SIGN_TOPICS } from '@/data/asl';
 import { isPlaceholder, type MediaManifest } from '@/lib/card-media';
-import { addSign, boardSigns, MAX_SIGNS, phraseText } from '@/lib/phrase';
+import { addSign, boardSigns, cutHeight, MAX_SIGNS, PEEK, PHRASE_START, phraseText, playFrom, scrollToShow, signEnded, type Playback, type WordBox } from '@/lib/phrase';
 import type { Sign } from '@/lib/word-sets';
 
 const clips = (src: number): MediaManifest =>
@@ -52,6 +52,79 @@ test('a phrase stays short', () => {
   const full = build('me', 'want', 'more', 'water', 'please');
   assert.equal(full.length, MAX_SIGNS);
   assert.equal(addSign(full, sign('help')), full);
+});
+
+/** The signs that play from here until the phrase ends. */
+function playOut(from: Playback, count: number): number[] {
+  const steps: number[] = [];
+  for (let at = from; at.step < count; at = signEnded(at, at, count)) steps.push(at.step);
+  return steps;
+}
+
+test('a phrase plays each sign once, in order, and then has ended', () => {
+  assert.deepEqual(playOut(PHRASE_START, 4), [0, 1, 2, 3]);
+});
+
+test('a tapped word plays from its start, and the phrase goes on from there', () => {
+  const third = { step: 2, play: 0 };
+  assert.deepEqual(playOut(playFrom(third, 0), 4), [0, 1, 2, 3], 'an earlier word');
+  assert.deepEqual(playOut(playFrom(third, 3), 4), [3], 'a later word');
+  assert.deepEqual(playOut(playFrom({ step: 4, play: 0 }, 1), 4), [1, 2, 3], 'after the phrase has ended');
+  const again = playFrom(third, 2);
+  assert.equal(again.step, 2);
+  assert.notEqual(again.play, third.play, 'the word that plays now starts again');
+});
+
+test('a sign moves the phrase on only once, and only while it plays', () => {
+  const next = signEnded(PHRASE_START, PHRASE_START, 3);
+  assert.equal(next.step, 1);
+  assert.equal(signEnded(next, PHRASE_START, 3), next, 'a second end of the same clip');
+  const jumped = playFrom(playFrom(PHRASE_START, 0), 0);
+  assert.equal(signEnded(jumped, PHRASE_START, 3), jumped, 'the end of a clip that was left, at the same place');
+  const ended = { step: 3, play: 0 };
+  assert.equal(signEnded(ended, ended, 3), ended, 'nothing after the end');
+});
+
+/** Lines of two words, 64 high and 6 apart, with 4 around them all, as the player draws them. */
+const EDGE = 4;
+const wordLines = (count: number): WordBox[] =>
+  Array.from({ length: count * 2 }, (_, i) => ({ y: EDGE + Math.floor(i / 2) * 70, height: 64 }));
+
+test('the words scroll only when their lines do not fit', () => {
+  const three = wordLines(3);
+  assert.equal(cutHeight(three, 208), null, 'just enough room');
+  assert.equal(cutHeight(three, 207), 176, 'halfway through the third line');
+  assert.equal(cutHeight(three, 144), 106, 'not between two lines');
+  assert.equal(cutHeight(three, 10), 98, 'one line and a part of the next, however little room there is');
+  assert.equal(cutHeight(wordLines(1), 10), null, 'one line never scrolls');
+});
+
+test('while the words scroll, the current one is whole and a part of a line next to it shows', () => {
+  for (const count of [2, 3, 4, 5]) {
+    const boxes = wordLines(count);
+    const content = boxes[boxes.length - 1].y + 64 + EDGE;
+    for (let room = -50; room < content; room++) {
+      const view = cutHeight(boxes, room);
+      if (view === null) continue;
+      for (let from = 0; from <= content - view; from++) {
+        boxes.forEach((box, i) => {
+          const y = scrollToShow(boxes, i, view, from);
+          const seen = (b: WordBox) => Math.min(b.y + b.height, y + view) - Math.max(b.y, y);
+          const where = `${count} lines, room ${room}, word ${i}, scrolled ${from}`;
+          assert.ok(y >= 0 && y <= content - view, `${where}: a position that exists`);
+          assert.equal(seen(box), 64, `${where}: the current word`);
+          assert.ok(boxes.some((b) => Math.abs(b.y - box.y) === 70 && seen(b) >= PEEK), `${where}: a line next to it`);
+        });
+      }
+    }
+  }
+});
+
+test('the words do not move when the current one and a line next to it are in view', () => {
+  const three = wordLines(3);
+  assert.equal(scrollToShow(three, 0, 106, 0), 0);
+  assert.equal(scrollToShow(three, 2, 106, 65), 65, 'after a scroll by hand');
+  assert.equal(scrollToShow(three, 2, 106, 0), 70, 'the second line goes to the top');
 });
 
 type Layer = { position?: string; zIndex?: number };

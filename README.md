@@ -145,9 +145,10 @@ you reuse or sell anything.
   handshape. The back shows the big chalk letter from the ABC decks. J
   and Z are signed with a movement, which the drawing shows.
 - **Talk board**: choose a topic, then a sentence such as *How are you?* Each sign's clip plays once, large, in ASL order,
-  with its word under it and the whole order below, so it can be compared with the English. A sentence that invites an answer
-  then offers 2 to 4 replies, which play the same way: a short conversation of up to 4 turns. **Again** replays, **Done** goes
-  back to the sentences at any time. The sentences are plain data in `src/data/sentences.ts`.
+  with its word under it and the whole order below (beside it on a phone held sideways), so it can be compared with the
+  English. Tapping a word in the order goes back (or ahead) to its sign and plays on from there. A sentence that invites an
+  answer then offers 2 to 4 replies, which play the same way: a short conversation of up to 4 turns. **Again** replays,
+  **Done** goes back to the sentences at any time. The sentences are plain data in `src/data/sentences.ts`.
   - **Make your own** opens the signs by topic: tap up to 5 (*Me*, *Want*, *Water*), then **Sign it**. **Undo** takes off the
     last one. A sign without a clip shows its drawings or its "coming soon" card.
   - Only the clip that is playing is loaded. The edition without sign clips lists no sentences and says why.

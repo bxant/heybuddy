@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, type ScrollViewInstance } from 'react-native';
 
 import { CONTROL_RADIUS, TAP, UI } from '@/constants/theme';
-import { phraseText, scrollToShow } from '@/lib/phrase';
+import { cutHeight, phraseText, scrollToShow, type WordBox } from '@/lib/phrase';
 import type { Sign } from '@/lib/word-sets';
 
 type Props = {
@@ -11,40 +11,41 @@ type Props = {
   current: number | null;
   /** Changes with every start or jump, so the current word comes back into view even when it is the same one. */
   play: number;
+  /** The most height the words may take. */
+  room: number;
   onPlay: (index: number) => void;
 };
 
 /**
  * The signs of a phrase in ASL order, one button each: a tap plays the phrase from that sign.
- * One line that scrolls sideways when it is too long, so the clip keeps its height.
+ * They wrap, so every word is in view. Only when the lines need more than `room` do they scroll, up and down.
  */
-export function SignOrder({ phrase, current, play, onPlay }: Props) {
+export function SignOrder({ phrase, current, play, room, onPlay }: Props) {
   const row = useRef<ScrollViewInstance>(null);
-  const boxes = useRef<{ x: number; width: number }[]>([]);
   const scrolled = useRef(0);
-  const [viewW, setViewW] = useState(0);
+  const [boxes, setBoxes] = useState<WordBox[]>([]);
+  const measured = phrase.every((_, i) => boxes[i]);
+  const cut = measured ? cutHeight(boxes, room + RING) : null;
 
   useEffect(() => {
-    const box = current === null ? undefined : boxes.current[current];
-    if (!box || !viewW) return;
-    const x = scrollToShow(box, viewW, scrolled.current);
-    // At once: a row that glides would move beside the sign the learner is watching.
-    if (x !== scrolled.current) row.current?.scrollTo({ x, animated: false });
-  }, [current, play, viewW]);
+    if (current === null || cut === null) return;
+    const y = scrollToShow(boxes[current], cut, scrolled.current);
+    // At once: words that glide would move beside the sign the learner is watching.
+    if (y !== scrolled.current) row.current?.scrollTo({ y, animated: false });
+  }, [current, play, boxes, cut]);
 
   return (
     <ScrollView
       ref={row}
-      horizontal
-      showsHorizontalScrollIndicator={false}
+      scrollEnabled={cut !== null}
+      persistentScrollbar
       role="group"
       accessibilityLabel={`Signs in order: ${phraseText(phrase)}`}
-      onLayout={(e) => setViewW(e.nativeEvent.layout.width)}
       onScroll={(e) => {
-        scrolled.current = e.nativeEvent.contentOffset.x;
+        scrolled.current = e.nativeEvent.contentOffset.y;
       }}
       scrollEventThrottle={16}
-      style={styles.row}
+      style={[styles.row, cut !== null && { height: cut }]}
       contentContainerStyle={styles.content}>
       {phrase.map((sign, i) => {
         const lit = i === current;
@@ -57,7 +58,8 @@ export function SignOrder({ phrase, current, play, onPlay }: Props) {
             // react-native-web leaves out accessibilityState, and React Native has no type for aria-current.
             {...(lit ? { 'aria-current': 'step' } : null)}
             onLayout={(e) => {
-              boxes.current[i] = e.nativeEvent.layout;
+              const { y, height } = e.nativeEvent.layout;
+              setBoxes((now) => Object.assign([...now], { [i]: { y, height } }));
             }}
             onPress={() => onPlay(i)}
             style={({ pressed }) => [styles.box, lit && styles.lit, pressed && styles.pressed]}>
@@ -69,17 +71,16 @@ export function SignOrder({ phrase, current, play, onPlay }: Props) {
   );
 }
 
-/** Room around the boxes for the keyboard focus ring, which the scrolling row would cut off. */
+/** Room around the boxes for the keyboard focus ring, which the scroll view would cut off. */
 const RING = 4;
 
 const styles = StyleSheet.create({
   row: { flexGrow: 0, flexShrink: 0, margin: -RING },
-  content: { flexGrow: 1, justifyContent: 'center', gap: 8, padding: RING },
+  content: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6, padding: RING },
   box: {
     minHeight: TAP,
     minWidth: TAP,
-    flexShrink: 0,
-    paddingHorizontal: 16,
+    paddingHorizontal: 10,
     borderRadius: CONTROL_RADIUS,
     alignItems: 'center',
     justifyContent: 'center',

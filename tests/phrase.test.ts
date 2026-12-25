@@ -9,7 +9,7 @@ import { createElement } from 'react';
 import { signbank } from '@/data/credit-sources';
 import { ASL_SIGNS, SIGN_TOPICS } from '@/data/asl';
 import { isPlaceholder, type MediaManifest } from '@/lib/card-media';
-import { addSign, boardSigns, MAX_SIGNS, PHRASE_START, phraseText, playFrom, scrollToShow, signEnded, type Playback } from '@/lib/phrase';
+import { addSign, boardSigns, cutHeight, MAX_SIGNS, PHRASE_START, phraseText, playFrom, scrollToShow, signEnded, type Playback } from '@/lib/phrase';
 import type { Sign } from '@/lib/word-sets';
 
 const clips = (src: number): MediaManifest =>
@@ -85,12 +85,20 @@ test('a sign moves the phrase on only once, and only while it plays', () => {
   assert.equal(signEnded(ended, ended, 3), ended, 'nothing after the end');
 });
 
-test('the row of words moves only as far as the current word needs', () => {
-  const box = { x: 300, width: 100 };
-  assert.equal(scrollToShow(box, 280, 0), 120, 'past the right edge');
-  assert.equal(scrollToShow(box, 280, 350), 300, 'past the left edge');
-  assert.equal(scrollToShow(box, 280, 200), 200, 'already in view');
-  assert.equal(scrollToShow({ x: 300, width: 400 }, 280, 0), 300, 'a word wider than the row shows its start');
+const lines = [0, 0, 70, 70, 140].map((y) => ({ y, height: 64 }));
+
+test('the words scroll only when their lines do not fit, and then a line is cut', () => {
+  assert.equal(cutHeight(lines, 204), null, 'just enough room');
+  assert.equal(cutHeight(lines, 203), 172, 'halfway through the third line');
+  assert.equal(cutHeight(lines, 140), 102, 'not between two lines');
+  assert.equal(cutHeight(lines, 95), 95, 'less than half of the second line fits');
+});
+
+test('the words scroll only when the current one is not whole in view', () => {
+  assert.equal(scrollToShow(lines[0], 102, 0), 0, 'already in view');
+  assert.equal(scrollToShow(lines[2], 102, 60), 60, 'in view after a scroll by hand');
+  assert.equal(scrollToShow(lines[2], 102, 0), 51, 'below: in the middle, between two cut lines');
+  assert.equal(scrollToShow(lines[0], 102, 51), 0, 'above, at the top');
 });
 
 type Layer = { position?: string; zIndex?: number };

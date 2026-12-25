@@ -62,11 +62,25 @@ export function signEnded(at: Playback, ended: Playback, count: number): Playbac
   return { ...at, step: at.step + 1 };
 }
 
+/** Where a word's box is in the wrapped words, from their top. */
+export type WordBox = { y: number; height: number };
+
 /**
- * The scroll position that shows a whole box in a sideways row, moved as little as possible: a word tapped at the edge
- * stays under the finger, so a second tap does not land on its neighbor.
+ * The height for the words when their lines need more than `room`, or null when they all fit. It ends halfway through
+ * a line where it can, so it is clear that there is more.
  */
-export function scrollToShow(box: { x: number; width: number }, viewWidth: number, scrolled: number): number {
-  if (box.x < scrolled || box.width > viewWidth) return box.x;
-  return Math.max(scrolled, box.x + box.width - viewWidth);
+export function cutHeight(boxes: WordBox[], room: number): number | null {
+  if (boxes.every((b) => b.y + b.height <= room)) return null;
+  const cuts = boxes.filter((b) => b.y > boxes[0].y).map((b) => b.y + b.height / 2);
+  const fitting = cuts.filter((cut) => cut <= room);
+  return fitting.length > 0 ? Math.max(...fitting) : room;
+}
+
+/**
+ * The scroll position that shows a whole box. A box in view does not move, so a second tap does not land on its
+ * neighbor. Another one goes to the middle, with a part of the lines above and below it.
+ */
+export function scrollToShow(box: WordBox, viewHeight: number, scrolled: number): number {
+  if (box.y >= scrolled && box.y + box.height <= scrolled + viewHeight) return scrolled;
+  return Math.max(0, box.y + box.height / 2 - viewHeight / 2);
 }

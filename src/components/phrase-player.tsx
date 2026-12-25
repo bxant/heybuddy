@@ -8,7 +8,7 @@ import { BigButton } from '@/components/big-button';
 import { CardMediaView } from '@/components/card-media-view';
 import { Screen } from '@/components/screen';
 import { SignOrder } from '@/components/sign-order';
-import { CHALK_FONT, SURFACE_RADIUS, UI } from '@/constants/theme';
+import { CHALK_FONT, SURFACE_RADIUS, TAP, UI } from '@/constants/theme';
 import type { MediaAsset } from '@/lib/card-media';
 import { CLIP_LAYER, PHRASE_START, playFrom, POSTER_LAYER, signEnded } from '@/lib/phrase';
 import type { PlayableSentence } from '@/lib/sentences';
@@ -41,6 +41,7 @@ type Props = {
 export function PhrasePlayer({ title, phrase, replies = [], onReply, onDone }: Props) {
   const { width: winW, height: winH } = useWindowDimensions();
   const [at, setAt] = useState(PHRASE_START);
+  const [body, setBody] = useState<Size | null>(null);
   const [area, setArea] = useState<Size | null>(null);
   const answering = at.step === phrase.length && replies.length > 0;
   const shown = Math.min(at.step, phrase.length - 1);
@@ -49,14 +50,18 @@ export function PhrasePlayer({ title, phrase, replies = [], onReply, onDone }: P
   // On a phone on its side the words and buttons go beside the clip: under it they left almost no height for it.
   const beside = winH < 500 && winW > winH;
 
-  const height = area ? Math.min(area.height - WORD_H, (area.width * 3) / 4, 540) : 0;
+  // Under the clip, the words may take its height down to CLIP_SHARE of the player.
+  const clipMin = body && !beside ? WORD_H + GAP + Math.min(body.height * CLIP_SHARE, (body.width * 3) / 4, CLIP_MAX_H) : 0;
+  const room = body ? Math.max(TAP, body.height - clipMin - GAP - BUTTON_H) : 0;
+
+  const height = area ? Math.min(area.height - WORD_H, (area.width * 3) / 4, CLIP_MAX_H) : 0;
   const box = { width: (height * 4) / 3, height };
   // adjustsFontSizeToFit does nothing on web, where "Understand" was cut off on a small phone.
   const wordSize = area ? Math.min(56, area.width / (sign.word.length * 0.55)) : 56;
 
   return (
     <Screen title={title} titleSize={32} scroll={false}>
-      <View style={[styles.body, beside && styles.beside]}>
+      <View style={[styles.body, beside && styles.beside]} onLayout={(e) => setBody(e.nativeEvent.layout)}>
         <View style={styles.stage} onLayout={(e) => setArea(e.nativeEvent.layout)}>
           {answering ? (
             <ScrollView style={styles.answers} contentContainerStyle={styles.answerList}>
@@ -81,12 +86,13 @@ export function PhrasePlayer({ title, phrase, replies = [], onReply, onDone }: P
           ) : null}
         </View>
         <View style={[styles.controls, beside && styles.half]}>
-          {phrase.length > 1 ? (
+          {phrase.length > 1 && body ? (
             // The signs in ASL order, so they can be compared with the English above.
             <SignOrder
               phrase={phrase}
               current={answering ? null : shown}
               play={at.play}
+              room={room}
               onPlay={(i) => setAt((now) => playFrom(now, i))}
             />
           ) : null}
@@ -162,11 +168,16 @@ function StillOnce({ sign, width, height, onEnd }: Size & { sign: Sign; onEnd: (
 }
 
 const WORD_H = 84;
+const BUTTON_H = 80;
+const GAP = 8;
+const CLIP_MAX_H = 540;
+/** The least of the player's height that the clip keeps when a phrase has many words. */
+const CLIP_SHARE = 0.4;
 
 const styles = StyleSheet.create({
-  body: { flex: 1, minHeight: 0, gap: 20 },
-  beside: { flexDirection: 'row', alignItems: 'stretch' },
-  controls: { gap: 20, justifyContent: 'center' },
+  body: { flex: 1, minHeight: 0, gap: GAP },
+  beside: { flexDirection: 'row', alignItems: 'stretch', gap: 20 },
+  controls: { gap: GAP, justifyContent: 'center' },
   half: { flex: 1, minWidth: 0 },
   stage: { flex: 1, minHeight: 0, minWidth: 0, alignItems: 'center', justifyContent: 'center' },
   clip: { borderRadius: SURFACE_RADIUS, overflow: 'hidden' },
@@ -175,5 +186,5 @@ const styles = StyleSheet.create({
   answers: { alignSelf: 'stretch' },
   answerList: { flexGrow: 1, justifyContent: 'center', alignItems: 'stretch', gap: 10, width: '100%', maxWidth: 560, alignSelf: 'center' },
   prompt: { color: UI.chalkDim, fontSize: 22, textAlign: 'center' },
-  button: { minHeight: 80, flexGrow: 1, maxWidth: 280 },
+  button: { minHeight: BUTTON_H, flexGrow: 1, maxWidth: 280 },
 });

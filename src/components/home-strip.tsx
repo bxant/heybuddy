@@ -45,6 +45,7 @@ export function HomeStrip({ parts, menu }: { parts: HomePart[]; menu?: HomeItem[
   const [seen, setSeen] = useState(0);
   const current = Math.min(seen, screens.length - 1);
   const [menuOpen, setMenuOpen] = useState(false);
+  if (!menu && menuOpen) setMenuOpen(false);
 
   const goTo = (screen: number, smooth = animated) => {
     const to = Math.max(0, Math.min(screens.length - 1, screen));

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -19,19 +19,27 @@ type Props = {
   textScale: number;
   onPart: (id: string) => void;
   onScreen: (screen: number) => void;
+  /** A button of one TAP for the right corner. */
+  menu?: ReactNode;
 };
+
+/** Between the arrows, the names and the menu when they share a row. */
+const GAP = 12;
 
 /**
  * The bar under the home strip: previous and next buttons, and the names of the parts. It lights up the part in view and
- * jumps to any of them. On a narrow screen the arrows have a row of their own, with the place on the strip between them.
+ * jumps to any of them, and has room for a menu button at its end. On a narrow screen the arrows have a row of their own, with the place on the strip between them.
  */
-export function PartBar({ parts, current, screen, screens, width, textScale, onPart, onScreen }: Props) {
+export function PartBar({ parts, current, screen, screens, width, textScale, onPart, onScreen, menu }: Props) {
   const oneRow = width >= WIDE_BAR;
   const large = width >= 900;
   // Only whole names: when they don't all fit, the names scroll by one name at a time.
-  const room = oneRow ? Math.min(width - 240, 860) : width;
-  const fit = Math.max(1, Math.min(parts.length, Math.floor(room / ((textScale > 1 ? TAP + 4 : TAP + 1) * textScale * (large ? 1.4 : 1)))));
+  const menuRoom = menu ? TAP + (oneRow ? GAP : 0) : 0;
+  const room = oneRow ? Math.min(width - 240 - menuRoom, 860) : width - menuRoom;
+  const fit = Math.max(1, Math.min(parts.length, Math.floor(room / ((textScale > 1 ? TAP + 4 : TAP) * textScale * (large ? 1.4 : 1)))));
   const nameWidth = room / fit;
+  // A name of just one TAP: "Numbers" is whole in slightly smaller letters.
+  const tight = nameWidth < TAP + 1;
   const index = parts.findIndex((p) => p.id === current);
   const first = Math.max(0, Math.min(parts.length - fit, index - Math.floor(fit / 2)));
 
@@ -52,7 +60,7 @@ export function PartBar({ parts, current, screen, screens, width, textScale, onP
           {next}
         </View>
       )}
-      <View style={styles.row}>
+      <View style={[styles.row, oneRow && { gap: GAP }]}>
         {oneRow ? previous : null}
         <ScrollView id="part-names" ref={scroller} horizontal showsHorizontalScrollIndicator={false} style={[styles.names, { width: room }]} contentContainerStyle={{ minWidth: room }}>
           {parts.map((part) => {
@@ -73,7 +81,7 @@ export function PartBar({ parts, current, screen, screens, width, textScale, onP
                   pressed && styles.pressed,
                 ]}>
                 <Emoji char={part.icon} size={large ? 34 : 26} />
-                <Text numberOfLines={1} style={[styles.nameText, large && styles.nameTextLarge, on && styles.nameTextOn]}>
+                <Text numberOfLines={1} style={[styles.nameText, tight && styles.nameTextTight, large && styles.nameTextLarge, on && styles.nameTextOn]}>
                   {part.name}
                 </Text>
               </Pressable>
@@ -81,6 +89,7 @@ export function PartBar({ parts, current, screen, screens, width, textScale, onP
           })}
         </ScrollView>
         {oneRow ? next : null}
+        {menu}
       </View>
     </SafeAreaView>
   );
@@ -91,7 +100,7 @@ const styles = StyleSheet.create({
   bar: { backgroundColor: UI.boardDeep, boxShadow: '0 -6px 18px rgba(0,0,0,0.35)' },
   arrows: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', height: ARROW_ROW, paddingHorizontal: 12 },
   count: { color: UI.chalk, fontSize: 20, fontWeight: '700', alignSelf: 'center' },
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12, paddingVertical: 4 },
+  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 4 },
   names: { flexGrow: 0, ...(web ? ({ scrollSnapType: 'x mandatory' } as object) : null) },
   name: {
     minWidth: TAP,
@@ -106,6 +115,7 @@ const styles = StyleSheet.create({
   nameLarge: { minHeight: 80 },
   pressed: { opacity: 0.7 },
   nameText: { color: UI.chalk, fontSize: 13, fontWeight: '700' },
+  nameTextTight: { fontSize: 12.5 },
   nameTextLarge: { fontSize: 18 },
   nameTextOn: { color: UI.ink },
 });

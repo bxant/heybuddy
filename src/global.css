@@ -16,3 +16,9 @@ body {
 #home #part-names [aria-current='true']:focus-visible {
   outline-color: #1b1b1b; /* UI.ink */
 }
+
+/* The menu of home, on a phone (src/components/home-menu.tsx). */
+#home-menu [role='button']:focus-visible {
+  outline: 3px solid #ffd54f;
+  outline-offset: -3px;
+}

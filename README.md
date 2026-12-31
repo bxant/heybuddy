@@ -97,13 +97,16 @@ you reuse or sell anything.
 **Learner view**
 
 - **Home screen**: one strip that scrolls sideways and holds the whole app, always in the same order: *Letters & colors*,
-  *Numbers & math*, *Picture cards* (the flashcards and *Ask*), *Signs & Talk*, *My sets* (once you have made one), *Profile & more*. One board color flows into the next, and a
+  *Numbers & math*, *Picture cards* (the flashcards and *Ask*), *Signs & Talk*, *My sets* (once you have made one), *Profile & more* (on a phone: a small **☰** menu in the bottom right corner instead). One board color flows into the next, and a
   chalk line runs from one big round button to the next. It moves one screen at a time and always stops with every picture and
   name whole, never cut off at an edge. A long set name wraps to as many as four lines under a smaller picture; only an
   extremely long one, well over 60 characters, ends in "…". Swipe, turn the mouse wheel, or use **←** / **→** or Tab. The bar at the bottom has
   previous / next arrows, shows which part you are in and jumps to any part. Coming back from a deck returns to the same
   place. How many buttons a screen holds follows from its size and from large text (`src/lib/strip.ts`). To add
   something to home, add it to the list in `src/lib/home-parts.ts`.
+- **Menu on a phone**: when the window is under 600 px wide, or under 600 px high and under 1050 px wide, the profile, *Edit sets* and *Credits* are behind the
+  **☰** button in the corner of the bar, so the strip holds only learning activities. Tapping outside the menu, the button
+  again or Escape closes it, and home stays where it was (`src/components/home-menu.tsx`).
 - **Alphabet decks**: a huge chalk-style letter, each in its own bright color, on a chalkboard. Tap to flip
   to 1-3 pictures, each with its word underneath (each word appears once). Built-in themes: **Animals** and **Food**.
   The font's capital J (a thin stroke with a tiny hook) and I (a bare bar that looks like l or 1) are
@@ -163,7 +166,7 @@ you reuse or sell anything.
 - **Replaceable pictures**: every *Picture cards* and ASL picture comes from its deck's media manifest
   (`assets/cards/<deck>/manifest.ts`). Swapping in your own photos means adding a file, editing one line of
   the manifest, and adding who made them to the app's credits. A card can show a picture, 2-3 stills in order, an emoji or a short clip. See [docs/REPLACING-IMAGES.md](docs/REPLACING-IMAGES.md).
-- **Credits**: a button at the end of the home strip shows the credit and license of each art source and the font. It also links
+- **Credits**: a button at the end of the home strip (on a phone, in its **☰** menu) shows the credit and license of each art source and the font. It also links
   every ARASAAC pictogram, ASL clip and alphabet drawing in this edition, read from the media manifests.
 - **No sound**: the app never speaks or plays sound, and clips are silent.
 - **Moving around**: big arrow buttons below the card go to the previous / next card.
@@ -183,7 +186,7 @@ you reuse or sell anything.
 - **Accessible**: every control has an accessibility label, tap targets are at least 64 px, and colors are
   high contrast.
 
-**Make & edit sets** (**Edit sets**, at the end of the home strip; a therapist or caregiver can use the app together with
+**Make & edit sets** (**Edit sets**, at the end of the home strip or in the **☰** menu on a phone; a therapist or caregiver can use the app together with
 a learner, so there is no lock)
 
 - Create, rename and delete named sets. A new set starts empty, and one set can mix any kind of card:
@@ -208,7 +211,7 @@ a learner, so there is no lock)
   this device. If a change can't be saved, for example because the storage is full, a message says so.
 - Custom sets show up under **My sets** on the home screen.
 
-**Profiles** (the button with the learner's picture and nickname at the end of the home strip)
+**Profiles** (the button with the learner's picture and nickname at the end of the home strip, or **Profile** in the **☰** menu on a phone)
 
 - Each learner on the device has a profile: a nickname and a picture chosen from the app's own (no photo of the learner is
   needed). Add, switch, edit and delete profiles there. Deleting asks first.
@@ -260,7 +263,7 @@ src/app/            screens (Expo Router): home, deck/[id], numbers, math, cards
                     talk (ASL sentences), make-phrase (your own ASL phrase), credits, profiles (learners, save and load
                     progress), profile/[id] (edit a learner), practice (cards noted as needing practice),
                     caregiver/ (sets list), caregiver/[id] (set editor)
-src/components/     home strip and its bar, card deck + flipper, built-in card faces (built-in-cards.tsx), set cards and editors, buttons, emoji/picture rendering, screen shell
+src/components/     home strip, its bar and phone menu, card deck + flipper, built-in card faces (built-in-cards.tsx), set cards and editors, buttons, emoji/picture rendering, screen shell
 src/data/           built-in themes, colors, picture card + ASL card words, talk board sentences, ASL letters, credit sources, generated emoji asset map
 src/lib/            pure logic (what is on home and its layout, sets and the built-in card catalog, picture exchange, talk board sentences and phrases, hands of cards, numbers, math problems, credits, storage,
                     profiles, practice notes, progress files, photo picking)

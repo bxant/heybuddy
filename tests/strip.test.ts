@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { mix } from '@/lib/color';
-import { homeParts } from '@/lib/home-parts';
+import { homeParts, isPhone, moreItems } from '@/lib/home-parts';
 import { builtInSets } from '@/lib/sets';
 import { ARROW_ROW, layoutStrip, LINE_HEIGHT, PICTURE, screenAt, screenOf, WIDE_BAR, type Strip } from '@/lib/strip';
 import type { MySet } from '@/lib/types';
@@ -13,11 +13,13 @@ import type { MySet } from '@/lib/types';
 const theme = readFileSync('src/constants/theme.ts', 'utf8');
 const themeColor = (name: string) => new RegExp(`${name}: '(#\\w{6})'`).exec(theme)![1];
 
-const home = (sets = 0, name = (i: number) => `Set ${i}`) =>
+const PROFILE = { id: 'p', name: 'Learner 1', avatar: '🌟' };
+const home = (sets = 0, name = (i: number) => `Set ${i}`, phone = false) =>
   homeParts({
     builtIn: builtInSets(),
     customSets: Array.from({ length: sets }, (_, i): MySet => ({ id: `s${i}`, name: name(i), cards: [], updatedAt: 0 })),
-    profile: { id: 'p', name: 'Learner 1', avatar: '🌟' },
+    profile: PROFILE,
+    phone,
   });
 /** Window sizes, among them phones on their side, Safari with its bars, and some in between. */
 const WINDOWS = [
@@ -26,7 +28,7 @@ const WINDOWS = [
 ];
 /** The strip in a window: what the bar leaves of it. */
 const stripIn = (w: number, h: number, { sets = 0, text = 1, name = undefined as ((i: number) => string) | undefined } = {}) =>
-  layoutStrip(home(sets, name), w, h - (w < WIDE_BAR ? 72 + ARROW_ROW : w < 900 ? 80 : 88), text);
+  layoutStrip(home(sets, name, isPhone(w, h)), w, h - (w < WIDE_BAR ? 72 + ARROW_ROW : w < 900 ? 80 : 88), text);
 const everyStrip = WINDOWS.flatMap(([w, h]) =>
   [0, 1, 2, 3, 7, 20].flatMap((sets) => [1, 1.3, 2].map((text) => ({ name: `${w}x${h}, ${sets} sets, text x${text}`, w, h, text, strip: stripIn(w, h, { sets, text }) }))),
 );
@@ -86,8 +88,8 @@ test('the strip never needs to scroll up and down', () => {
 });
 
 test('every item is on the strip once and in order, and every part starts on a new screen with its title', () => {
-  for (const { name, strip } of everyStrip) {
-    const parts = home(Number(/, (\d+) sets/.exec(name)![1]));
+  for (const { name, w, h, strip } of everyStrip) {
+    const parts = home(Number(/, (\d+) sets/.exec(name)![1]), undefined, isPhone(w, h));
     const keys = strip.screens.flatMap((s) => s.places.map((p) => p.key));
     assert.deepEqual(keys, parts.flatMap((p) => [`${p.id}/title`, ...p.items.map((i) => i.key)]), name);
     for (const { id } of parts) assert.ok(strip.screens.some((s) => s.partId === id && s.places[0].key === `${id}/title`), name);
@@ -223,6 +225,16 @@ test('home keeps the order of its parts, and leaves out My sets when there are n
   assert.deepEqual(home(2)[4].items.map((i) => i.label), ['Set 0', 'Set 1']);
   const keys = home(2).flatMap((p) => p.items.map((i) => i.key));
   assert.equal(new Set(keys).size, keys.length);
+});
+
+test('on a phone, upright or on its side, the strip holds only learning activities and the menu the rest', () => {
+  for (const [w, h] of [[320, 568], [390, 844], [411, 1006], [480, 1040], [844, 390], [932, 430], [1040, 480]]) assert.ok(isPhone(w, h), `${w}x${h}`);
+  for (const [w, h] of [[768, 1024], [1024, 768], [1280, 800], [1093, 510], [1280, 580]]) assert.ok(!isPhone(w, h), `${w}x${h}`);
+  assert.deepEqual(home(2, undefined, true), home(2).slice(0, -1));
+  const menu = moreItems(PROFILE);
+  assert.deepEqual(home().at(-1)!.items, menu);
+  assert.deepEqual(menu.map((i) => [i.menuTitle ?? i.label, i.href]), [['Profile', '/profiles'], ['Edit sets', '/caregiver'], ['Credits', '/credits']]);
+  assert.deepEqual([menu[0].label, menu[0].icon], [PROFILE.name, PROFILE.avatar]);
 });
 
 test('text is readable (WCAG AA) on every board color and where two of them meet', () => {

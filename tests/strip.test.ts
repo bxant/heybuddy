@@ -228,7 +228,7 @@ test('home keeps the order of its parts, and leaves out My sets when there are n
 });
 
 test('on a phone, upright or on its side, the strip holds only learning activities and the menu the rest', () => {
-  for (const [w, h] of [[320, 568], [390, 844], [844, 390], [932, 430]]) assert.ok(isPhone(w, h), `${w}x${h}`);
+  for (const [w, h] of [[320, 568], [390, 844], [411, 1006], [480, 1040], [844, 390], [932, 430], [1040, 480]]) assert.ok(isPhone(w, h), `${w}x${h}`);
   for (const [w, h] of [[768, 1024], [1024, 768], [1280, 800], [1093, 510], [1280, 580]]) assert.ok(!isPhone(w, h), `${w}x${h}`);
   assert.deepEqual(home(2, undefined, true), home(2).slice(0, -1));
   const menu = moreItems(PROFILE);

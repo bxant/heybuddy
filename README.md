@@ -104,7 +104,7 @@ you reuse or sell anything.
   previous / next arrows, shows which part you are in and jumps to any part. Coming back from a deck returns to the same
   place. How many buttons a screen holds follows from its size and from large text (`src/lib/strip.ts`). To add
   something to home, add it to the list in `src/lib/home-parts.ts`.
-- **Menu on a phone**: when the shorter side of the window is under 600 px and the longer side under 1000 px, the profile, *Edit sets* and *Credits* are behind the
+- **Menu on a phone**: when the window is under 600 px wide, or under 600 px high and under 1050 px wide, the profile, *Edit sets* and *Credits* are behind the
   **☰** button in the corner of the bar, so the strip holds only learning activities. Tapping outside the menu, the button
   again or Escape closes it, and home stays where it was (`src/components/home-menu.tsx`).
 - **Alphabet decks**: a huge chalk-style letter, each in its own bright color, on a chalkboard. Tap to flip

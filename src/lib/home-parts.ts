@@ -40,10 +40,10 @@ const item = (key: string, icon: string, label: string, a11y: string, href: Href
   key, icon, label, a11y, href, size,
 });
 
-/** A phone, upright or on its side: its shorter and longer sides are both under these. */
-const PHONE = { shorter: 600, longer: 1000 };
+/** A phone: upright, narrower than `side` at any height; on its side, lower than `side` and narrower than `length`. */
+const PHONE = { side: 600, length: 1050 };
 export const isPhone = (width: number, height: number) =>
-  Math.min(width, height) < PHONE.shorter && Math.max(width, height) < PHONE.longer;
+  width < PHONE.side || (height < PHONE.side && width < PHONE.length);
 
 /** What is not a learning activity: the last part of the strip, or on a phone the menu (src/components/home-menu.tsx). */
 export function moreItems(profile: Profile): HomeItem[] {

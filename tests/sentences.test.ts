@@ -16,8 +16,8 @@ function longest(id: string, before: string[] = []): number {
   return 1 + Math.max(0, ...(SENTENCES[id].replies ?? []).map((r) => longest(r, [...before, id])));
 }
 
-test('there are 40 to 60 sentences of 1 to 5 signs, each written once', () => {
-  assert.ok(ids.length >= 40 && ids.length <= 60, `${ids.length} sentences`);
+test('there are 90 to 120 sentences of 1 to 5 signs, each written once', () => {
+  assert.ok(ids.length >= 90 && ids.length <= 120, `${ids.length} sentences`);
   assert.equal(new Set(ids.map((id) => SENTENCES[id].english)).size, ids.length);
   for (const id of ids) assert.ok(SENTENCES[id].signs.length >= 1 && SENTENCES[id].signs.length <= MAX_SIGNS, id);
 });

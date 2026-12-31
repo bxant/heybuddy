@@ -196,7 +196,8 @@ export function screenOf(strip: Strip, key: string): number {
 
 /** Width of a letter at font size 1. An accent adds nothing; letters of other scripts can be as wide as they are high. */
 const letterWidth = (letter: string) => LETTER_WIDTHS.get(letter.normalize('NFD')[0]) ?? (letter > '\u024f' ? 1 : LETTER);
-const sumWidth = (text: string) => [...text].reduce((sum, letter) => sum + letterWidth(letter), 0);
+/** Width of a text on one line at font size 1, in the widest usual bold system font. */
+export const textWidth = (text: string) => [...text].reduce((sum, letter) => sum + letterWidth(letter), 0);
 
 /**
  * How many lines a text takes with `room` for each, as a multiple of its font size. Letters count as the average width,
@@ -210,7 +211,7 @@ export function countLines(text: string, room: number): number {
   let count = 0;
   let width = 0;
   for (const word of text.trim().split(/\s+/)) {
-    const wordWidth = sumWidth(word);
+    const wordWidth = textWidth(word);
     if (count && fits(count + 1 + word.length, width + space + wordWidth)) {
       count += 1 + word.length;
       width += space + wordWidth;
@@ -246,7 +247,7 @@ type LabelRoom = {
  * extra height, then extra width. Only when all of it is not enough does `lines` cut the name off.
  */
 export function fitLabel(text: string, { width, maxWidth, height, extra, base, textScale = 1 }: LabelRoom) {
-  const longest = Math.max(...text.split(/\s+/).map((w) => Math.max(w.length * WORD_LETTER, sumWidth(w))));
+  const longest = Math.max(...text.split(/\s+/).map((w) => Math.max(w.length * WORD_LETTER, textWidth(w))));
   // Sizes as drawn: the device enlarges `font` by `textScale`.
   const at = (drawn: number, width: number, lines: number) => ({ font: drawn / textScale, lines, width, height: lines * drawn * LINE_HEIGHT });
   const linesIn = (drawn: number, width: number) => {

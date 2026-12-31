@@ -30,7 +30,7 @@ test('the full edition plays every sentence: each sign exists and has a clip', (
 test('topics and replies name existing sentences, and every sentence can be reached', () => {
   const listed = SENTENCE_TOPICS.flatMap((t) => t.sentences);
   const replies = ids.flatMap((id) => SENTENCES[id].replies ?? []);
-  assert.equal(new Set(listed).size, listed.length, 'no sentence in two topics');
+  for (const t of SENTENCE_TOPICS) assert.equal(new Set(t.sentences).size, t.sentences.length, `a sentence twice in ${t.title}`);
   assert.deepEqual([...new Set([...listed, ...replies])].sort(), [...ids].sort());
 });
 

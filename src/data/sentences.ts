@@ -162,9 +162,9 @@ export const SENTENCE_TOPICS = [
   { id: 'can-i', title: 'Can I', sentences: ['can-play', 'can-go-outside', 'can-go-home', 'can-stop', 'can-have-more', 'can-have-cookie', 'can-play-computer', 'can-watch-tv', 'can-use-phone', 'can-sit-here', 'can-go-with-you', 'can-ask-question', 'can-help-you'] },
   { id: 'how-can-i', title: 'How can I', sentences: ['how-help-you', 'how-ask-help', 'how-feel-safe', 'how-feel-better', 'how-go-home', 'how-play-game', 'how-meet-friends', 'how-learn-sign', 'how-draw-cat', 'how-make-sandwich', 'how-find-book'] },
   { id: 'greetings', title: 'Greetings', sentences: ['how-are-you', 'your-name', 'my-name', 'nice-to-meet-you', 'are-you-deaf', 'learning-sign', 'see-you-later'] },
-  { id: 'asking', title: 'Asking', sentences: ['what-want', 'want-more', 'where-restroom', 'please-stop', 'please-wait', 'dont-like-it'] },
+  { id: 'asking', title: 'Asking', sentences: ['what-want', 'want-more', 'more-please', 'where-restroom', 'go-home', 'need-break', 'please-stop', 'dont-like-it'] },
   { id: 'feelings', title: 'Feelings', sentences: ['how-feel', 'happy', 'sad', 'angry', 'scared', 'tired', 'bored'] },
   { id: 'playing', title: 'Playing', sentences: ['want-play', 'want-outside', 'play-game', 'take-turns', 'again-please'] },
   { id: 'eating', title: 'Eating', sentences: ['are-you-hungry', 'what-eat', 'what-drink', 'eat-now'] },
-  { id: 'help', title: 'Help', sentences: ['what-wrong', 'what-need', 'help-you', 'where-hurt', 'understand', 'slow-again'] },
+  { id: 'help', title: 'Help', sentences: ['need-help', 'where-hurt', 'understand', 'slow-again'] },
 ];

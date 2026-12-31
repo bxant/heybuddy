@@ -36,42 +36,53 @@ please say so: your judgment matters more than this table.
    `npm test`.
 3. Add the clip to [CREDITS.md](../CREDITS.md), and tick or remove its row here.
 
-## 2. Open versions of the other 309 signs
+## 2. Open versions of the other 498 signs
 
-The other signs have clips, but we have no signed release for this app from those signers, and 308 of the clips are for
+The other signs have clips, but we have no signed release for this app from those signers, and 497 of the clips are for
 non-commercial use only. The open-art edition leaves them all out. New clips of consenting signers, shared under an open
 license such as CC BY 4.0, would let everyone use them. A matching set by one or two signers would be ideal.
 
 - [ ] **Asking:** restroom, more, help, stop, please, all done, yes, no, want, play, wait, go, like, don't like, need,
-  have, can, can't, break time, take turns, share, with
-- [ ] **Greetings:** hello, goodbye, I love you, name, nice, sorry, thank you, welcome, excuse me, meet
+  have, can, can't, break time, take turns, share, with, don't want, enough, other, borrow, use, don't need
+- [ ] **Greetings:** hello, goodbye, I love you, name, nice, sorry, thank you, welcome, excuse me, meet,
+  congratulations, yay, promise
 - [ ] **People:** me, you, my, mom, dad, friend, baby, brother, sister, grandma, grandpa, family, parents, aunt,
-  uncle, son, daughter, boy, girl, man, woman, child, people, teacher, student, doctor, police, firefighter, deaf, we
+  uncle, son, daughter, boy, girl, man, woman, child, people, teacher, student, doctor, police, firefighter, deaf, we,
+  husband, wife, children, cousin, grandparents, your, our, person, hearing, hard of hearing, interpreter, nurse
 - [ ] **Feelings:** sleepy, happy, sad, angry, tired, scared, feel, love, excited, proud, fine, surprise, bored,
-  worried, confused, frustrated, silly, quiet, cry, laugh, hug
+  worried, confused, frustrated, silly, quiet, cry, laugh, hug, hope, lonely, shy, embarrassed, nervous, enjoy,
+  comfortable, overwhelmed, smile
 - [ ] **Food:** hungry, water, eat, drink, food, milk, apple, banana, fruit, egg, cheese, soup, sandwich, hamburger,
-  hot dog, pizza, candy, chocolate, cookie, breakfast, lunch, dinner, cup, fork, spoon, thirsty, full, meat
+  hot dog, pizza, candy, chocolate, cookie, breakfast, lunch, dinner, cup, fork, spoon, thirsty, full, meat, coffee,
+  butter, peanut butter, cake, ice cream, french fries, potato, vegetable, carrot, corn, tomato, strawberry, popcorn,
+  delicious, knife, plate, bowl, napkin, smell
 - [ ] **Home:** shower, home, house, kitchen, door, window, light, table, chair, bed, clean, dirty, trash, phone, TV,
-  computer, toy, game
+  computer, toy, game, room, bedroom, bath, soap, refrigerator, key, money, calendar, ball, party, gift, text
 - [ ] **School:** school, learn, book, read, write, draw, paper, picture, color, math, homework, backpack, sign, ask,
-  question
+  question, class, study, test, practice, teach, answer, pay attention, story, fingerspell, number, count, music,
+  pencil, scissors, paint
 - [ ] **Health and safety:** eyes, teeth, stomach, sick, hurt, headache, cough, fever, throw up, medicine, hospital,
-  sleep, wash hands, brush teeth, glasses, hearing aid, safe, danger, emergency, careful, lost
+  sleep, wash hands, brush teeth, glasses, hearing aid, safe, danger, emergency, careful, lost, head, face, hair,
+  nose, hands, body, tissue, sneeze, breathe, rest, healthy, strong, brush hair, poop, diaper
 - [ ] **Doing:** sit, stand, come, walk, run, open, close, give, find, look, see, listen, talk, make, cook, work,
-  wash, change, drive, fall down, wake up
-- [ ] **Places:** store, restaurant, library, movie, outside, inside, here, car, bicycle, airplane
+  wash, change, drive, fall down, wake up, bring, take, buy, pay, move, stay, visit, watch, touch, tell, show, fix,
+  break, cut, look for, hide, kiss, dance, swim, start, hurry
+- [ ] **Places:** store, restaurant, library, movie, outside, inside, here, car, bicycle, airplane, train, boat,
+  vacation, up, down, left, right, near, far, on, under, front, behind, out
 - [ ] **Time:** now, later, soon, today, tomorrow, yesterday, morning, afternoon, day, week, Monday, Tuesday,
   Wednesday, Thursday, Friday, Saturday, Sunday, weekend, before, again, always, never, sometimes, not yet, every day,
-  birthday
+  birthday, time, minute, hour, month, year, all day, early, late, first, next, last, still, Christmas
 - [ ] **Animals and nature:** hot, cold, warm, sun, rain, snow, spring, summer, autumn, tree, flower, animal, dog,
-  cat, bird, fish, horse, cow, pig, sheep, bug
-- [ ] **Clothes:** clothes, shirt, pants, shoes, socks, coat, underwear, hat
+  cat, bird, fish, horse, cow, pig, sheep, bug, weather, wind, cloud, moon, star, rainbow, ocean, grass, plant, pet,
+  rabbit
+- [ ] **Clothes:** clothes, shirt, pants, shoes, socks, coat, underwear, hat, wear, dress, sweater, gloves, bag
 - [ ] **Colors and numbers:** red, yellow, blue, green, orange, purple, pink, black, white, brown, gray, one, two,
-  three, four, five, six, seven, eight, nine, ten
+  three, four, five, six, seven, eight, nine, ten, zero
 - [ ] **Describing:** slow, good, bad, many, all, some, big, small, new, old, easy, hard, same, different, wrong,
-  correct, favorite, ready, fast, funny, fun
+  correct, favorite, ready, fast, funny, fun, better, important, true, tall, short, long, heavy, soft, wet, dry, dark,
+  pretty, cute, smart, free, busy, stuck, nothing, something, everything, both, together, alone
 - [ ] **Questions:** what, where, who, why, how, understand, don't know, when, which, how many, know, think, remember,
-  forget, maybe, not
+  forget, maybe, not, and, but, or, if, because, about, for, from, believe, misunderstand
 
 [CREDITS.md](../CREDITS.md) links the dictionary entry for the sign each Signbank clip shows.
 
@@ -97,7 +108,7 @@ should never be recorded for the built-in decks. This is a practical checklist, 
 
 ## 3. Reviews by people who know
 
-- [ ] **A Deaf or fluent ASL signer** to check all 309 clips against their English words, the two intended signs above and the
+- [ ] **A Deaf or fluent ASL signer** to check all 498 clips against their English words, the two intended signs above and the
       26 alphabet drawings. Is the sign right, clear and common? Which regional signs should we mention?
 - [ ] **A Deaf or fluent ASL signer** to check the talk board's sentences and replies in `src/data/sentences.ts`. The project
       wrote them from beginner ASL guides, and nobody fluent has checked them. Is each order of signs natural? Is each reply
@@ -119,11 +130,11 @@ Please pay reviewers when you can. Reviews can be shared as an issue, without an
 ## 5. Jobs for the maintainer
 
 - [ ] **Hear back from ASL Signbank.** The license allows sharing the clips, but the people in them deserve to be asked. An
-      email about the first 53 clips went out on 2026-12-18, with no reply yet. The app now uses 308, so write again through
+      email about the first 53 clips went out on 2026-12-18, with no reply yet. The app now uses 497, so write again through
       [their site](https://aslsignbank.com). A draft:
 
   > Hello. We wrote on 18 December about heyBuddy!, a free, open-source flashcard app for nonspeaking, autistic and
-  > neurodivergent learners. It now uses 308 short clips from ASL Signbank, up from 53, under CC BY-NC-SA 4.0, with your
+  > neurodivergent learners. It now uses 497 short clips from ASL Signbank, up from 53, under CC BY-NC-SA 4.0, with your
   > citation and a link to each entry. We trimmed and cropped them, removed the sound and made a still from each one. The
   > stills don't carry your logo.
   >

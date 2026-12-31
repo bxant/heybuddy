@@ -10,7 +10,7 @@ leaves them out.
 | Folder or file | What it is | License | Commercial use? |
 | --- | --- | --- | --- |
 | `assets/cards/picture-cards/*.png` | 11 ARASAAC pictograms | CC BY-NC-SA 4.0 | **No** |
-| `assets/cards/asl/*.mp4` and `*.jpg`, except `food` | 308 ASL Signbank clips and their stills | CC BY-NC-SA 4.0 | **No** |
+| `assets/cards/asl/*.mp4` and `*.jpg`, except `food` | 497 ASL Signbank clips and their stills | CC BY-NC-SA 4.0 | **No** |
 | `assets/cards/asl/food.mp4` and `food.jpg` | 1 PopSign ASL clip and its still | CC BY 4.0 | The license allows it, but the signer signed no release for this app, so the open-art edition leaves it out |
 | `assets/cards/asl-alphabet/*.svg` | 26 ASL alphabet drawings (the ASL deck's OK card shows O and K) | Public domain | Yes |
 | `assets/emoji/*.svg` | Twemoji pictures | CC BY 4.0 | Yes, with credit |

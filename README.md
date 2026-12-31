@@ -156,6 +156,7 @@ you reuse or sell anything.
   **Done** goes back to the sentences at any time. The sentences are plain data in `src/data/sentences.ts`.
   - **Make your own** opens the signs by topic: tap up to 5 (*Me*, *Want*, *Water*), then **Sign it**. **Undo** takes off the
     last one. A sign without a clip shows its drawings or its "coming soon" card.
+    Names wrap between words and are never cut off: long words and large text get fewer, wider tiles (`src/lib/sign-tiles.ts`).
   - Only the clip that is playing is loaded. The edition without sign clips lists no sentences and says why.
   - These are separate clips, so facial expression and flow are missing. ASL marks a question with the face as well as the
     signs. No Deaf reviewer has checked the sentences yet ([help wanted](docs/HELP-WANTED.md#3-reviews-by-people-who-know)).

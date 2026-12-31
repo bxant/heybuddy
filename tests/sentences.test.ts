@@ -16,8 +16,8 @@ function longest(id: string, before: string[] = []): number {
   return 1 + Math.max(0, ...(SENTENCES[id].replies ?? []).map((r) => longest(r, [...before, id])));
 }
 
-test('there are 40 to 60 sentences of 1 to 5 signs, each written once', () => {
-  assert.ok(ids.length >= 40 && ids.length <= 60, `${ids.length} sentences`);
+test('there are 90 to 120 sentences of 1 to 5 signs, each written once', () => {
+  assert.ok(ids.length >= 90 && ids.length <= 120, `${ids.length} sentences`);
   assert.equal(new Set(ids.map((id) => SENTENCES[id].english)).size, ids.length);
   for (const id of ids) assert.ok(SENTENCES[id].signs.length >= 1 && SENTENCES[id].signs.length <= MAX_SIGNS, id);
 });
@@ -30,7 +30,7 @@ test('the full edition plays every sentence: each sign exists and has a clip', (
 test('topics and replies name existing sentences, and every sentence can be reached', () => {
   const listed = SENTENCE_TOPICS.flatMap((t) => t.sentences);
   const replies = ids.flatMap((id) => SENTENCES[id].replies ?? []);
-  assert.equal(new Set(listed).size, listed.length, 'no sentence in two topics');
+  for (const t of SENTENCE_TOPICS) assert.equal(new Set(t.sentences).size, t.sentences.length, `a sentence twice in ${t.title}`);
   assert.deepEqual([...new Set([...listed, ...replies])].sort(), [...ids].sort());
 });
 

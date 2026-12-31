@@ -112,8 +112,9 @@ should never be recorded for the built-in decks. This is a practical checklist, 
       26 alphabet drawings. Is the sign right, clear and common? Which regional signs should we mention?
 - [ ] **A Deaf or fluent ASL signer** to check the talk board's sentences and replies in `src/data/sentences.ts`. The project
       wrote them from beginner ASL guides, and nobody fluent has checked them. Is each order of signs natural? Is each reply
-      one that people would give? The clips can't show facial expression, so yes/no questions end in *You* (*Want play you*):
-      is that clear enough, or should some sentences go?
+      one that people would give? The clips can't show facial expression, so yes/no questions end in *You* (*Want play you*)
+      or use *Can me* (*Can me play*, *Cookie can me have*), and *How* comes last (*Me can help you how*): is that
+      clear enough, or should some sentences go?
 - [ ] **Autistic people** to review the whole app: wording, pictures, motion and colors.
 - [ ] **Nonspeaking people, including AAC users,** to say what is useful, what is missing and what feels childish or wrong.
       The *Picture cards* deck and the *Ask* screen need this most: are the cards, their order, their sentences and

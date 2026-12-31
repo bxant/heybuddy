@@ -11,7 +11,8 @@ type Props<Id extends string> = {
 /** One button per topic of ASL signs or sentences. On a small screen they are one row that scrolls, so the rest keeps its space. */
 export function TopicChoice<Id extends string>({ topics, topic, onChange }: Props<Id>) {
   const { width, height } = useWindowDimensions();
-  const roomy = width >= 720 && height >= 900;
+  // Up to 10 topics take two rows on a wide screen, so a laptop shows them all; the 16 sign topics need more height.
+  const roomy = width >= 720 && height >= (topics.length <= 10 ? 600 : 900);
   const buttons = topics.map((t) => (
     <BigButton
       key={t.id}
